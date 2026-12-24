@@ -192,6 +192,12 @@ export function paintedPictureUrl(key) {
   return `/assets/parental/words/${encodeURIComponent(key)}.png`;
 }
 
+/** URL of a painted tile/reward sprite from the parental atlas. */
+/** @param {string} name @returns {string} */
+export function parentalTileUrl(name) {
+  return `/assets/parental/tiles/${encodeURIComponent(name)}.png`;
+}
+
 /** Renders the picture for a key: the painted sprite when available, the
  * inline SVG otherwise. Both fill their container. */
 /** @param {string} key @returns {string} */

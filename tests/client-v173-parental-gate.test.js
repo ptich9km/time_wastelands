@@ -183,6 +183,9 @@ describe('v1.73 client parental gate', () => {
     const reward = document.querySelector('.pc-reward-card');
     expect(reward, 'reward screen after a correct answer').toBeTruthy();
     expect(reward?.textContent).toContain('item.wood.name');
+    // Resources-only reward shows the gift art (art 65).
+    const artSrc = reward?.querySelector('.pc-reward-art img')?.getAttribute('src') ?? '';
+    expect(artSrc).toContain('/assets/parental/tiles/gift.png');
 
     findButton('ui.pc.reward.continue')?.click();
     const res = await promise;
@@ -350,8 +353,7 @@ describe('v1.73 client parental gate', () => {
     }));
   });
 
-  it('keeps focus inside a multi-digit blank until the width is typed', async () => {
-    // 7 + 5 = 12: the answer is two digits wide, so the first digit press
+  it('keeps focus inside a multi-digit blank until the width is typed', async () => {    // 7 + 5 = 12: the answer is two digits wide, so the first digit press
     // must stay in the cell (v1.75 regression: focus used to jump after the
     // first digit and slide the second digit into the next example).
     fetchMock
@@ -385,6 +387,12 @@ describe('v1.73 client parental gate', () => {
     expect(blanks[0].textContent).toBe('12');
 
     findButton('ui.pc.overlay.check')?.click();
+    await flush();
+    // Empty reward (overflow) shows the consolation star art.
+    expect(
+      document.querySelector('.pc-reward-card .pc-reward-art img')?.getAttribute('src') ?? '',
+    ).toContain('/assets/parental/tiles/star.png');
+    findButton('ui.pc.reward.continue')?.click();
     await flush();
     findButton('ui.pc.reward.continue')?.click();
 

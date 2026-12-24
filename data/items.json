@@ -1059,7 +1059,7 @@
       "weight": 2,
       "level": 4,
       "armor": {
-        "head": 60,
+        "head": 26,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -1074,7 +1074,7 @@
         "military"
       ],
       "energyArmor": {
-        "head": 60,
+        "head": 30,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -1096,7 +1096,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 50
+        "legs": 16
       },
       "requirements": {
         "level": 5
@@ -1111,7 +1111,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 50
+        "legs": 18
       },
       "radiationProtection": 7
     },

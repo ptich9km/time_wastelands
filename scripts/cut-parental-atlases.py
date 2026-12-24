@@ -184,7 +184,28 @@ def inpaint_bottom_band(cell: Image.Image) -> Image.Image:
 SCENE_CELLS = {"space", "swamp", "desert"}
 
 
+def cut_single(src_path: str, out_path: str, mode: str) -> None:
+    """Cut one standalone 2048x2048 picture (regenerated cell replacement).
+
+    mode: 'object' (chroma key + watermark strip cleanup) or 'scene'
+    (opaque, band inpaint for the watermark).
+    """
+    cell = Image.open(src_path).convert("RGB")
+    assert cell.size == (2048, 2048), f"{src_path}: {cell.size}"
+    if mode == "scene":
+        cell = inpaint_bottom_band(cell)
+        cell.resize((TARGET, TARGET), Image.LANCZOS).save(out_path)
+    else:
+        cell = strip_watermark_ghosts(cell)
+        cell = remove_background(cell).resize((TARGET, TARGET), Image.LANCZOS)
+        cell.save(out_path)
+    print(f"{src_path} -> {out_path} ({mode})")
+
+
 def cut() -> None:
+    if len(sys.argv) >= 5 and sys.argv[1] == "--single":
+        cut_single(sys.argv[2], sys.argv[3], sys.argv[4])
+        return
     for sheet, spec in SHEETS.items():
         src = Image.open(IMPORT / sheet).convert("RGB")
         assert src.size == (2048, 2048), f"{sheet}: {src.size}"

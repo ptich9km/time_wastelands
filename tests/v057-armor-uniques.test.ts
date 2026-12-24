@@ -55,12 +55,8 @@ function setMedian(gate: number, key: Zone, slot: string): number {
  * Deliberate exceptions:
  * - leather_jacket / worn_boots are the opening rags: weaker than any set on
  *   purpose and priced accordingly.
- * - combat_helmet / reinforced_pants are the same defect class as the fixed
- *   items but were NOT normalized in this pass (owner decision pending). The
- *   current values are frozen below so the debt is visible instead of hidden.
  */
 const WEAK_ON_PURPOSE = new Set(['leather_jacket', 'worn_boots']);
-const QUARANTINED = new Set(['combat_helmet', 'reinforced_pants']);
 
 const byId = new Map(ITEMS.map((item) => [item.id, item]));
 const get = (id: string) => {
@@ -72,7 +68,7 @@ const get = (id: string) => {
 describe('armor uniques follow the set curve', () => {
   it('every non-exempt unique stays inside 0.3x-1.35x of the same-gate median', () => {
     for (const item of uniques) {
-      if (WEAK_ON_PURPOSE.has(item.id) || QUARANTINED.has(item.id)) continue;
+      if (WEAK_ON_PURPOSE.has(item.id)) continue;
       const gate = gateOf(item);
       for (const key of ZONES) {
         const value = zone(item, key);
@@ -120,11 +116,13 @@ describe('armor uniques follow the set curve', () => {
     }
   });
 
-  it('freezes the known debt instead of hiding it', () => {
-    // Same defect class as army_vest/hitech_vest; pending an owner decision.
-    // When fixed, delete this test and move the ids out of QUARANTINED.
-    expect(zone(get('combat_helmet'), 'head')).toBe(60);
-    expect(zone(get('reinforced_pants'), 'legs')).toBe(50);
+  it('the former quarantine items now follow the set curve', () => {
+    // v1.75.2: combat_helmet 60→26 and reinforced_pants 50→16 were normal
+    // against the same-gate medians (21 head @ gate 4, 12 legs @ gate 5);
+    // the ratios moved from x2.86/x4.17 into the legal 0.3-1.35 band.
+    expect(zone(get('combat_helmet'), 'head')).toBe(26);
+    expect(zone(get('reinforced_pants'), 'legs')).toBe(16);
     expect(setMedian(4, 'head', 'head')).toBe(21);
+    expect(setMedian(5, 'legs', 'legs')).toBe(12);
   });
 });

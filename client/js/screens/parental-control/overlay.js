@@ -5,7 +5,7 @@
 // original request is then retried with the X-Parental-Pass header.
 
 import { t } from '../../i18n.js';
-import { pictureHtml } from './pictures.js';
+import { parentalTileUrl, pictureHtml } from './pictures.js';
 
 let stylesInjected = false;
 /** @type {Promise<string | null> | null} */
@@ -242,7 +242,7 @@ function renderNumberSnake(card, payload, ctx) {
 
   /** @type {{ index: number } | null} */
   let selected = null;
-  let suppressClick = false;
+  let suppressClick = 0; // Date.now() timestamp: ignore taps for 300ms after a drag.
 
   function render() {
     board.replaceChildren();
@@ -265,10 +265,7 @@ function renderNumberSnake(card, payload, ctx) {
   /** Tap-to-swap fallback: first tap selects a cell, the second swaps the pair. */
   /** @param {HTMLElement} cell @param {number} index */
   function tapCell(cell, index) {
-    if (suppressClick) {
-      suppressClick = false;
-      return;
-    }
+    if (Date.now() < suppressClick) return;
     if (selected && selected.index === index) {
       selected = null;
       render();
@@ -330,7 +327,7 @@ function renderNumberSnake(card, payload, ctx) {
       if (!dragging) {
         if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 8) return;
         dragging = true;
-        suppressClick = true;
+        suppressClick = Date.now() + 300;
         selected = null;
         cell.classList.add('pc-dragging');
         ghost = makeDragGhost(cell, moveEvent.clientX, moveEvent.clientY);
@@ -600,7 +597,7 @@ function renderWordFromPicture(card, payload, ctx) {
 
   /** @type {{ kind: 'bank' | 'slot', index: number } | null} */
   let selected = null;
-  let suppressClick = false;
+  let suppressClick = 0; // Date.now() timestamp: ignore taps for 300ms after a drag.
 
   /** @returns {HTMLElement[]} */
   const slotEls = () => /** @type {HTMLElement[]} */ ([...slotsRow.children]);
@@ -660,10 +657,7 @@ function renderWordFromPicture(card, payload, ctx) {
   /** Tap fallback: tap a letter, then a cell — or two cells to swap. */
   /** @param {number} slotIndex */
   function tapSlot(slotIndex) {
-    if (suppressClick) {
-      suppressClick = false;
-      return;
-    }
+    if (Date.now() < suppressClick) return;
     if (selected && selected.kind === 'slot' && selected.index === slotIndex) {
       selected = null;
       render();
@@ -688,10 +682,7 @@ function renderWordFromPicture(card, payload, ctx) {
 
   /** @param {number} bankIndex */
   function tapBank(bankIndex) {
-    if (suppressClick) {
-      suppressClick = false;
-      return;
-    }
+    if (Date.now() < suppressClick) return;
     if (selected && selected.kind === 'bank' && selected.index === bankIndex) {
       selected = null;
       render();
@@ -755,7 +746,7 @@ function renderWordFromPicture(card, payload, ctx) {
       if (!dragging) {
         if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 8) return;
         dragging = true;
-        suppressClick = true;
+        suppressClick = Date.now() + 300;
         selected = null;
         chip.classList.add('pc-dragging');
         ghost = makeDragGhost(chip, moveEvent.clientX, moveEvent.clientY);
@@ -817,7 +808,7 @@ function renderWordFromPicture(card, payload, ctx) {
       if (!dragging) {
         if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 8) return;
         dragging = true;
-        suppressClick = true;
+        suppressClick = Date.now() + 300;
         selected = null;
         cell.classList.add('pc-dragging');
         ghost = makeDragGhost(cell, moveEvent.clientX, moveEvent.clientY);
@@ -952,7 +943,7 @@ function renderConnectCorrect(card, payload, ctx) {
   const mapping = payload.left.map(() => null); // left index -> right index
   /** @type {number | null} */
   let pickedLeft = null;
-  let suppressClick = false;
+  let suppressClick = 0; // Date.now() timestamp: ignore taps for 300ms after a drag.
 
   const board = document.createElement('div');
   board.className = 'pc-pair-board';
@@ -1042,20 +1033,14 @@ function renderConnectCorrect(card, payload, ctx) {
   /** Tap fallback: tap a left half, then its second half. */
   /** @param {number} index */
   function tapLeft(index) {
-    if (suppressClick) {
-      suppressClick = false;
-      return;
-    }
+    if (Date.now() < suppressClick) return;
     pickedLeft = pickedLeft === index ? null : index;
     render();
   }
 
   /** @param {number} index */
   function tapRight(index) {
-    if (suppressClick) {
-      suppressClick = false;
-      return;
-    }
+    if (Date.now() < suppressClick) return;
     if (pickedLeft === null) return;
     connect(pickedLeft, index);
   }
@@ -1097,7 +1082,7 @@ function renderConnectCorrect(card, payload, ctx) {
       if (!dragging) {
         if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 8) return;
         dragging = true;
-        suppressClick = true;
+        suppressClick = Date.now() + 300;
         pickedLeft = null;
         el.classList.add('pc-dragging');
         ghost = makeDragGhost(el, moveEvent.clientX, moveEvent.clientY);
@@ -1291,10 +1276,27 @@ async function taskScreen(card, challenge) {
   }
 }
 
+/** Picks the reward-card art: chest for a gear drop, gift for resources,
+ * star when nothing survived the capacity check. */
+/** @param {any} reward @returns {string} */
+function rewardArtName(reward) {
+  if (reward?.item) return 'chest';
+  if (reward?.resources?.length) return 'gift';
+  return 'star';
+}
+
 /** @param {HTMLElement} card @param {string} passToken @param {any} reward @returns {Promise<string>} */
 async function rewardScreen(card, passToken, reward) {
   card.replaceChildren();
   card.classList.add('pc-reward-card');
+  const art = document.createElement('div');
+  art.className = 'pc-reward-art';
+  const artImg = document.createElement('img');
+  artImg.src = parentalTileUrl(rewardArtName(reward));
+  artImg.alt = '';
+  artImg.draggable = false;
+  art.append(artImg);
+  card.append(art);
   const title = document.createElement('h2');
   title.className = 'pc-reward-title';
   title.textContent = t('ui.pc.reward.title');
@@ -1379,6 +1381,8 @@ function injectStyles() {
     .pc-picture { width: 170px; height: 170px; margin: 4px auto 12px; }
     .pc-picture-svg { width: 100%; height: 100%; }
     .pc-picture-img { width: 100%; height: 100%; object-fit: contain; image-rendering: auto; user-select: none; }
+    .pc-reward-art { width: 120px; height: 120px; margin: 0 auto 10px; }
+    .pc-reward-art img { width: 100%; height: 100%; object-fit: contain; image-rendering: auto; }
     .pc-sym-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0; }
     .pc-sym {
       min-width: 72px; min-height: 72px; padding: 8px 12px;
