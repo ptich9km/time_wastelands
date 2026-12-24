@@ -789,7 +789,28 @@ CREATE TABLE IF NOT EXISTS player_stats (
   pvp_deaths INTEGER NOT NULL DEFAULT 0,
   battles_won INTEGER NOT NULL DEFAULT 0,
   battles_lost INTEGER NOT NULL DEFAULT 0,
+  boss_kills INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- v1.76: unlocked achievements. Progress itself is computed lazily from the
+-- other counters; this row only pins the unlock moment and the paid reward.
+CREATE TABLE IF NOT EXISTS character_achievements (
+  character_id INTEGER NOT NULL,
+  achievement_id TEXT NOT NULL,
+  unlocked_at TEXT NOT NULL,
+  PRIMARY KEY (character_id, achievement_id),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+
+-- v1.76: per-character visited locations (world_state is global respawn
+-- state, so it cannot drive personal "visit a place" achievements).
+CREATE TABLE IF NOT EXISTS character_visits (
+  character_id INTEGER NOT NULL,
+  location_id TEXT NOT NULL,
+  visited_at TEXT NOT NULL,
+  PRIMARY KEY (character_id, location_id),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
 
 

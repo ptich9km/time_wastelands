@@ -883,6 +883,7 @@ function recordParticipantBattleStats(
   db: Database.Database,
   state: BattleState,
   participant: Participant,
+  mobs: Mob[] = [],
 ): void {
   const characterId = Number(participant.refId);
   if (!Number.isInteger(characterId) || characterId <= 0) return;
@@ -898,6 +899,12 @@ function recordParticipantBattleStats(
           (other.kind === 'mob' || other.kind === 'player'),
       )
     : [];
+  // v1.76: defeated mobs tagged boss_candidate feed the boss achievements.
+  const bossKills = defeated.filter((other) => {
+    if (other.kind !== 'mob' || sideOf(other) !== 'enemy') return false;
+    const mob = mobs.find((entry) => entry.id === other.refId);
+    return mob?.tags.includes('boss_candidate') ?? false;
+  }).length;
   const deaths = participant.hp <= 0 ? 1 : 0;
   let battlesWon = 0;
   let battlesLost = 0;
@@ -915,6 +922,7 @@ function recordParticipantBattleStats(
     pvpDeaths: deaths > 0 ? 1 : 0,
     battlesWon,
     battlesLost,
+    bossKills,
   });
 }
 
@@ -1528,7 +1536,7 @@ function syncAfterBattleInternal(
     // v0.96: record leaderboard counters for every character in the fight.
     for (const participant of state.participants) {
       if (participant.kind !== 'player') continue;
-      recordParticipantBattleStats(db, state, participant);
+      recordParticipantBattleStats(db, state, participant, mobs);
     }
 
     markSynced(db, state.id, {

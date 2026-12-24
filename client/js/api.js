@@ -1043,6 +1043,13 @@ export async function getLeaderboard(sort = 'experience') {
   return { status: res.status, data };
 }
 
+/** v1.76: character achievements with lazy unlock + progress. */
+export async function getAchievements() {
+  const res = await fetch('/api/achievements');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function getFeed() {
   const res = await fetch('/api/feed');
   const data = await res.json().catch(() => null);

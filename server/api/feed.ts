@@ -7,6 +7,7 @@ import { getVisibleLocations } from '../db/world-repo';
 import { listMineBosses } from '../db/mine-boss-repo';
 import { ensureMineBossTick } from '../game/world/mine-boss-tick';
 import { ensureAgentTick } from '../game/world/agents';
+import { evaluateAchievements } from '../game/world/achievements';
 import { getAgentMetrics } from '../game/world/agent-metrics';
 import { issueGuildBountyIfNeeded } from '../game/world/agent-bounty';
 import {
@@ -50,6 +51,9 @@ export async function feedRoutes(app: FastifyInstance): Promise<void> {
     ensureMineBossTick(app.db, dungeons);
     ensureAgentTick(app.db, app.gameData);
     issueGuildBountyIfNeeded(app.db, app.gameData, character);
+    // v1.76: lazy achievement evaluation rides the chronicle poll (15 s), so
+    // unlocks reach the feed without the player opening the screen.
+    evaluateAchievements(app.db, app.gameData, character.id);
     ensureStrategyTick(
       app.db,
       app.gameData,

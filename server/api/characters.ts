@@ -10,6 +10,7 @@ import {
 import { deleteCharacter, listCharacters } from '../db/character-repo';
 import { getCharacterPortrait } from '../db/portrait-repo';
 import { setSessionCharacter } from '../auth/accounts';
+import { recordCharacterVisit } from '../db/player-stats-repo';
 
 export async function charactersRoutes(app: FastifyInstance): Promise<void> {
   function accountId(req: { account: unknown }): number | null {
@@ -68,6 +69,7 @@ export async function charactersRoutes(app: FastifyInstance): Promise<void> {
         customPortrait: body.customPortrait,
         newGame: true,
       });
+      recordCharacterVisit(app.db, character.id, character.location_id);
       if (req.sessionToken) setSessionCharacter(app.db, req.sessionToken, character.id);
       return reply.status(201).send({
         character,

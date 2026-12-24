@@ -198,6 +198,13 @@ export function openDb(dbFile: string): Database.Database {
   if (worldAgentColumns.size > 0 && !worldAgentColumns.has('role')) {
     db.exec("ALTER TABLE world_agents ADD COLUMN role TEXT NOT NULL DEFAULT 'civilian'");
   }
+  // v1.76: boss kill counter for achievements; old saves start from zero.
+  const playerStatsColumns = new Set(
+    (db.prepare("PRAGMA table_info('player_stats')").all() as { name: string }[]).map((c) => c.name),
+  );
+  if (playerStatsColumns.size > 0 && !playerStatsColumns.has('boss_kills')) {
+    db.exec('ALTER TABLE player_stats ADD COLUMN boss_kills INTEGER NOT NULL DEFAULT 0');
+  }
   const characterColumns = new Set(
     (db.prepare("PRAGMA table_info('characters')").all() as { name: string }[]).map((c) => c.name),
   );

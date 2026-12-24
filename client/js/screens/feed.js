@@ -135,6 +135,19 @@ function feedText(entry) {
       : '';
     return name && target ? t('ui.feed.agent_kill', { name, target, location }) : null;
   }
+  if (entry.kind === 'achievement_unlocked') {
+    const name = typeof payload.characterName === 'string' && payload.characterName
+      ? payload.characterName
+      : t('ui.feed.unknown_player');
+    const achievement = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
+    return name && achievement
+      ? t('ui.feed.achievement_unlocked', {
+          name,
+          achievement,
+          reward: typeof payload.reward === 'number' ? payload.reward : 0,
+        })
+      : null;
+  }
   if (entry.kind === 'player_kill') {
     const killer = typeof payload.killerName === 'string' && payload.killerName
       ? payload.killerName
@@ -480,9 +493,11 @@ function paint(body, data) {
       chronicle.body,
       murder
         ? 'tone-murder feed-murder'
-        : entry.kind === 'mine_boss_killed'
-          ? 'tone-loot'
-          : 'tone-danger',
+        : entry.kind === 'achievement_unlocked'
+          ? 'tone-gold feed-achievement'
+          : entry.kind === 'mine_boss_killed'
+            ? 'tone-loot'
+            : 'tone-danger',
       text,
       '',
       clock(entry.createdAt),

@@ -9,6 +9,7 @@ import { getActiveBattleForParticipant } from '../db/battle-repo';
 import { getActiveRun } from '../game/entities/dungeon';
 import { getActiveMissionRun } from '../game/entities/mission';
 import { markVisited, openNeighbors } from '../db/world-repo';
+import { recordCharacterVisit } from '../db/player-stats-repo';
 import { onExplore } from '../game/entities/quest';
 
 export async function teleportRoutes(app: FastifyInstance): Promise<void> {
@@ -68,6 +69,7 @@ export async function teleportRoutes(app: FastifyInstance): Promise<void> {
         location_id: route.to,
       });
       markVisited(app.db, route.to);
+      recordCharacterVisit(app.db, character.id, route.to);
       openNeighbors(app.db, route.to, app.gameData.world);
       onExplore(app.db, route.to, app.gameData.quests.quests);
       return next;

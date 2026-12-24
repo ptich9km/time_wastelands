@@ -1,0 +1,45 @@
+{
+  "version": "1.0",
+  "achievements": [
+    { "id": "kills_10", "group": "combat", "tier": 1, "metric": "kills", "threshold": 10, "rewardMoney": 50, "nameKey": "achievement.kills_10.name", "descKey": "achievement.kills_10.desc" },
+    { "id": "kills_100", "group": "combat", "tier": 2, "metric": "kills", "threshold": 100, "rewardMoney": 150, "nameKey": "achievement.kills_100.name", "descKey": "achievement.kills_100.desc" },
+    { "id": "kills_500", "group": "combat", "tier": 3, "metric": "kills", "threshold": 500, "rewardMoney": 400, "nameKey": "achievement.kills_500.name", "descKey": "achievement.kills_500.desc" },
+    { "id": "battles_10", "group": "combat", "tier": 1, "metric": "battles_won", "threshold": 10, "rewardMoney": 50, "nameKey": "achievement.battles_10.name", "descKey": "achievement.battles_10.desc" },
+    { "id": "battles_50", "group": "combat", "tier": 2, "metric": "battles_won", "threshold": 50, "rewardMoney": 150, "nameKey": "achievement.battles_50.name", "descKey": "achievement.battles_50.desc" },
+    { "id": "battles_200", "group": "combat", "tier": 3, "metric": "battles_won", "threshold": 200, "rewardMoney": 400, "nameKey": "achievement.battles_200.name", "descKey": "achievement.battles_200.desc" },
+    { "id": "boss_1", "group": "combat", "tier": 1, "metric": "boss_kills", "threshold": 1, "rewardMoney": 50, "nameKey": "achievement.boss_1.name", "descKey": "achievement.boss_1.desc" },
+    { "id": "boss_10", "group": "combat", "tier": 2, "metric": "boss_kills", "threshold": 10, "rewardMoney": 150, "nameKey": "achievement.boss_10.name", "descKey": "achievement.boss_10.desc" },
+    { "id": "boss_30", "group": "combat", "tier": 3, "metric": "boss_kills", "threshold": 30, "rewardMoney": 400, "nameKey": "achievement.boss_30.name", "descKey": "achievement.boss_30.desc" },
+    { "id": "pvp_1", "group": "combat", "tier": 1, "metric": "pvp_kills", "threshold": 1, "rewardMoney": 50, "nameKey": "achievement.pvp_1.name", "descKey": "achievement.pvp_1.desc" },
+    { "id": "pvp_10", "group": "combat", "tier": 2, "metric": "pvp_kills", "threshold": 10, "rewardMoney": 150, "nameKey": "achievement.pvp_10.name", "descKey": "achievement.pvp_10.desc" },
+    { "id": "pvp_50", "group": "combat", "tier": 3, "metric": "pvp_kills", "threshold": 50, "rewardMoney": 400, "nameKey": "achievement.pvp_50.name", "descKey": "achievement.pvp_50.desc" },
+
+    { "id": "money_1k", "group": "wealth", "tier": 1, "metric": "money", "threshold": 1000, "rewardMoney": 50, "nameKey": "achievement.money_1k.name", "descKey": "achievement.money_1k.desc" },
+    { "id": "money_10k", "group": "wealth", "tier": 2, "metric": "money", "threshold": 10000, "rewardMoney": 150, "nameKey": "achievement.money_10k.name", "descKey": "achievement.money_10k.desc" },
+    { "id": "money_50k", "group": "wealth", "tier": 3, "metric": "money", "threshold": 50000, "rewardMoney": 400, "nameKey": "achievement.money_50k.name", "descKey": "achievement.money_50k.desc" },
+
+    { "id": "level_5", "group": "character", "tier": 1, "metric": "level", "threshold": 5, "rewardMoney": 50, "nameKey": "achievement.level_5.name", "descKey": "achievement.level_5.desc" },
+    { "id": "level_10", "group": "character", "tier": 2, "metric": "level", "threshold": 10, "rewardMoney": 150, "nameKey": "achievement.level_10.name", "descKey": "achievement.level_10.desc" },
+    { "id": "level_15", "group": "character", "tier": 3, "metric": "level", "threshold": 15, "rewardMoney": 400, "nameKey": "achievement.level_15.name", "descKey": "achievement.level_15.desc" },
+    { "id": "level_22", "group": "character", "tier": 3, "metric": "level", "threshold": 22, "rewardMoney": 400, "nameKey": "achievement.level_22.name", "descKey": "achievement.level_22.desc" },
+
+    { "id": "visits_5", "group": "world", "tier": 1, "metric": "locations_visited", "threshold": 5, "rewardMoney": 50, "nameKey": "achievement.visits_5.name", "descKey": "achievement.visits_5.desc" },
+    { "id": "visits_15", "group": "world", "tier": 2, "metric": "locations_visited", "threshold": 15, "rewardMoney": 150, "nameKey": "achievement.visits_15.name", "descKey": "achievement.visits_15.desc" },
+    { "id": "visits_30", "group": "world", "tier": 3, "metric": "locations_visited", "threshold": 30, "rewardMoney": 400, "nameKey": "achievement.visits_30.name", "descKey": "achievement.visits_30.desc" },
+    { "id": "visits_all", "group": "world", "tier": 3, "metric": "locations_visited", "threshold": 61, "rewardMoney": 400, "nameKey": "achievement.visits_all.name", "descKey": "achievement.visits_all.desc" },
+
+    { "id": "quests_3", "group": "quests", "tier": 1, "metric": "quests_completed", "threshold": 3, "rewardMoney": 50, "nameKey": "achievement.quests_3.name", "descKey": "achievement.quests_3.desc" },
+    { "id": "quests_10", "group": "quests", "tier": 2, "metric": "quests_completed", "threshold": 10, "rewardMoney": 150, "nameKey": "achievement.quests_10.name", "descKey": "achievement.quests_10.desc" },
+    { "id": "quests_25", "group": "quests", "tier": 3, "metric": "quests_completed", "threshold": 25, "rewardMoney": 400, "nameKey": "achievement.quests_25.name", "descKey": "achievement.quests_25.desc" },
+    { "id": "missions_1", "group": "quests", "tier": 1, "metric": "missions_completed", "threshold": 1, "rewardMoney": 50, "nameKey": "achievement.missions_1.name", "descKey": "achievement.missions_1.desc" },
+    { "id": "missions_10", "group": "quests", "tier": 2, "metric": "missions_completed", "threshold": 10, "rewardMoney": 150, "nameKey": "achievement.missions_10.name", "descKey": "achievement.missions_10.desc" },
+    { "id": "missions_30", "group": "quests", "tier": 3, "metric": "missions_completed", "threshold": 30, "rewardMoney": 400, "nameKey": "achievement.missions_30.name", "descKey": "achievement.missions_30.desc" },
+    { "id": "contracts_1", "group": "quests", "tier": 1, "metric": "contracts_completed", "threshold": 1, "rewardMoney": 50, "nameKey": "achievement.contracts_1.name", "descKey": "achievement.contracts_1.desc" },
+    { "id": "contracts_10", "group": "quests", "tier": 2, "metric": "contracts_completed", "threshold": 10, "rewardMoney": 150, "nameKey": "achievement.contracts_10.name", "descKey": "achievement.contracts_10.desc" },
+    { "id": "contracts_30", "group": "quests", "tier": 3, "metric": "contracts_completed", "threshold": 30, "rewardMoney": 400, "nameKey": "achievement.contracts_30.name", "descKey": "achievement.contracts_30.desc" },
+
+    { "id": "recipes_5", "group": "craft", "tier": 1, "metric": "recipes_known", "threshold": 5, "rewardMoney": 50, "nameKey": "achievement.recipes_5.name", "descKey": "achievement.recipes_5.desc" },
+    { "id": "recipes_20", "group": "craft", "tier": 2, "metric": "recipes_known", "threshold": 20, "rewardMoney": 150, "nameKey": "achievement.recipes_20.name", "descKey": "achievement.recipes_20.desc" },
+    { "id": "recipes_50", "group": "craft", "tier": 3, "metric": "recipes_known", "threshold": 50, "rewardMoney": 400, "nameKey": "achievement.recipes_50.name", "descKey": "achievement.recipes_50.desc" }
+  ]
+}

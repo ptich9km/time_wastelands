@@ -40,6 +40,7 @@ import { renderFaction } from './screens/faction.js';
 import { renderLobby, disposeLobbyScreen, hasLobbyRoom } from './screens/lobby.js';
 import { renderFeed, disposeFeedScreen } from './screens/feed.js';
 import { renderLeaderboard } from './screens/leaderboard.js';
+import { renderAchievements } from './screens/achievements.js';
 import { renderQuests } from './screens/quests.js';
 import { renderQuestTracker, removeQuestTracker } from './screens/quest-tracker.js';
 import { renderWorldPanel, disposeWorldPanel } from './screens/world-panel.js';
@@ -85,7 +86,7 @@ import {
  * @typedef {'auth' | 'select' | 'create' | 'character' | 'map' | 'location'
  *   | 'inventory' | 'shop' | 'bank' | 'contracts' | 'craft' | 'dungeon'
  *   | 'dungeon-result' | 'missions' | 'faction' | 'quests'
- *   | 'lobby' | 'battle-map' | 'feed' | 'expeditions' | 'leaderboard'
+ *   | 'lobby' | 'battle-map' | 'feed' | 'expeditions' | 'leaderboard' | 'achievements'
  *   | 'parental_control'} ScreenName
  */
 
@@ -158,7 +159,7 @@ const RESUME_KEY = 'tw_resume_screen';
 const RESUMABLE_SCREENS = new Set([
   'character', 'map', 'location', 'inventory', 'shop', 'craft',
   'faction', 'quests', 'dungeon', 'bank', 'contracts', 'missions',
-  'feed', 'leaderboard',
+  'feed', 'leaderboard', 'achievements',
 ]);
 
 /**
@@ -468,10 +469,12 @@ function refreshTopbar() {
   const exit = document.getElementById('logout-toggle');
   const feed = document.getElementById('feed-toggle');
   const leaderboard = document.getElementById('leaderboard-toggle');
+  const achievements = document.getElementById('achievements-toggle');
   if (chars) chars.hidden = !account;
   if (exit) exit.hidden = !account;
   if (feed) feed.hidden = !account;
   if (leaderboard) leaderboard.hidden = !account && !character;
+  if (achievements) achievements.hidden = !account && !character;
 }
 
 async function logoutToAuth() {
@@ -767,6 +770,12 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
   } else if (screen === 'feed') {
     renderFeed(root, {
       onBack: () => go('character'),
+    });
+  } else if (screen === 'achievements') {
+    renderAchievements(root, {
+      onBack: () => go('character'),
+      initialState: getViewState('achievements'),
+      onStateChange: (patch) => setViewState('achievements', patch),
     });
   } else if (screen === 'leaderboard') {
     renderLeaderboard(root, {
@@ -1277,6 +1286,9 @@ async function init() {
   });
   document.getElementById('leaderboard-toggle')?.addEventListener('click', () => {
     if (account || character) go('leaderboard');
+  });
+  document.getElementById('achievements-toggle')?.addEventListener('click', () => {
+    if (account || character) go('achievements');
   });
   document.getElementById('characters-toggle')?.addEventListener('click', () => {
     if (account) go('select');

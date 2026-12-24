@@ -32,6 +32,7 @@ import { ActivitiesFileSchema, type ActivitiesFile } from './activities';
 import { InterludesFileSchema, type InterludesFile } from './interludes';
 import { ExpeditionsFileSchema, type ExpeditionsFile } from './expeditions';
 import { MilitaryRanksFileSchema, type MilitaryRanksFile } from './military-ranks';
+import { AchievementsFileSchema, type AchievementsFile } from './achievements';
 import { ContractsFileSchema, type ContractsFile } from './contracts';
 import { ProfessionRanksFileSchema, type ProfessionRanksFile } from './profession-ranks';
 import {
@@ -201,6 +202,7 @@ export type GameData = {
   expeditions?: ExpeditionsFile;
   // v0.6: enlistment-office rank ladder; optional for partial fixtures.
   militaryRanks?: MilitaryRanksFile;
+  achievements?: AchievementsFile;
   // v0.7: server tuning file (balance/spawn/runtime limits).
   serverConfig: ServerConfig;
 };
@@ -379,6 +381,9 @@ export function loadGameData(
   const militaryRanks = MilitaryRanksFileSchema.parse(
     readJson(path.join(dataDir, 'military-ranks.json')),
   );
+  const achievements = AchievementsFileSchema.parse(
+    readJson(path.join(dataDir, 'achievements.json')),
+  );
   const contracts = ContractsFileSchema.parse(readJson(path.join(dataDir, 'contracts.json')));
   const worldEvents = WorldEventsFileSchema.parse(
     readJson(path.join(dataDir, 'world-events.json')),
@@ -468,6 +473,7 @@ export function loadGameData(
     interludes,
     expeditions,
     militaryRanks,
+    achievements,
     contracts,
     worldEvents,
     teleports,
@@ -505,6 +511,7 @@ export function loadGameData(
     interludes,
     expeditions,
     militaryRanks,
+    achievements,
     contracts,
     worldEvents,
     teleports,
@@ -913,6 +920,10 @@ export function crossValidate(data: GameData): void {
     } else if (perk.branch !== 'military' || !perk.autoGranted) {
       errors.push(`military.${rank.id}: ${rank.perkId} должен быть military и autoGranted`);
     }
+  }
+  for (const achievement of data.achievements?.achievements ?? []) {
+    requiredKeys.add(achievement.nameKey);
+    requiredKeys.add(achievement.descKey);
   }
   for (const contract of data.contracts?.contracts ?? []) {
     requiredKeys.add(contract.nameKey);

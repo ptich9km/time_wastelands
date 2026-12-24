@@ -17856,3 +17856,206 @@ body .shop-screen .shop-table .shop-row .shop-lots-list {
   justify-content: flex-end;
   margin-top: 6px;
 }
+
+
+/* v1.76: achievement unlock rows glow warm gold in the chronicle. */
+.feed-row.tone-gold {
+  border-left-color: #a8842c;
+  background: linear-gradient(90deg, rgba(46, 34, 10, 0.92), rgba(92, 68, 18, 0.5));
+}
+.feed-row.feed-achievement .feed-row-head strong {
+  color: #f2dfae;
+  text-shadow: 0 0 8px rgba(214, 178, 84, 0.45);
+}
+
+
+/* v1.76: achievements window (leaderboard-style compact full-bleed screen). */
+.achievements-screen {
+  margin: 0 auto;
+  padding: 2px 0 8px;
+  max-width: 1180px;
+}
+.achievements-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.achievements-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.achievements-title-art {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+.achievements-heading-text {
+  min-width: 0;
+}
+.achievements-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.15;
+}
+.achievements-subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  opacity: 0.75;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.achievements-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+}
+.achievements-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.achievements-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 4px 10px;
+}
+.achievements-tab-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+.achievements-count {
+  font-size: 12px;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+.achievements-message {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #f2dfae;
+}
+.achievements-message.is-error {
+  color: #e08a7a;
+}
+.achievements-grid {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 8px;
+  max-height: 58vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.achievements-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  opacity: 0.7;
+  padding: 18px 0;
+}
+.achievement-card {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border: 1px solid #6b5a38;
+  background: rgba(30, 24, 16, 0.85);
+  break-inside: avoid;
+}
+.achievement-card.is-locked {
+  opacity: 0.62;
+}
+.achievement-card.is-unlocked {
+  border-color: #a8842c;
+}
+.achievement-card.tier-1.is-unlocked { border-color: #9a7442; }
+.achievement-card.tier-2.is-unlocked { border-color: #b9c1cc; }
+.achievement-card.tier-3.is-unlocked { border-color: #d8b545; }
+.achievement-card.just-unlocked {
+  animation: achievementPop 1.6s ease-out 1;
+}
+@keyframes achievementPop {
+  0% { box-shadow: 0 0 0 3px rgba(216, 181, 69, 0.9); }
+  100% { box-shadow: 0 0 0 0 rgba(216, 181, 69, 0); }
+}
+.achievement-badge-wrap {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid #574a30;
+  background: rgba(16, 13, 9, 0.7);
+}
+.tier-1 .achievement-badge-wrap { border-color: #9a7442; }
+.tier-2 .achievement-badge-wrap { border-color: #b9c1cc; }
+.tier-3 .achievement-badge-wrap { border-color: #d8b545; }
+.achievement-badge {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.is-locked .achievement-badge {
+  filter: grayscale(1) brightness(0.7);
+}
+.achievement-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.achievement-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.achievement-name {
+  font-weight: 700;
+  font-size: 13px;
+}
+.achievement-tier {
+  font-size: 11px;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+.tier-1 .achievement-tier { color: #cba165; }
+.tier-2 .achievement-tier { color: #ccd4de; }
+.tier-3 .achievement-tier { color: #ecd07a; }
+.achievement-desc {
+  margin: 2px 0 6px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+.achievement-progress {
+  height: 8px;
+  border: 1px solid #574a30;
+  background: rgba(12, 10, 7, 0.8);
+  overflow: hidden;
+}
+.achievement-progress-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #7a5f26, #d8b545);
+}
+.is-locked .achievement-progress-fill {
+  background: #5a4f38;
+}
+.achievement-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 11px;
+  opacity: 0.85;
+}
+.achievement-reward {
+  color: #ecd07a;
+  white-space: nowrap;
+}

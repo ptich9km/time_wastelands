@@ -12,6 +12,7 @@ import {
   markVisited,
   openNeighbors,
 } from '../db/world-repo';
+import { recordCharacterVisit } from '../db/player-stats-repo';
 import { canTravel } from '../game/world/travel';
 import { getActiveRun } from '../game/entities/dungeon';
 import { getActiveMissionRun } from '../game/entities/mission';
@@ -653,6 +654,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       createBattle(app.db, battle);
       const updated = updateCharacter(app.db, { id: character.id, location_id: targetId });
       markVisited(app.db, targetId);
+      recordCharacterVisit(app.db, character.id, targetId);
       openNeighbors(app.db, targetId, world);
       onExplore(app.db, targetId, app.gameData.quests.quests);
       return {
@@ -710,6 +712,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       createBattle(app.db, battle);
       const updated = updateCharacter(app.db, { id: character.id, location_id: targetId });
       markVisited(app.db, targetId);
+      recordCharacterVisit(app.db, character.id, targetId);
       openNeighbors(app.db, targetId, world);
       onExplore(app.db, targetId, app.gameData.quests.quests);
       return {
@@ -807,6 +810,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         createBattle(app.db, battle);
         const updated = updateCharacter(app.db, { id: character.id, location_id: targetId });
         markVisited(app.db, targetId);
+        recordCharacterVisit(app.db, character.id, targetId);
         openNeighbors(app.db, targetId, world);
         onExplore(app.db, targetId, app.gameData.quests.quests);
         return {
@@ -898,6 +902,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       createBattle(app.db, battle);
       const updated = updateCharacter(app.db, { id: character.id, location_id: targetId });
       markVisited(app.db, targetId);
+      recordCharacterVisit(app.db, character.id, targetId);
       openNeighbors(app.db, targetId, world);
       onExplore(app.db, targetId, app.gameData.quests.quests);
       return {
@@ -918,6 +923,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
 
     const updated = updateCharacter(app.db, { id: character.id, location_id: targetId });
     markVisited(app.db, targetId);
+    recordCharacterVisit(app.db, character.id, targetId);
     openNeighbors(app.db, targetId, world);
     onExplore(app.db, targetId, app.gameData.quests.quests);
 
