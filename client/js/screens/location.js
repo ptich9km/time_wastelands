@@ -987,7 +987,7 @@ export function renderLocation(root, locationId, options) {
       go.disabled = true;
       cancel.disabled = true;
       modalError.textContent = '';
-      const started = await attackLocalGarrison(true);
+      const started = await attackLocalGarrison();
       if (started) {
         close();
         return;
@@ -2098,7 +2098,7 @@ export function renderLocation(root, locationId, options) {
     return false;
   }
 
-  async function attackLocalGarrison(confirm = false) {
+  async function attackLocalGarrison() {
     const loc = currentLoc;
     if (busy || !options.onBattle || !loc) return false;
     busy = true;

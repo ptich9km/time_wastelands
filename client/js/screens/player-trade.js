@@ -142,16 +142,6 @@ function collectTradeSelection(root) {
   return out;
 }
 
-/** @param {HTMLElement} root @returns {number | null} */
-function collectMoney(root) {
-  const input = /** @type {HTMLInputElement | null} */ (
-    root.querySelector('.trade-money-input')
-  );
-  const raw = Number(input?.value ?? 0);
-  if (!Number.isFinite(raw) || raw < 0 || !Number.isInteger(raw)) return null;
-  return raw;
-}
-
 /** @param {HTMLElement} parent @param {string} text */
 function appendEmptyNote(parent, text) {
   const empty = document.createElement('p');

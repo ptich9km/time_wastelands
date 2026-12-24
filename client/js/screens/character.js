@@ -268,9 +268,8 @@ function lifeBreakdownText(breakdown) {
  * @param {HTMLElement} host
  * @param {HTMLElement} root
  * @param {CharacterOptions} options
- * @param {any} character
  */
-function bindStatButtons(host, root, options, character) {
+function bindStatButtons(host, root, options) {
   host.addEventListener('click', async (event) => {
     const button = /** @type {HTMLButtonElement | null} */ (
       event.target instanceof Element
@@ -1118,7 +1117,7 @@ export function renderCharacter(root, character, options = {}) {
   root.replaceChildren(el);
   if (activeTab === 'perks') mountPerks();
   bindStatTooltips(el);
-  bindStatButtons(el, root, options, character);
+  bindStatButtons(el, root, options);
 
   // v0.5-fix: membership and standing with the faction, right below the
   // profession line. The payload also carries the reputation cap.

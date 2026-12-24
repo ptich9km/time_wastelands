@@ -35,11 +35,18 @@ async function waitOpen(ws: WebSocket): Promise<void> {
   });
 }
 
-function waitMessage(ws: WebSocket, type: string, timeoutMs = 3000): Promise<any> {
+/** Shapes of the lobby pushes this test waits for. */
+interface WsMessage {
+  type: string;
+  lobby?: { id: string };
+  invite?: { lobbyId: string; inviteCode: string; fromName: string };
+}
+
+function waitMessage(ws: WebSocket, type: string, timeoutMs = 3000): Promise<WsMessage> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`no ${type} message`)), timeoutMs);
     const onMessage = (raw: WebSocket.RawData) => {
-      const message = JSON.parse(raw.toString());
+      const message = JSON.parse(raw.toString()) as WsMessage;
       if (message?.type !== type) return;
       clearTimeout(timer);
       ws.off('message', onMessage);
@@ -108,7 +115,7 @@ describe('v1.22 LAN nearby party invite', () => {
       JSON.stringify({ type: 'lobby:create', name: 'Хозяин', maxPlayers: 4, mode: 'coop' }),
     );
     const created = await createdPromise;
-    const lobbyId = created.lobby.id as string;
+    const lobbyId = created.lobby!.id as string;
 
     const guestPlayerWs = new WebSocket(`${wsUrl}/ws/player`, {
       headers: { cookie: cookie(guest.token) },

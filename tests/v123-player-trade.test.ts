@@ -40,16 +40,30 @@ function waitOpen(ws: WebSocket): Promise<void> {
   });
 }
 
+/** One side of the trade session as broadcast in `trade:update`. */
+interface TradeSideView {
+  items: Array<{ itemId: string; qty?: number; nameKey?: string }>;
+  money?: number;
+  ready: boolean;
+}
+
+/** Shapes of the trade pushes this test waits for. */
+interface TradeWsMessage {
+  type: string;
+  session?: { id: string; sides: TradeSideView[] };
+  result?: { status: string; byName?: string };
+}
+
 function waitMessage(
   ws: WebSocket,
   type: string,
-  predicate: (message: any) => boolean = () => true,
+  predicate: (message: TradeWsMessage) => boolean = () => true,
   timeoutMs = 3000,
-): Promise<any> {
+): Promise<TradeWsMessage> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`no ${type} message`)), timeoutMs);
     const onMessage = (raw: WebSocket.RawData) => {
-      const message = JSON.parse(raw.toString());
+      const message = JSON.parse(raw.toString()) as TradeWsMessage;
       if (message?.type !== type || !predicate(message)) return;
       clearTimeout(timer);
       ws.off('message', onMessage);
@@ -163,16 +177,16 @@ describe('v1.24 shared player trade window', () => {
     });
     expect(openRes.status).toBe(200);
     const opened = (await openRes.json()) as { session: { id: string } };
-    const tradeId = opened.session.id;
+    const tradeId = opened.session!.id;
     const guestOpened = await openPush;
-    expect(guestOpened.session.id).toBe(tradeId);
-    expect(guestOpened.session.sides).toHaveLength(2);
+    expect(guestOpened.session!.id).toBe(tradeId);
+    expect(guestOpened.session!.sides).toHaveLength(2);
 
     // Host puts 2 medkits + 30 tags on the table; guest sees the live update.
     const guestSeesHost = waitMessage(
       guestWs,
       'trade:update',
-      (m) => m.session.sides[0].items.length === 1,
+      (m) => m.session!.sides[0].items.length === 1,
     );
     const hostSel = await post(`/api/trade/${tradeId}/selection`, host.token, {
       items: [{ inventoryId: hostMedkit.id, qty: 2 }],
@@ -180,8 +194,8 @@ describe('v1.24 shared player trade window', () => {
     });
     expect(hostSel.status).toBe(200);
     const seenHost = await guestSeesHost;
-    expect(seenHost.session.sides[0]).toMatchObject({ money: 30, ready: false });
-    expect(seenHost.session.sides[0].items[0]).toMatchObject({
+    expect(seenHost.session!.sides[0]).toMatchObject({ money: 30, ready: false });
+    expect(seenHost.session!.sides[0].items[0]).toMatchObject({
       itemId: 'medkit',
       qty: 2,
       nameKey: 'item.medkit.name',
@@ -191,7 +205,7 @@ describe('v1.24 shared player trade window', () => {
     const hostSeesGuest = waitMessage(
       hostWs,
       'trade:update',
-      (m) => m.session.sides[1].items.length === 1,
+      (m) => m.session!.sides[1].items.length === 1,
     );
     const guestSel = await post(`/api/trade/${tradeId}/selection`, guest.token, {
       items: [{ inventoryId: guestScrap.id, qty: 4 }],
@@ -199,8 +213,8 @@ describe('v1.24 shared player trade window', () => {
     });
     expect(guestSel.status).toBe(200);
     const seenGuest = await hostSeesGuest;
-    expect(seenGuest.session.sides[1]).toMatchObject({ money: 10, ready: false });
-    expect(seenGuest.session.sides[1].items[0]).toMatchObject({
+    expect(seenGuest.session!.sides[1]).toMatchObject({ money: 10, ready: false });
+    expect(seenGuest.session!.sides[1].items[0]).toMatchObject({
       itemId: 'scrap_metal',
       qty: 4,
     });
@@ -209,12 +223,12 @@ describe('v1.24 shared player trade window', () => {
     const guestSeesReady = waitMessage(
       guestWs,
       'trade:update',
-      (m) => m.session.sides[0].ready === true,
+      (m) => m.session!.sides[0].ready === true,
     );
     expect((await post(`/api/trade/${tradeId}/confirm`, host.token)).status).toBe(200);
     const readyView = await guestSeesReady;
-    expect(readyView.session.sides[0].ready).toBe(true);
-    expect(readyView.session.sides[1].ready).toBe(false);
+    expect(readyView.session!.sides[0].ready).toBe(true);
+    expect(readyView.session!.sides[1].ready).toBe(false);
     expect(totalByItem(host.character.id, 'medkit')).toBe(5);
 
     // Guest confirms: both get trade:result accepted and the swap happens.
@@ -258,7 +272,7 @@ describe('v1.24 shared player trade window', () => {
     const openRes = await post('/api/trade/open', host.token, {
       toCharacterId: guest.character.id,
     });
-    const tradeId = ((await openRes.json()) as { session: { id: string } }).session.id;
+    const tradeId = ((await openRes.json()) as { session: { id: string } }).session!.id;
     // Give 2 full packs out of a 3-pack stack (last pack has 4 loose rounds);
     // the source keeps its partial last pack, the receiver merges the rounds.
     await post(`/api/trade/${tradeId}/selection`, host.token, {
@@ -304,7 +318,7 @@ describe('v1.24 shared player trade window', () => {
     const opened = await post('/api/trade/open', host.token, {
       toCharacterId: guest.character.id,
     });
-    const tradeId = ((await opened.json()) as { session: { id: string } }).session.id;
+    const tradeId = ((await opened.json()) as { session: { id: string } }).session!.id;
 
     // Already trading blocks a second trade for either player.
     const again = await post('/api/trade/open', guest.token, {
@@ -330,13 +344,13 @@ describe('v1.24 shared player trade window', () => {
     const resetPush = waitMessage(
       guestWs,
       'trade:update',
-      (m) => m.session.sides[0].items[0]?.qty === 2 && m.session.sides[0].ready === false,
+      (m) => m.session!.sides[0].items[0]?.qty === 2 && m.session!.sides[0].ready === false,
     );
     await post(`/api/trade/${tradeId}/selection`, host.token, {
       items: [{ inventoryId: hostMedkit.id, qty: 2 }],
       money: 0,
     });
-    expect((await resetPush).session.sides[0].ready).toBe(false);
+    expect((await resetPush).session!.sides[0].ready).toBe(false);
 
     // Guest declines: both get trade:result declined and nothing moves.
     const declinePush = waitMessage(hostWs, 'trade:result');

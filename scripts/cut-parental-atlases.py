@@ -61,10 +61,14 @@ SHEETS: dict[str, dict[str, list[str]]] = {
     },
     "pc_tiles_rewards_atlas_4x4.png": {
         "dir": "tiles",
+        # None = keep the sheet slot (digits 1..10 there) but ship nothing:
+        # glyphs must never be baked into art — the child has to READ the
+        # digit/letter, not memorize which color means which value. The game
+        # paints text digits over tile_blank.png instead.
         "cells": [
-            "tile_1", "tile_2", "tile_3", "tile_4",
-            "tile_5", "tile_6", "tile_7", "tile_8",
-            "tile_9", "tile_10", "tile_blank", "star",
+            None, None, None, None,
+            None, None, None, None,
+            None, None, "tile_blank", "star",
             "medal", "gift", "chest", "pyramid_blocks",
         ],
     },
@@ -212,6 +216,8 @@ def cut() -> None:
         out_dir = OUT / spec["dir"]
         out_dir.mkdir(parents=True, exist_ok=True)
         for index, name in enumerate(spec["cells"]):
+            if name is None:
+                continue
             col, row = index % 4, index // 4
             cell = src.crop((col * CELL, row * CELL, (col + 1) * CELL, (row + 1) * CELL))
             if name in SCENE_CELLS:

@@ -125,4 +125,9 @@ Panels left to right, top to bottom.
    `--despill-fringe`, mask the last-cell watermark), 96×96 per cell.
 2. Map cells to `pictureKey` in `client/js/screens/parental-control/pictures.js`
    (real art replaces the current inline SVGs; the SVGs stay as fallback).
-3. Use `tile_1..tile_10` + `tile_blank` as the number_snake cell art.
+3. **Do NOT ship `tile_1..tile_10`** (v1.75.4): glyphs must never be baked
+   into art — the child has to read the digit/letter itself, and a fixed
+   color per value invites memorizing "green = 6". The game paints live
+   text digits over `tile_blank.png` with a fresh random color per render
+   from a palette without yellow (yellow washes out on the parchment).
+   The `cut-parental-atlases.py` cells list keeps `None` for those slots.

@@ -96,10 +96,6 @@ function stackKey(itemId: string, quality: ItemQuality): string {
   return `${itemId}|${quality}`;
 }
 
-function isUnique(item: Item): boolean {
-  return isUniqueItem(item);
-}
-
 /**
  * Checks whether a batch of additions fits. The simulation mirrors `addItem`:
  * non-unique rows merge by item id and quality, unique gear always takes a new

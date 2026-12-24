@@ -255,9 +255,18 @@ describe('v1.73 client parental gate', () => {
     // Every cell paints the blank wooden tile art under its digit.
     const firstCell = /** @type {HTMLElement} */ (board?.querySelector('.pc-snake-cell'));
     expect(firstCell?.style.backgroundImage).toContain('/assets/parental/tiles/tile_blank.png');
+    // Colors are per render, never per value: re-render must change at least
+    // one cell color, so the child reads the glyph instead of a color code.
+    const colorsBefore = [...board?.querySelectorAll('.pc-snake-cell') ?? []].map((cell) => (/** @type {HTMLElement} */ (cell)).style.color);
+    findButton('2')?.click();
+    findButton('1')?.click();
+    const colorsAfter = [...document.querySelectorAll('.pc-snake-cell')].map((cell) => (/** @type {HTMLElement} */ (cell)).style.color);
+    expect(colorsAfter.some((color, i) => color !== colorsBefore[i]), 'colors change between renders').toBe(true);
+    // The palette never ships yellow (unreadable on the parchment tile).
+    for (const color of colorsAfter) expect(color.toLowerCase()).not.toMatch(/yellow|#ff0|#ffff/);
 
-    // Tap-to-swap: tap the first cell, then its neighbour, five times.
-    for (const [left, right] of [['2', '1'], ['4', '3'], ['6', '5'], ['8', '7'], ['10', '9']]) {
+    // Finish the swaps and submit: 1..10 ascending.
+    for (const [left, right] of [['4', '3'], ['6', '5'], ['8', '7'], ['10', '9']]) {
       findButton(left)?.click();
       findButton(right)?.click();
     }
@@ -437,6 +446,65 @@ describe('v1.73 client parental gate', () => {
     expect(res.status).toBe(200);
     const answerCalls = fetchMock.mock.calls.filter(([path]) => path === '/api/parental-control/answer');
     expect(answerCalls).toHaveLength(1);
+    expect(answerCalls[0][1].body).toBe(JSON.stringify({
+      token: 'challenge-token-5',
+      answer: [1, 0],
+    }));
+  });
+
+  it('pairs by pointer drag and swallows the post-drag click for 300ms', async () => {
+    // Regression: the old one-shot suppressClick flag stuck after a drag that
+    // ended without a drop, silently eating later taps (dead right cards).
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(403, { error: 'parental_control_required' }))
+      .mockResolvedValueOnce(jsonResponse(200, CONNECT_CHALLENGE))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, passToken: 'PASS-7', reward: { resources: [], item: null, overflow: true } }))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, attacked: true }));
+
+    const promise = gatedFetch('/api/faction/attack', { method: 'POST' });
+    await flush();
+
+    const leftCards = [...document.querySelectorAll('.pc-pair-col:first-child .pc-pair-card')];
+    const rightCards = [...document.querySelectorAll('.pc-pair-right')];
+    // jsdom keeps every rect at zero; give the right column real geometry so
+    // nearestCard can resolve a drop target deterministically.
+    rightCards.forEach((chip, i) => {
+      chip.getBoundingClientRect = () => ({
+        left: 180, top: 100 + i * 120, right: 260, bottom: 160 + i * 120,
+        width: 80, height: 60, x: 180, y: 100 + i * 120,
+        toJSON: () => ({}),
+      });
+    });
+    /** @param {Element} el @param {string} type @param {number} x @param {number} y */
+    const pointer = (el, type, x, y) => {
+      el.dispatchEvent(new MouseEvent(type, { button: 0, clientX: x, clientY: y, bubbles: true }));
+    };
+
+    // Drag КО onto Т (right column, index 1): down → far move → up.
+    pointer(leftCards[0], 'pointerdown', 10, 10);
+    pointer(leftCards[0], 'pointermove', 200, 250);
+    pointer(leftCards[0], 'pointerup', 220, 250);
+    await flush();
+    expect(leftCards[0].classList.contains('pc-connected'), 'drag pairs КО+Т').toBe(true);
+
+    // A drag that never produces a click (pointercancel) must not poison the
+    // later taps: this is exactly how the old one-shot boolean flag stuck.
+    pointer(leftCards[1], 'pointerdown', 10, 10);
+    pointer(leftCards[1], 'pointermove', 120, 20);
+    pointer(leftCards[1], 'pointercancel', 120, 20);
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    leftCards[1].click();
+    expect(leftCards[1].classList.contains('pc-picked'), 'tap works after a cancelled drag').toBe(true);
+
+    // Finish by tapping М: ДО+М, answer [1, 0].
+    rightCards[0].click();
+    findButton('ui.pc.overlay.check')?.click();
+    await flush();
+    findButton('ui.pc.reward.continue')?.click();
+
+    const res = await promise;
+    expect(res.status).toBe(200);
+    const answerCalls = fetchMock.mock.calls.filter(([path]) => path === '/api/parental-control/answer');
     expect(answerCalls[0][1].body).toBe(JSON.stringify({
       token: 'challenge-token-5',
       answer: [1, 0],

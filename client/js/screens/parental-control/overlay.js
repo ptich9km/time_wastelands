@@ -27,12 +27,27 @@ export function resolveParentalGate() {
   return activeGate;
 }
 
-/** Bright random HSL color for task symbols (cosmetic only). */
+/** High-contrast symbol colors on the parchment tile. Yellow and yellow-green
+ * are deliberately absent — they wash out against the wooden background. */
+const SYMBOL_COLORS = [
+  '#d8433a', // red
+  '#e07a2e', // burnt orange
+  '#2f6fd0', // blue
+  '#1d8f7a', // teal
+  '#8a4fd0', // purple
+  '#d04a94', // pink
+  '#3d8f3d', // leaf green (dark enough on parchment)
+  '#b04030', // brick
+  '#2d5fa8', // indigo blue
+  '#7a4426', // dark walnut
+];
+
+/** Random symbol color for one glyph render. A digit or letter gets a NEW
+ * color every time it is drawn (also across re-renders), so the child has to
+ * read the glyph itself instead of memorizing "green means 6". */
 /** @returns {string} */
 function randomSymbolColor() {
-  const hue = Math.floor(Math.random() * 360);
-  const light = 55 + Math.floor(Math.random() * 18);
-  return `hsl(${hue} 85% ${light}%)`;
+  return SYMBOL_COLORS[Math.floor(Math.random() * SYMBOL_COLORS.length)];
 }
 
 /** @param {HTMLElement} el @param {string} text @param {string} [color] */
@@ -53,7 +68,7 @@ function makeButton(label, secondary) {
   return btn;
 }
 
-/** @param {string} path @param {any} [body] @returns {Promise<{ok: boolean, status: number, data: any}>} */
+/** @param {string} path @param {unknown} [body] @returns {Promise<{ok: boolean, status: number, data: any}>} */
 async function postJson(path, body) {
   const res = await fetch(path, {
     method: 'POST',
@@ -135,7 +150,25 @@ function buildKeypad(onDigit, onBackspace, onNext = undefined) {
 /** Змейка: click result tiles in the order of the operation chain. */
 /** @typedef {{ setCollector: (fn: () => unknown) => void }} PcTaskCtx */
 
-/** @param {HTMLElement} card @param {any} payload @param {PcTaskCtx} ctx */
+/** One chain step of the arithmetic snake. @typedef {{ op: '+'|'-'|'*'|'/', operand: number, result: number }} SnakeStep */
+/** @typedef {{ type: 'snake', titleKey: string, start: number, steps: SnakeStep[], tiles: number[], prompt: string }} SnakePayload */
+/** Shuffled 1..10; the player drags them into ascending or descending order. @typedef {{ type: 'number_snake', titleKey: string, tiles: number[], prompt: string }} NumberSnakePayload */
+/** One example: `left op right = result` with exactly one blank. @typedef {{ left: number|null, op: '+'|'-', right: number|null, result: number|null }} PyramidRoom */
+/** Rows of examples: 1/2/4 (grade 1: 1/1/2) — the pyramid layout. @typedef {{ type: 'pyramid', titleKey: string, rows: PyramidRoom[][], prompt: string }} PyramidPayload */
+/** @typedef {{ type: 'house', titleKey: string, rooms: Array<{ left: number, right: number, op: '+'|'-'|'>'|'<'|'*'|'/' }>, prompt: string }} HousePayload */
+/** @typedef {{ type: 'word_from_picture', titleKey: string, pictureKey: string, wordLength: number, letters: string[], prompt: string }} WordPicturePayload */
+/** @typedef {{ type: 'ugly_word', titleKey: string, pictureKey: string, wordLength: number, broken: string, letters: string[], prompt: string }} UglyWordPayload */
+/** @typedef {{ type: 'connect_correct', titleKey: string, left: Array<{ text: string, pictureKey: string }>, right: string[], wordCount: number, prompt: string }} ConnectPayload */
+/** Mirrors the server task payloads (server/game/parental-control/generate.ts). */
+/** @typedef {SnakePayload|NumberSnakePayload|PyramidPayload|HousePayload|WordPicturePayload|UglyWordPayload|ConnectPayload} PcTaskPayload */
+/** @typedef {{ left: number, right: number, op: '+'|'-'|'>'|'<'|'*'|'/' }} HouseRoom */
+/** @typedef {{ text: string, pictureKey: string }} ConnectEntry */
+/** Challenge issued by POST /api/parental-control/challenge. @typedef {{ token: string, gameType: string, difficulty: string, payload: PcTaskPayload }} PcChallenge */
+/** Mirrors ParentalReward (server/game/parental-control/reward.ts). @typedef {{ resources: Array<{itemId: string, qty: number, nameKey: string, iconImage?: string}>, item: {itemId: string, qty: number, nameKey: string, iconImage?: string}|null, overflow: boolean }} PcReward */
+/** One rendered reward line. @typedef {{ itemId?: string, qty?: number, nameKey?: string, iconImage?: string }} RewardEntry */
+
+
+/** @param {HTMLElement} card @param {SnakePayload} payload @param {PcTaskCtx} ctx */
 function renderSnake(card, payload, ctx) {
   const flow = document.createElement('div');
   flow.className = 'pc-snake-flow';
@@ -218,7 +251,7 @@ function makeDragGhost(cell, x, y) {
 }
 
 /** Цифровая змейка: drag the ten number cells into 1-10 or 10-1 order. */
-/** @param {HTMLElement} card @param {any} payload @param {PcTaskCtx} ctx */
+/** @param {HTMLElement} card @param {NumberSnakePayload} payload @param {PcTaskCtx} ctx */
 function renderNumberSnake(card, payload, ctx) {
   const hint = document.createElement('p');
   hint.className = 'pc-task-hint';
@@ -231,15 +264,6 @@ function renderNumberSnake(card, payload, ctx) {
   board.className = 'pc-snake-board';
   card.append(board);
 
-  // One stable color per value so cells do not flicker between re-renders.
-  /** @type {Map<number, string>} */
-  const colors = new Map();
-  /** @param {number} value @returns {string} */
-  const colorFor = (value) => {
-    if (!colors.has(value)) colors.set(value, randomSymbolColor());
-    return /** @type {string} */ (colors.get(value));
-  };
-
   /** @type {{ index: number } | null} */
   let selected = null;
   let suppressClick = 0; // Date.now() timestamp: ignore taps for 300ms after a drag.
@@ -249,7 +273,9 @@ function renderNumberSnake(card, payload, ctx) {
     order.forEach((value, index) => {
       const cell = document.createElement('button');
       cell.type = 'button';
-      paintSymbol(cell, String(value), colorFor(value));
+      // Fresh random color per render: the same digit changes color between
+      // renders, so the child reads the glyph instead of memorizing colors.
+      paintSymbol(cell, String(value));
       cell.classList.add('pc-tile', 'pc-snake-cell');
       // Painted Soviet-style blank tile under the digit (art 65); the text
       // stays so tests and screen readers keep the value.
@@ -380,7 +406,7 @@ function renderNumberSnake(card, payload, ctx) {
 /** Пирамидка: rows of examples (1 / 2 / 4, grade 1: 1 / 1 / 2); every
  * example misses one value — an addend, a subtrahend or the answer. The kid
  * fills all blanks with the keypad so each example becomes correct. */
-/** @param {HTMLElement} card @param {any} payload @param {PcTaskCtx} ctx */
+/** @param {HTMLElement} card @param {PyramidPayload} payload @param {PcTaskCtx} ctx */
 function renderPyramid(card, payload, ctx) {
   /** @type {any[]} */
   const rooms = payload.rows.flat();
@@ -393,15 +419,15 @@ function renderPyramid(card, payload, ctx) {
   const pyramid = document.createElement('div');
   pyramid.className = 'pc-pyramid';
   let index = 0; // running flat index, row-major — matches the answer key
-  payload.rows.forEach((/** @type {any[]} */ row) => {
+  payload.rows.forEach((/** @type {PyramidRoom[]} */ row) => {
     const rowEl = document.createElement('div');
     rowEl.className = 'pc-pyramid-row';
-    row.forEach((/** @type {any} */ room) => {
+    row.forEach((/** @type {PyramidRoom} */ room) => {
       const myIndex = index;
       index += 1;
       const roomEl = document.createElement('div');
       roomEl.className = 'pc-pyramid-room';
-      const opText = room.op === '*' ? '×' : room.op === '/' ? '÷' : room.op;
+      const opText = room.op;
       /** @param {number | null} value @param {HTMLElement} el */
       const side = (value, el) => {
         if (value !== null && value !== undefined) {
@@ -480,7 +506,7 @@ function renderPyramid(card, payload, ctx) {
 }
 
 /** Домик: per-room answers; comparison rooms use > / < buttons. */
-/** @param {HTMLElement} card @param {any} payload @param {PcTaskCtx} ctx */
+/** @param {HTMLElement} card @param {HousePayload} payload @param {PcTaskCtx} ctx */
 function renderHouse(card, payload, ctx) {
   /** @type {(number | string | null)[]} */
   const answers = payload.rooms.map(() => null);
@@ -495,7 +521,7 @@ function renderHouse(card, payload, ctx) {
   }
 
   const roomsEl = document.createElement('div');
-  payload.rooms.forEach((/** @type {any} */ room, /** @type {number} */ index) => {
+  payload.rooms.forEach((/** @type {HouseRoom} */ room, /**  {number} */ index) => {
     const row = document.createElement('div');
     row.className = 'pc-room';
     const opText = room.op === '*' ? '×' : room.op === '/' ? '÷' : room.op;
@@ -539,7 +565,7 @@ function renderHouse(card, payload, ctx) {
   });
   card.append(roomsEl);
 
-  const firstNumeric = payload.rooms.findIndex((/** @type {any} */ room) => room.op !== '>' && room.op !== '<');
+  const firstNumeric = payload.rooms.findIndex((/** @type {HouseRoom} */ room) => room.op !== '>' && room.op !== '<');
   if (firstNumeric >= 0) focusNumeric(firstNumeric);
 
   card.append(buildKeypad((digit) => {
@@ -562,7 +588,7 @@ function renderHouse(card, payload, ctx) {
 /** Слово по картинке: drag the word's own letters into the cells under the
  * picture. No decoy letters; the word is solved when every cell is filled in
  * the right order. */
-/** @param {HTMLElement} card @param {any} payload @param {PcTaskCtx} ctx */
+/** @param {HTMLElement} card @param {WordPicturePayload} payload @param {PcTaskCtx} ctx */
 function renderWordFromPicture(card, payload, ctx) {
   const picture = document.createElement('div');
   picture.className = 'pc-picture';
@@ -585,15 +611,6 @@ function renderWordFromPicture(card, payload, ctx) {
   const bankRow = document.createElement('div');
   bankRow.className = 'pc-sym-row';
   card.append(slotsRow, bankRow);
-
-  // One stable color per letter so chips do not flicker between re-renders.
-  /** @type {Map<string, string>} */
-  const colors = new Map();
-  /** @param {string} letter @returns {string} */
-  const colorFor = (letter) => {
-    if (!colors.has(letter)) colors.set(letter, randomSymbolColor());
-    return /** @type {string} */ (colors.get(letter));
-  };
 
   /** @type {{ kind: 'bank' | 'slot', index: number } | null} */
   let selected = null;
@@ -620,7 +637,7 @@ function renderWordFromPicture(card, payload, ctx) {
       if (letter !== null) {
         cell.classList.add('pc-filled');
         cell.textContent = letter;
-        cell.style.color = colorFor(letter);
+        cell.style.color = randomSymbolColor();
       } else {
         cell.textContent = '?';
       }
@@ -636,7 +653,7 @@ function renderWordFromPicture(card, payload, ctx) {
       if (onBoard(bankIndex)) return; // already dragged onto the board
       const chip = document.createElement('button');
       chip.type = 'button';
-      paintSymbol(chip, letter, colorFor(letter));
+      paintSymbol(chip, letter);
       chip.classList.add('pc-tile', 'pc-letter-chip');
       if (selected && selected.kind === 'bank' && selected.index === bankIndex) {
         chip.classList.add('pc-picked');
@@ -865,7 +882,7 @@ function renderWordFromPicture(card, payload, ctx) {
 }
 
 /** Некрасивое слово: rebuild the correct word from letter tiles. */
-/** @param {HTMLElement} card @param {any} payload @param {PcTaskCtx} ctx */
+/** @param {HTMLElement} card @param {UglyWordPayload} payload @param {PcTaskCtx} ctx */
 function renderUglyWord(card, payload, ctx) {
   const picture = document.createElement('div');
   picture.className = 'pc-picture';
@@ -932,7 +949,7 @@ function renderUglyWord(card, payload, ctx) {
  * the word picture and its first syllable, the right column holds the second
  * syllables (shuffled). The kid drags a second half onto its first half —
  * or taps both in turn — to assemble whole words. */
-/** @param {HTMLElement} card @param {any} payload @param {PcTaskCtx} ctx */
+/** @param {HTMLElement} card @param {ConnectPayload} payload @param {PcTaskCtx} ctx */
 function renderConnectCorrect(card, payload, ctx) {
   const hint = document.createElement('p');
   hint.className = 'pc-task-hint';
@@ -961,7 +978,7 @@ function renderConnectCorrect(card, payload, ctx) {
   /** @type {HTMLElement[]} */
   const rightEls = [];
 
-  payload.left.forEach((/** @type {any} */ entry, /** @type {number} */ index) => {
+  payload.left.forEach((/** @type {ConnectEntry} */ entry, /**  {number} */ index) => {
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'pc-pair-card';
@@ -1125,7 +1142,7 @@ function renderConnectCorrect(card, payload, ctx) {
   ctx.setCollector(() => (mapping.includes(null) ? null : mapping.slice()));
 }
 
-const RENDERERS = /** @type {Record<string, (card: HTMLElement, payload: any, ctx: PcTaskCtx) => void>} */ ({
+const RENDERERS = /** @type {Record<string, (card: HTMLElement, payload: PcTaskPayload, ctx: PcTaskCtx) => void>} */ ({
   snake: renderSnake,
   number_snake: renderNumberSnake,
   pyramid: renderPyramid,
@@ -1211,7 +1228,7 @@ async function errorScreen(card, code) {
  * Shows one task and loops until the server accepts an answer.
  * @returns {Promise<string | null>} pass token after the reward screen.
  */
-/** @param {HTMLElement} card @param {any} challenge @returns {Promise<string | null>} */
+/** @param {HTMLElement} card @param {PcChallenge} challenge @returns {Promise<string | null>} */
 async function taskScreen(card, challenge) {
   /** @type {() => unknown} */
   let collector = () => null;
@@ -1278,14 +1295,14 @@ async function taskScreen(card, challenge) {
 
 /** Picks the reward-card art: chest for a gear drop, gift for resources,
  * star when nothing survived the capacity check. */
-/** @param {any} reward @returns {string} */
+/** @param {PcReward} reward @returns {string} */
 function rewardArtName(reward) {
   if (reward?.item) return 'chest';
   if (reward?.resources?.length) return 'gift';
   return 'star';
 }
 
-/** @param {HTMLElement} card @param {string} passToken @param {any} reward @returns {Promise<string>} */
+/** @param {HTMLElement} card @param {string} passToken @param {PcReward} reward @returns {Promise<string>} */
 async function rewardScreen(card, passToken, reward) {
   card.replaceChildren();
   card.classList.add('pc-reward-card');
@@ -1328,7 +1345,7 @@ async function rewardScreen(card, passToken, reward) {
   return passToken;
 }
 
-/** @param {any} entry @param {boolean} isGear @returns {HTMLElement} */
+/** @param {RewardEntry} entry @param {boolean} isGear @returns {HTMLElement} */
 function rewardChip(entry, isGear) {
   const chip = document.createElement('div');
   chip.className = 'pc-reward-chip';
@@ -1342,7 +1359,7 @@ function rewardChip(entry, isGear) {
   const name = document.createElement('span');
   name.className = 'pc-reward-name';
   const translated = t(entry.nameKey ?? '');
-  name.textContent = translated.startsWith('[missing:') ? entry.itemId : translated;
+  name.textContent = translated.startsWith('[missing:') ? (entry.itemId ?? '') : translated;
   chip.append(name);
   const qty = document.createElement('span');
   qty.className = 'pc-reward-qty';

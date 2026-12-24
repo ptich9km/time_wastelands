@@ -30,13 +30,73 @@ describe('v1.75 word bank pictures', () => {
       expect(entry.pictureKey === 'gift', `${entry.word} uses the fallback key`).toBe(false);
     }
   });
+
+  it('documents every picture reuse (one drawing covering several words)', () => {
+    // Reuse is deliberate: concrete drawings stand for related words and
+    // abstract school concepts (ОТВЕТ, ПРИМЕР, ГРАММАТИКА...) borrow the
+    // notebook picture. Every shared key must be listed here with its word
+    // group, so a new word silently borrowing a picture cannot slip in.
+    const DOCUMENTED_REUSE = {
+      cat: ['КОТ', 'КОШКА'],
+      forest: ['ЛЕС', 'ПРИРОДА'],
+      bread: ['ХЛЕБ', 'КАРАВАЙ'],
+      water: ['ВОДА', 'ВОЛНА'],
+      field: ['ПОЛЕ', 'ЛУГ', 'ПШЕНИЦА', 'СОЛОМА', 'ТРАВА'],
+      mountain: ['ГОРА', 'ГЕОГРАФИЯ', 'ТЕРРИТОРИЯ'],
+      snow: ['СНЕГ', 'ЗИМА'],
+      tree: ['ДУБ', 'ДЕРЕВО', 'ЯБЛОНЯ'],
+      school: ['ШКОЛА', 'ОБРАЗОВАНИЕ', 'УЧРЕЖДЕНИЕ'],
+      book: ['КНИГА', 'ОТВЕТ', 'ПРИМЕР', 'УЧЕБНИК', 'ГРАММАТИКА', 'УСЛОВИЕ', 'РЕШЕНИЕ', 'СЛОЖЕНИЕ', 'ВЫЧИТАНИЕ', 'УМНОЖЕНИЕ', 'ДЕЛЕНИЕ', 'ИСТОРИЯ', 'ЛИТЕРАТУРА'],
+      lamp: ['ЛАМПА', 'ФОНАРЬ'],
+      hammer: ['МОЛОТ', 'СТРОИТЕЛЬ'],
+      pencil: ['ПЕНАЛ', 'КАРАНДАШ'],
+      factory: ['ЗАВОД', 'ФАБРИКА', 'МАСТЕРСКАЯ', 'ЭЛЕКТРОСТАНЦИЯ', 'ОБОРУДОВАНИЕ', 'СТРОИТЕЛЬСТВО', 'ПРЕДПРИЯТИЕ', 'ПРОИЗВОДСТВО'],
+      football: ['СПОРТ', 'ФУТБОЛ'],
+      car: ['МАШИНА', 'АВТОМОБИЛЬ', 'АВТОСТРАДА'],
+      flower: ['ЦВЕТОК', 'САД', 'БИОЛОГИЯ'],
+      music: ['МУЗЫКА', 'ЭЛЕКТРОГИТАРА'],
+      plane: ['САМОЛЕТ', 'ВЕРТОЛЕТ', 'ЭКСПЕДИЦИЯ'],
+      notebook: ['ТЕТРАДЬ', 'ЗАДАНИЕ', 'ПРАВИЛО'],
+      ruler: ['ЛИНЕЙКА', 'ГЕОМЕТРИЯ'],
+      picture: ['КАРТИНА', 'РИСОВАНИЕ'],
+      medic: ['МЕДСЕСТРА', 'ЗДОРОВЬЕ'],
+      astronaut: ['КОСМОНАВТ', 'КОСМОНАВТИКА'],
+      camera: ['ФОТОГРАФИЯ', 'ФОТОАППАРАТ'],
+      microscope: ['МИКРОСКОП', 'ИССЛЕДОВАНИЕ'],
+      telescope: ['ТЕЛЕСКОП', 'АСТРОНОМИЯ'],
+      train: ['ЭЛЕКТРОПОЕЗД', 'ПАРОВОЗ', 'ПУТЕШЕСТВИЕ'],
+      rocket: ['РАКЕТА', 'КОСМОДРОМ'],
+      space: ['КОСМОС', 'ЛУНОХОД'],
+      orange: ['АПЕЛЬСИН', 'МАНДАРИН'],
+      thermometer: ['ТЕРМОМЕТР', 'ТЕМПЕРАТУРА'],
+      tape: ['МАГНИТОФОН', 'КАССЕТОФОН'],
+      pipe: ['ВОДОПРОВОД', 'НЕФТЕПРОВОД'],
+    };
+    const groups = /** @type {Record<string, string[]>} */ ({});
+    for (const entry of [...WORD_BANK, ...CONNECT_EXTRA_WORDS]) {
+      const group = groups[entry.pictureKey] ?? [];
+      group.push(entry.word);
+      groups[entry.pictureKey] = group;
+    }
+    const actualShared = Object.fromEntries(
+      Object.entries(groups).filter(([, words]) => words.length > 1),
+    );
+    expect(actualShared).toEqual(DOCUMENTED_REUSE);
+  });
 });
 
 describe('v1.75 painted picture sprites', () => {
+  it('never ships glyph art: digits and letters are live text, not baked PNGs', () => {
+    // The child must READ the glyph; a baked colored digit invites
+    // memorizing "green = 6". The tiles dir only holds blank/reward art.
+    const tileFiles = readdirSync(new URL('../client/assets/parental/tiles/', import.meta.url).pathname);
+    expect(tileFiles.sort()).toEqual(['chest.png', 'gift.png', 'medal.png', 'pyramid_blocks.png', 'star.png', 'tile_blank.png']);
+    expect(tileFiles.some((name) => /^tile_\d+\.png$/.test(name))).toBe(false);
+  });
+
   it('ships a 96x96 PNG for every painted picture key and only those', () => {
     const files = new Set(readdirSync(WORDS_DIR));
-    expect(files.size).toBeGreaterThanOrEqual(48);
-    for (const entry of [...WORD_BANK, ...CONNECT_EXTRA_WORDS]) {
+    expect(files.size).toBeGreaterThanOrEqual(48);    for (const entry of [...WORD_BANK, ...CONNECT_EXTRA_WORDS]) {
       const painted = hasPaintedPicture(entry.pictureKey);
       expect(files.has(`${entry.pictureKey}.png`), `${entry.pictureKey} file/paint mismatch`).toBe(painted);
     }

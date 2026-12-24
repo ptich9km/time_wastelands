@@ -142,8 +142,6 @@ export const TYPE_ICONS = {
 /** @type {Record<string, number>} */
 export const TRAVEL_TIME_MS = { road: 900, plain: 1500 };
 
-/** @type {Record<string, string>} */
-const EVENT_ICONS = { danger: '⚠', loot: '💰', calm: '☀', mystery: '❓' };
 /** @type {Array<[string, string, string]>} */
 const SERVICE_DEFS = [
   ['shop', '🛒', 'ui.map.service.shop'],

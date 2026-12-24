@@ -210,11 +210,11 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
           psiPerMinute: regenResult.psiPerMinute,
           lastAt: character.last_regen_at,
         },
-        parental_control: (req as any).account?.id
-          ? (getSettings(app.db, (req as any).account.id, character.id).enabled ? 1 : 0)
+        parental_control: req.account?.id
+          ? (getSettings(app.db, req.account.id, character.id).enabled ? 1 : 0)
           : (character.parental_control ?? 0),
-        difficulty_level: (req as any).account?.id
-          ? getSettings(app.db, (req as any).account.id, character.id).difficulty
+        difficulty_level: req.account?.id
+          ? getSettings(app.db, req.account.id, character.id).difficulty
           : character.difficulty_level,
         radiation: {
           range: regenResult.radiationRange ?? null,
