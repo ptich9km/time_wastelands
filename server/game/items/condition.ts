@@ -156,3 +156,72 @@ export function repairedMaxDurability(
 export function upgradeCost(item: Item, level: number): number {
   return Math.max(25, Math.round(item.price * (0.15 + level * 0.1)));
 }
+
+/**
+ * v1.86: material cost of a city service, scaled by the item's character gate.
+ *
+ * Repair used to charge one flat scrap_metal and one upgrade slot one scrap
+ * plus one polymer, whatever the item was. Since durability wear is permanent
+ * (signature rule), service is the one always-needed sink in the game — with a
+ * flat price it could never absorb the resource flow that level 7+ combat
+ * produces, so stacks only grew. The band table in `battle.json`
+ * (`itemCondition.materialBands`) gives each gate its own materials, and the
+ * wear multiplier makes heavily damaged gear cost more than a top-up.
+ */
+export interface ResourceCost {
+  itemId: string;
+  qty: number;
+}
+
+/** The last band whose `minLevel` the item gate reached. */
+export function materialBand(gate: number, config: ItemConditionConfig) {
+  const bands = config.materialBands ?? [];
+  if (bands.length === 0) return null;
+  const sorted = [...bands].sort((a, b) => a.minLevel - b.minLevel);
+  let chosen = sorted[0]!;
+  for (const band of sorted) {
+    if (gate >= band.minLevel) chosen = band;
+  }
+  return chosen;
+}
+
+function scaledCosts(entries: ResourceCost[], multiplier: number): ResourceCost[] {
+  return entries.map((entry) => ({ itemId: entry.itemId, qty: Math.max(1, entry.qty * multiplier) }));
+}
+
+/** Soft goods (armor, backpacks) are sewn; hard goods (weapons) are machined. */
+function isSewnItem(item: Item): boolean {
+  return item.type === 'armor' || item.type === 'backpack';
+}
+
+/**
+ * Materials for one repair of this instance. The multiplier is
+ * ×⌈missing durability / repairWearDivisor⌉, so a piece brought back from half
+ * broken costs more than a top-up.
+ */
+export function repairResourceCost(
+  item: Item,
+  condition: Pick<ItemCondition, 'current' | 'max'>,
+  config: ItemConditionConfig,
+): ResourceCost[] {
+  const band = materialBand(item.requirements?.level ?? 1, config);
+  const entries = band
+    ? isSewnItem(item) ? band.repairArmor : band.repairWeapon
+    : (config.repairResources ?? []);
+  if (entries.length === 0) return [];
+  const missing = Math.max(0, condition.max - condition.current);
+  const multiplier = Math.max(1, Math.ceil(missing / (config.repairWearDivisor ?? 30)));
+  return scaledCosts(entries, multiplier);
+}
+
+/** Materials for the next upgrade level of a weapon slot. */
+export function upgradeResourceCost(item: Item, config: ItemConditionConfig): ResourceCost[] {
+  const band = materialBand(item.requirements?.level ?? 1, config);
+  return band ? band.upgradeSlot : (config.upgradeResources ?? []);
+}
+
+/** Materials for installing or re-rolling one armor plate. */
+export function plateResourceCost(item: Item, config: ItemConditionConfig): ResourceCost[] {
+  const band = materialBand(item.requirements?.level ?? 1, config);
+  return band ? band.plate : (config.upgradeResources ?? []);
+}

@@ -693,6 +693,27 @@ function advanceMissionAfterVictory(
  */
 
 /**
+ * v1.84: did this participant actually fight in the battle?
+ *
+ * A co-op ally who only stood on the field used to receive the same XP roll as
+ * the players who did the killing (`syncJoinedParticipant` mirrored the host
+ * pipeline for every player participant), so idling in somebody else's PvE
+ * fight levelled you up. Participation means "dealt or attempted damage":
+ * a weapon shot/hit on the participant, or an attack line in the battle log.
+ * Movement, stance changes and item use alone do not count.
+ */
+export function participantActed(state: BattleState, participantId: string): boolean {
+  const participant = state.participants.find((entry) => entry.id === participantId);
+  if (!participant) return false;
+  if ((participant.weaponShots ?? 0) > 0 || (participant.weaponHits ?? 0) > 0) return true;
+  return (state.log ?? []).some(
+    (entry) =>
+      entry.actor === participantId
+      && (entry.type === 'hit' || entry.type === 'crit' || entry.type === 'miss'),
+  );
+}
+
+/**
  * v0.6-LAN: a joined character receives their own XP roll, level-up and loot
  * roll. This deliberately mirrors the host pipeline without touching the
  * host's exact reward order, which the single-player tests pin.
@@ -734,9 +755,11 @@ function syncJoinedParticipant(
       config,
       xpBonusMult: perkBonuses.xpBonusMult,
     });
-    rewards.xp = xp;
+    // v1.84: an ally who never attacked in this fight earns no experience.
+    const earned = participantActed(state, participant.id) ? xp : 0;
+    rewards.xp = earned;
 
-    let newXp = character.xp + xp;
+    let newXp = character.xp + earned;
     let levelable = {
       str: character.str,
       agi: character.agi,
@@ -755,8 +778,8 @@ function syncJoinedParticipant(
     };
     const maxLevel = Math.max(...levelTable.levels.map((l) => l.level));
     let capXpBonus = 0;
-    if (character.level >= maxLevel && xp > 0) {
-      capXpBonus = Math.floor(xp / 10);
+    if (character.level >= maxLevel && earned > 0) {
+      capXpBonus = Math.floor(earned / 10);
       newXp = character.xp;
     }
     while (
@@ -996,10 +1019,13 @@ function syncAfterBattleInternal(
         config,
         xpBonusMult: perkBonuses.xpBonusMult,
       });
-      rewards.xp = xp;
-      if (xp > 0) log(t('battle.log.xp_reward', lang, { xp }));
+      // v1.84: experience is earned by fighting, not by standing in the fight.
+      const earned = player && !participantActed(state, player.id) ? 0 : xp;
+      rewards.xp = earned;
+      if (earned > 0) log(t('battle.log.xp_reward', lang, { xp: earned }));
+      else if (xp > 0) log(t('battle.log.xp_no_participation', lang, {}));
 
-      let newXp = current.xp + xp;
+      let newXp = current.xp + earned;
       let levelable = {
         str: current.str,
         agi: current.agi,
@@ -1019,8 +1045,8 @@ function syncAfterBattleInternal(
       // v1.49: at the level cap earned XP is converted to army tags instead of
       // disappearing into a dead counter.
       let capXpBonus = 0;
-      if (current.level >= maxLevel && xp > 0) {
-        capXpBonus = Math.floor(xp / 10);
+      if (current.level >= maxLevel && earned > 0) {
+        capXpBonus = Math.floor(earned / 10);
         newXp = current.xp;
         if (capXpBonus > 0) log(t('battle.log.xp_cap_money', lang, { money: capXpBonus }));
       }

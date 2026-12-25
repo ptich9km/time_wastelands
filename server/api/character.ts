@@ -27,7 +27,8 @@ import { getCharacterStatsView } from '../game/entities/character-stats';
 import { applyOnlineRegen } from '../game/entities/regeneration';
 import { getSettings } from '../game/parental-control/store';
 import {
-  collectTerritoryIncome,
+  accrueTerritoryIncome,
+  claimTerritoryIncome,
   takeTerritoryNotice,
 } from '../game/world/territory';
 import { getRadiationProtection } from '../game/entities/radiation';
@@ -84,12 +85,14 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       },
     );
     // v0.62: captured locations pay lazily while the faction holds them.
-    const territoryResult = collectTerritoryIncome({
+    // v1.83: the accrual lands in an unclaimed bucket — the balance only moves
+    // when the player presses Collect (POST /api/character/territory/collect).
+    const character = regenResult.character;
+    const territoryResult = accrueTerritoryIncome({
       db: app.db,
-      character: regenResult.character,
+      character,
       world: app.gameData.world,
     });
-    const character = territoryResult.character;
     // v0.2-B3: all 7 skills ride along with the character payload.
     // v0.5-fix: with the battle config loaded each row also carries its
     // resolved level and effect; partial fixtures get the raw rows.
@@ -239,6 +242,28 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
         // so old character payload contracts stay unchanged.
         ...(foodBuff.active ? { activeBuffs: [foodBuff.active] } : {}),
       },
+    };
+  });
+
+  /**
+   * v1.83: collect the unclaimed territory income. Accrual still runs first, so
+   * the number the player saw on screen is the number that arrives.
+   */
+  app.post('/api/character/territory/collect', async (_req, reply) => {
+    const current = getCharacter(app.db);
+    if (!current) return reply.status(404).send({ error: 'no_character' });
+    const result = claimTerritoryIncome({
+      db: app.db,
+      character: current,
+      world: app.gameData.world,
+    });
+    if (result.collected <= 0) {
+      return reply.status(400).send({ error: 'nothing_to_collect' });
+    }
+    return {
+      character: result.character,
+      collected: result.collected,
+      territory: result.view,
     };
   });
 

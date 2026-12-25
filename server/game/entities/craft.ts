@@ -61,6 +61,8 @@ export type CraftResult =
       character: Character;
       inventory: InventoryRow[];
       output: RecipeOutput;
+      /** v1.88: how many times the recipe ran (1 without an explicit batch). */
+      crafted: number;
     }
   | {
       ok: true;
@@ -306,8 +308,41 @@ function jobFromRow(
 }
 
 /**
+ * v1.88: the hard ceiling for one batch request. Materials and backpack cells
+ * are the real limit; this only stops a pathological payload.
+ */
+export const MAX_CRAFT_BATCH = 500;
+
+/**
+ * v1.88: how many copies of an instant recipe the current backpack can pay for.
+ * A one-use blueprint is capped by the scroll stack, a timed recipe by the one
+ * active job slot, so those two always answer 1 at most.
+ */
+export function craftableTimes(
+  recipe: Recipe,
+  inventory: InventoryRow[],
+  items: Item[],
+  known: boolean,
+): number {
+  if (recipe.craftTime > 0) return 1;
+  let times = MAX_CRAFT_BATCH;
+  for (const input of recipe.inputs) {
+    times = Math.min(times, Math.floor(countItem(inventory, input.itemId) / input.qty));
+  }
+  if (!known) {
+    // Every copy of a scroll recipe burns one scroll.
+    const scrollId = findRecipeScroll(inventory, items, recipe.id);
+    const held = scrollId ? countItem(inventory, scrollId) : 0;
+    times = Math.min(times, held);
+  }
+  return Math.max(0, times);
+}
+
+/**
  * Validates and starts a craft. Instant recipes change the inventory in the
  * same transaction; timed recipes consume inputs and create one active job.
+ * `qty` (v1.88) repeats an instant recipe up to the materials the backpack
+ * holds; a timed recipe always produces a single job.
  */
 export function craft(
   db: Database.Database,
@@ -321,6 +356,7 @@ export function craft(
     quests?: Quest[];
     cookingConfig?: SkillConfig;
     skillGrowthMult?: number;
+    qty?: number;
   } = {},
 ): CraftResult {
   const recipe = getRecipe(recipeId, recipes);
@@ -346,21 +382,40 @@ export function craft(
   }
 
   const now = options.now ?? Date.now();
+  const requested =
+    Number.isInteger(options.qty) && (options.qty ?? 1) > 1
+      ? Math.min(options.qty as number, MAX_CRAFT_BATCH)
+      : 1;
+  // A timed recipe owns exactly one job slot, so only instant recipes batch.
+  const times =
+    recipe.craftTime > 0
+      ? 1
+      : Math.max(
+          1,
+          Math.min(requested, craftableTimes(recipe, inventoryBefore, options.items ?? [], known)),
+        );
 
   let jobRow: CraftJobRow | null = null;
+  let made = 0;
+  /** @type {'inventory_full' | 'needs_backpack' | null} */
+  let capacityError: 'inventory_full' | 'needs_backpack' | null = null;
   try {
     jobRow = db.transaction((): CraftJobRow | null => {
+      const copies = recipe.craftTime > 0 ? 1 : times;
       // A one-use scroll is spent before the ingredients, so a failed ingredient
       // check can never burn it (the check above already passed).
-      if (scrollItemId) consumeItem(db, scrollItemId, 1);
+      if (scrollItemId) consumeItem(db, scrollItemId, copies);
       for (const input of recipe.inputs) {
-        consumeItem(db, input.itemId, input.qty);
+        consumeItem(db, input.itemId, input.qty * copies);
       }
       // Check after consuming: emptying a stack can free the cell the output
       // needs. A throw rolls the transaction back, so inputs are not lost.
+      // v1.88: `canFitEntries` already spends one cell per unique copy, so a
+      // single aggregate check is exact for both a stack batch and a gear batch.
+      const outQty = recipe.output.qty * copies;
       const fit = canFitEntries(
         db,
-        [{ itemId: recipe.output.itemId, qty: recipe.output.qty }],
+        [{ itemId: recipe.output.itemId, qty: outQty }],
         options.items ?? [],
       );
       if (!fit.ok) throw new CapacityError(fit.error);
@@ -376,11 +431,12 @@ export function craft(
       addItem(
         db,
         recipe.output.itemId,
-        recipe.output.qty,
+        outQty,
         null,
         options.quests ?? [],
         output?.type === 'weapon' || output?.type === 'armor' || output?.type === 'backpack',
       );
+      made = copies;
       return null;
     })();
   } catch (error) {
@@ -391,12 +447,15 @@ export function craft(
   }
 
   if (!jobRow && isCookingRecipe(recipe)) {
-    incrementSkill(
-      db,
-      'cooking',
-      options.cookingConfig ?? DEFAULT_COOKING_CONFIG,
-      options.skillGrowthMult ?? 1,
-    );
+    // v1.88: a batch trains the cooking skill once per dish actually made.
+    for (let step = 0; step < made; step += 1) {
+      incrementSkill(
+        db,
+        'cooking',
+        options.cookingConfig ?? DEFAULT_COOKING_CONFIG,
+        options.skillGrowthMult ?? 1,
+      );
+    }
     ensureCookingRecipes(db, recipes);
   }
   const updated = getCharacterRow(db) ?? character;
@@ -410,6 +469,7 @@ export function craft(
     character: updated,
     inventory,
     output: recipe.output,
+    crafted: made,
   };
 }
 

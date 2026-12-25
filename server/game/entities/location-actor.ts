@@ -780,14 +780,22 @@ export function markActorsDeadForBattle(
  * v0.6 smart behaviour: attacking a faction member may pull 1-2 same-faction
  * actors from the same location into the fight. Neutrals never call for help.
  */
+/**
+ * v1.81: same-faction neighbours an actor could bring into a fight. A neutral
+ * loner has nobody: that is exactly the case the ambush level rule rejects.
+ */
+export function actorMates(db: Database.Database, actor: LocationActor): LocationActor[] {
+  if (actor.factionId === 'neutral') return [];
+  return getLocationActors(db, actor.locationId)
+    .filter((entry) => entry.id !== actor.id && entry.factionId === actor.factionId);
+}
+
 export function rollActorHelpers(
   db: Database.Database,
   actor: LocationActor,
   rng: () => number = Math.random,
 ): LocationActor[] {
-  if (actor.factionId === 'neutral') return [];
-  const mates = getLocationActors(db, actor.locationId)
-    .filter((entry) => entry.id !== actor.id && entry.factionId === actor.factionId);
+  const mates = actorMates(db, actor);
   if (mates.length === 0) return [];
   const helpers: LocationActor[] = [];
   if (rng() < 0.55) {
@@ -816,12 +824,25 @@ export function rollActorAmbush(
   location: Pick<Location, 'id' | 'type' | 'dangerLevel'>,
   rng: () => number = Math.random,
   chanceMultiplier = 1,
+  characterLevel?: number,
 ): LocationActor | null {
   const actors = getLocationActors(db, location.id);
   if (actors.length === 0) return null;
+  // v1.81: the v1.72 bot rule, mirrored for location actors. A weaker ambusher
+  // only jumps a stronger player when it can actually bring a squad; without
+  // this, a level-4 corsair was as willing to attack a level-7 character as a
+  // level-9 one. `characterLevel` stays optional so old call sites keep the old
+  // behaviour, exactly like rollAgentAmbush.
+  const eligible = actors.filter(
+    (actor) =>
+      characterLevel === undefined ||
+      actor.level >= characterLevel ||
+      actorMates(db, actor).length > 0,
+  );
+  if (eligible.length === 0) return null;
   const farm = isFarmLocation(location);
   const weighted: LocationActor[] = [];
-  for (const actor of actors) {
+  for (const actor of eligible) {
     const weight =
       actor.archetype === 'corsair'
         ? farm ? 8 : 1
@@ -839,4 +860,30 @@ export function rollActorAmbush(
         : 0.03;
   if (rng() >= Math.min(0.95, chance * Math.max(1, chanceMultiplier))) return null;
   return picked;
+}
+
+/**
+ * v1.81: the squad that meets the player in an actor ambush.
+ *
+ * `rollActorHelpers` coin-flips whether mates show up. For an ambusher weaker
+ * than the player that coin flip would silently return it to the lone attack the
+ * level rule just forbade, so when it applies the first mate is taken without
+ * the flip — the pack is the reason the ambush is allowed at all.
+ */
+export function actorAmbushGroup(
+  db: Database.Database,
+  ambusher: LocationActor,
+  characterLevel?: number,
+  rng: () => number = Math.random,
+): LocationActor[] {
+  const helpers = rollActorHelpers(db, ambusher, rng);
+  if (
+    characterLevel === undefined ||
+    ambusher.level >= characterLevel ||
+    helpers.length > 0
+  ) {
+    return helpers;
+  }
+  const mate = actorMates(db, ambusher)[0];
+  return mate ? [...helpers, mate] : helpers;
 }

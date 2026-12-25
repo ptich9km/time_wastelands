@@ -8,7 +8,7 @@ import {
   spendStatPoint,
   respecCharacter,
   getFactionState,
-  unequipItem,
+  collectTerritoryIncome,
 } from '../api.js';
 import { characterPortrait, itemIcon } from '../icons.js';
 import { professionIconHtml } from '../profession-icons.js';
@@ -18,6 +18,7 @@ import { setById, setPreviewEntries } from '../armor-set-lines.js';
 import { hideGameTooltip, scheduleGameTooltip } from '../tooltip.js';
 import { renderInventoryPanel } from './inventory.js';
 import { renderPerks } from './perks.js';
+import { renderAchievements } from './achievements.js';
 import { highlightLocationNav, shouldShowStartOnboarding } from './onboarding.js';
 
 
@@ -82,7 +83,7 @@ import { highlightLocationNav, shouldShowStartOnboarding } from './onboarding.js
  * @property {{ range?: { min: number, max: number } | null, protection: number, damage: number }} [radiation]
  * @property {{ rank: { nameKey: string } | null, totalMissions: number, next: { requiredMissions: number } | null }} [military]
  * @property {{ rank: number, titleKey: string, points: number, nextRankPoints: number | null }} [professionRank]
- * @property {{ captures: Array<{ locationId: string, nameKey: string, incomePerDay: number, active: boolean }>, totalPerDay: number, notice: number }} [territory]
+ * @property {{ captures: Array<{ locationId: string, nameKey: string, incomePerDay: number, active: boolean }>, totalPerDay: number, pending?: number, notice: number }} [territory]
  * @property {Array<{ kind: string, itemId: string, nameKey: string, iconImage?: string, stats?: Record<string, number>, hpFlat?: number, apFlat?: number, expiresAt: string, remainingSeconds: number }>} [activeBuffs]
  */
 
@@ -145,8 +146,8 @@ import { highlightLocationNav, shouldShowStartOnboarding } from './onboarding.js
  * @property {() => void} [onOpenFaction]
  * @property {() => void} [onOpenLobby]
  * @property {(character: any) => void} [onCharacterUpdated]
- * @property {{ tab?: string, perkBranch?: string }} [initialState]
- * @property {(patch: { tab?: string, perkBranch?: string }) => void} [onStateChange]
+ * @property {{ tab?: string, perkBranch?: string, achievementGroup?: string }} [initialState]
+ * @property {(patch: { tab?: string, perkBranch?: string, achievementGroup?: string }) => void} [onStateChange]
  */
 
 /** @type {('weapon'|'head'|'torso'|'jacket'|'legs'|'boots'|'backpack')[]} */
@@ -168,6 +169,7 @@ const CHARACTER_TABS = [
   { id: 'overview', labelKey: 'ui.character.tab.overview' },
   { id: 'equipment', labelKey: 'ui.character.tab.equipment' },
   { id: 'perks', labelKey: 'ui.character.tab.perks' },
+  { id: 'achievements', labelKey: 'ui.character.tab.achievements' },
 ];
 /** @type {Record<string, string>} */
 const QUALITY_COLORS = {
@@ -271,6 +273,35 @@ function lifeBreakdownText(breakdown) {
  */
 function bindStatButtons(host, root, options) {
   host.addEventListener('click', async (event) => {
+    // v1.83: captured ground earns into an unclaimed bucket, and this button is
+    // the only way it reaches the balance.
+    const collect =
+      event.target instanceof Element
+        ? /** @type {HTMLButtonElement | null} */ (
+            event.target.closest('.char-territory-collect')
+          )
+        : null;
+    if (collect) {
+      collect.disabled = true;
+      const reply = await collectTerritoryIncome().catch(() => ({ status: 0, data: null }));
+      if (reply.status !== 200 || !reply.data?.character) {
+        collect.disabled = false;
+        const errorEl = /** @type {HTMLElement | null} */ (
+          host.querySelector('.char-territory-error')
+        );
+        if (errorEl) {
+          errorEl.textContent = t('ui.character.territory.nothing');
+          errorEl.hidden = false;
+        }
+        return;
+      }
+      // Re-read the sheet so the notice line and the emptied bucket agree.
+      const refreshed = await getCharacter().catch(() => ({ status: 0, data: null }));
+      const next = refreshed.data?.character ?? reply.data.character;
+      options.onCharacterUpdated?.(next);
+      renderCharacter(root, next, options);
+      return;
+    }
     const button = /** @type {HTMLButtonElement | null} */ (
       event.target instanceof Element
         ? event.target.closest('.stat-add, .char-respec-btn')
@@ -561,10 +592,21 @@ export function renderCharacter(root, character, options = {}) {
               count: character.territory.captures.filter((entry) => entry.active).length,
               income: character.territory.totalPerDay,
             })}${
+              // v1.83: income waits here until the player collects it.
+              (character.territory.pending ?? 0) > 0
+                ? ` · <span class="char-territory-pending">${t('ui.character.territory.pending', {
+                    money: character.territory.pending ?? 0,
+                  })}</span>
+                   <button type="button" class="btn btn-small char-territory-collect">${t(
+                    'ui.character.territory.collect',
+                  )}</button>`
+                : ''
+            }${
               character.territory.notice > 0
                 ? ` · ${t('ui.character.territory_paid', { money: character.territory.notice })}`
                 : ''
-            }</p>`
+            }</p>
+             <p class="char-territory-error inline-error" hidden></p>`
           : ''}
         ${character.perk_points > 0
           ? `<p>${t('ui.character.perk_points', { n: character.perk_points })}
@@ -592,6 +634,7 @@ export function renderCharacter(root, character, options = {}) {
     </div>
     <div class="char-tab-panel" id="char-panel-equipment" data-tab-panel="equipment" role="tabpanel" aria-labelledby="char-tab-equipment"></div>
     <div class="char-tab-panel" id="char-panel-perks" data-tab-panel="perks" role="tabpanel" aria-labelledby="char-tab-perks"></div>
+    <div class="char-tab-panel" id="char-panel-achievements" data-tab-panel="achievements" role="tabpanel" aria-labelledby="char-tab-achievements"></div>
   `;
   const onboardingGo = /** @type {HTMLButtonElement | null} */ (
     el.querySelector('.onboarding-go-location')
@@ -620,6 +663,25 @@ export function renderCharacter(root, character, options = {}) {
     });
   };
 
+  // v1.77: achievements moved from the top bar into a character-sheet tab so the
+  // nav row stays a single line. Mounted lazily like perks (it fetches its own
+  // data).
+  const achievementsPanel = el.querySelector('[data-tab-panel="achievements"]');
+  let achievementsMounted = false;
+  const mountAchievements = () => {
+    if (achievementsMounted || !(achievementsPanel instanceof HTMLElement)) return;
+    achievementsMounted = true;
+    renderAchievements(achievementsPanel, {
+      embedded: true,
+      initialState: { group: options.initialState?.achievementGroup },
+      onStateChange: (patch) => {
+        if (!patch.group) return;
+        options.initialState = { ...(options.initialState ?? {}), achievementGroup: patch.group };
+        options.onStateChange?.({ achievementGroup: patch.group });
+      },
+    });
+  };
+
   // Equipment block (loaded async — inventory may not exist yet). The doll and
   // the item grid share one tab: a player should see the equipped weapon and
   // the backpack contents without switching screens.
@@ -637,25 +699,24 @@ export function renderCharacter(root, character, options = {}) {
   gearStage.append(equipPanel, inventoryPanel);
   equipmentTab?.append(gearStage);
 
-  /** @param {{ inventoryId: number }} entry */
-  async function unequipFromDoll(entry) {
-    const res = await unequipItem(entry.inventoryId);
-    if (res.status !== 200 || !res.data) {
-      const hint = root.querySelector('.char-doll-hint');
-      if (hint) {
-        hint.textContent = t(
-          `ui.inventory.error.${res.data?.error ?? 'not_found'}`,
-        );
+  /**
+   * v1.78: a filled doll slot opens that instance's card in the inventory panel
+   * below (repair price, «Починить», «Снять») instead of unequipping it in one
+   * click. Worn gear was otherwise unreachable for maintenance: the backpack
+   * grid never lists it, and taking it off needs a free cell.
+   * @param {{ inventoryId: number }} entry
+   */
+  function openDollCard(entry) {
+    if (inventoryController?.selectEntry(entry.inventoryId)) {
+      // The card sits in the panel below the doll; bring it into view when the
+      // viewport supports it (jsdom has no scrollIntoView).
+      if (typeof inventoryPanel.scrollIntoView === 'function') {
+        inventoryPanel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
       return;
     }
-    renderDoll({
-      ...(inventoryData ?? {}),
-      items: res.data.inventory,
-      equipped: res.data.equipped,
-    });
-    await inventoryController?.refresh();
-    await refreshSheet();
+    const hint = root.querySelector('.char-doll-hint');
+    if (hint) hint.textContent = t('ui.error.data');
   }
 
   /** @type {InventoryPayload | null} */
@@ -763,6 +824,13 @@ export function renderCharacter(root, character, options = {}) {
       tip.push(
         `<div class="tooltip-price">${escapeAttr(
           t('ui.inventory.detail.price', { price: entry.item.price }),
+        )}</div>`,
+      );
+      // v1.78: say what the click does — the slot opens the card, it no longer
+      // strips the piece off.
+      tip.push(
+        `<div class="tooltip-line tooltip-hint">${escapeAttr(
+          t('ui.character.doll.open_hint'),
         )}</div>`,
       );
       return tip.join('');
@@ -1002,7 +1070,7 @@ export function renderCharacter(root, character, options = {}) {
         cell.dataset.tooltipHtml = itemTip(entry);
         cell.classList.add('clickable');
         cell.addEventListener('click', () => {
-          void unequipFromDoll(entry);
+          openDollCard(entry);
         });
       } else {
         cell.classList.add('empty');
@@ -1094,6 +1162,7 @@ export function renderCharacter(root, character, options = {}) {
       panel.hidden = panel.dataset.tabPanel !== tab;
     }
     if (tab === 'perks') mountPerks();
+    if (tab === 'achievements') mountAchievements();
     if (persist) options.onStateChange?.({ tab });
   };
   for (const button of tabButtons) {
@@ -1116,6 +1185,7 @@ export function renderCharacter(root, character, options = {}) {
   setTab(activeTab, false);
   root.replaceChildren(el);
   if (activeTab === 'perks') mountPerks();
+  if (activeTab === 'achievements') mountAchievements();
   bindStatTooltips(el);
   bindStatButtons(el, root, options);
 

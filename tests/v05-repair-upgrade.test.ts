@@ -35,6 +35,9 @@ describe('v0.5 repair and upgrade API', () => {
     updateCharacter(app.db, { id: 1, money: 5000 });
     addItem(app.db, 'scrap_metal', 20);
     addItem(app.db, 'polymer', 20);
+    // v1.86: service materials follow the item's gate; ak74 is a gate-16 weapon.
+    addItem(app.db, 'steel_ingot', 30);
+    addItem(app.db, 'heavy_alloy', 30);
   });
 
   afterEach(async () => {
@@ -65,6 +68,37 @@ describe('v0.5 repair and upgrade API', () => {
     const repaired = data.inventory.find((i) => i.inventoryId === row.id)!;
     expect(repaired.condition.max).toBeLessThan(90);
     expect(repaired.condition.current).toBe(repaired.condition.max);
+    expect(data.character.money).toBeLessThan(before);
+  });
+
+  // v1.78: soulbinding is a transfer lock, never a maintenance lock. The gear a
+  // character is actually wearing is always the most worn, so repairing it must
+  // work without taking it off first.
+  it('repairs a worn soulbound weapon while it is still equipped', async () => {
+    app.db.prepare("UPDATE inventory SET equipped_slot = NULL WHERE equipped_slot = 'weapon'").run();
+    const row = addItem(app.db, 'ak74', 1, 'weapon', [], true);
+    app.db
+      .prepare(
+        "UPDATE inventory SET durability = 10, durability_max = 90, bound_to = 'Мастер' WHERE id = ?",
+      )
+      .run(row.id);
+    const before = getCharacter(app.db)!.money;
+    const res = await post('/api/inventory/repair', { inventoryId: row.id });
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as {
+      inventory: Array<{
+        inventoryId: number;
+        equippedSlot: string | null;
+        boundTo: string | null;
+        condition: { current: number; max: number };
+      }>;
+      character: { money: number };
+    };
+    const repaired = data.inventory.find((i) => i.inventoryId === row.id)!;
+    expect(repaired.equippedSlot).toBe('weapon');
+    expect(repaired.boundTo).toBe('Мастер');
+    expect(repaired.condition.current).toBe(repaired.condition.max);
+    expect(repaired.condition.max).toBeLessThan(90);
     expect(data.character.money).toBeLessThan(before);
   });
 
@@ -99,6 +133,53 @@ describe('v0.5 repair and upgrade API', () => {
     expect(weapon.upgradeOptions.find((o) => o.stat === 'range')?.maxLevel).toBe(3);
   });
 
+  // v1.87: the item card shows the repair materials as icons with have/need, so
+  // every priced row must carry what the backpack actually holds.
+  it('prices repair materials per instance with the amount on hand', async () => {
+    app.db.prepare("UPDATE inventory SET equipped_slot = NULL WHERE equipped_slot = 'weapon'").run();
+    const row = addItem(app.db, 'ak74', 1, 'weapon', [], true);
+    app.db
+      .prepare('UPDATE inventory SET durability = 30, durability_max = 90 WHERE id = ?')
+      .run(row.id);
+    addItem(app.db, 'steel_ingot', 5);
+
+    const res = await fetch(`${baseUrl}/api/inventory`);
+    const data = (await res.json()) as {
+      items: Array<{
+        inventoryId: number;
+        repairResources?: { itemId: string; qty: number; have: number }[];
+      }>;
+      workshop: { repairResources: { itemId: string; qty: number; have: number }[] };
+    };
+    const weapon = data.items.find((i) => i.inventoryId === row.id)!;
+    expect(weapon.repairResources?.length).toBeGreaterThan(0);
+    const onHand = (itemId: string) =>
+      getInventory(app.db)
+        .filter((entry) => entry.itemId === itemId)
+        .reduce((sum, entry) => sum + entry.qty, 0);
+    // ak74 is gate 16 with 60 wear points at divisor 30: two sets of the band.
+    expect(weapon.repairResources).toEqual(
+      expect.arrayContaining([
+        {
+          itemId: 'steel_ingot',
+          qty: 2,
+          have: onHand('steel_ingot'),
+          item: expect.objectContaining({ id: 'steel_ingot' }),
+        },
+        {
+          itemId: 'heavy_alloy',
+          qty: 2,
+          have: onHand('heavy_alloy'),
+          item: expect.objectContaining({ id: 'heavy_alloy' }),
+        },
+      ]),
+    );
+    // The fallback list carries the same shape for legacy rows.
+    expect(data.workshop.repairResources.every((cost) => typeof cost.have === 'number')).toBe(
+      true,
+    );
+  });
+
   it('upgrades accuracy and magazine on a firearm', async () => {
     app.db.prepare("UPDATE inventory SET equipped_slot = NULL WHERE equipped_slot = 'weapon'").run();
     const row = addItem(app.db, 'ak74', 1, 'weapon', [], true);
@@ -119,7 +200,9 @@ describe('v0.5 repair and upgrade API', () => {
 
   it('reports missing upgrade materials instead of a generic client error', async () => {
     app.db
-      .prepare("DELETE FROM inventory WHERE item_id IN ('scrap_metal', 'polymer')")
+      .prepare(
+        "DELETE FROM inventory WHERE item_id IN ('scrap_metal', 'polymer', 'steel_ingot', 'heavy_alloy')",
+      )
       .run();
     app.db.prepare("UPDATE inventory SET equipped_slot = NULL WHERE equipped_slot = 'weapon'").run();
     const row = addItem(app.db, 'ak74', 1, 'weapon', [], true);
@@ -135,10 +218,11 @@ describe('v0.5 repair and upgrade API', () => {
     };
     const option = beforeData.items.find((i) => i.inventoryId === row.id)!.upgradeOptions[0]!;
     expect(option.canUpgrade).toBe(false);
+    // v1.86: a gate-16 weapon upgrades with the band materials, not scrap.
     expect(option.resources).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ itemId: 'scrap_metal', need: 1, have: 0 }),
-        expect.objectContaining({ itemId: 'polymer', need: 1, have: 0 }),
+        expect.objectContaining({ itemId: 'heavy_alloy', need: 1, have: 0 }),
+        expect.objectContaining({ itemId: 'polymer', need: 2, have: 0 }),
       ]),
     );
     const rejected = await post('/api/inventory/upgrade', {
@@ -151,10 +235,10 @@ describe('v0.5 repair and upgrade API', () => {
       missing: Record<string, { need: number; have: number }>;
     };
     expect(rejectedData.error).toBe('missing_resources');
-    expect(rejectedData.missing.scrap_metal).toEqual({ need: 1, have: 0 });
+    expect(rejectedData.missing.heavy_alloy).toEqual({ need: 1, have: 0 });
 
-    addItem(app.db, 'scrap_metal', 1);
-    addItem(app.db, 'polymer', 1);
+    addItem(app.db, 'heavy_alloy', 1);
+    addItem(app.db, 'polymer', 2);
     const accepted = await post('/api/inventory/upgrade', {
       inventoryId: row.id,
       stat: 'accuracy',

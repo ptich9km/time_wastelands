@@ -648,6 +648,14 @@ body[data-screen='create'] .screen {
   color: #b9ab94;
 }
 
+/* v1.78: last line of the paper-doll tooltip — what the slot click does. */
+.char-stat-tooltip .tooltip-hint {
+  margin-top: 4px;
+  color: #8fc9e8;
+  font-size: 11.5px;
+  opacity: 0.85;
+}
+
 /* v0.21: shared replacement for native `title` tooltips across screens. */
 .game-tooltip {
   position: fixed;
@@ -4238,7 +4246,7 @@ img.profession-card-icon {
 }
 
 .craft-card.expanded {
-  padding-bottom: 14px;
+  padding-bottom: 10px;
 }
 
 .craft-card.expanded > :not(.craft-card-summary) {
@@ -4271,8 +4279,10 @@ img.profession-card-icon {
   border-bottom: 1px solid var(--border);
 }
 
+/* The flex gap already separates the expanded body from the summary header, so
+   these blocks add no top margin of their own (v1.79, compact card). */
 .craft-card.expanded > :not(.craft-card-summary) {
-  margin-top: 6px;
+  margin-top: 0;
 }
 
 .craft-summary-icon {
@@ -4341,10 +4351,13 @@ img.profession-card-icon {
 .craft-summary-input {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
+  /* v1.79: readable without expanding — the collapsed strip answers "do I have
+     the parts" for most recipes. */
   font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  opacity: 0.9;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.92;
 }
 
 .craft-summary-input.missing {
@@ -4352,9 +4365,9 @@ img.profession-card-icon {
 }
 
 .craft-summary-input-icon {
-  width: 18px;
-  height: 18px;
-  font-size: 14px;
+  width: 22px;
+  height: 22px;
+  font-size: 17px;
 }
 
 .craft-summary-chevron {
@@ -4463,8 +4476,13 @@ img.profession-card-icon {
 
 .craft-card-desc {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.45;
+  /* v1.79: two lines is enough to set the scene; the counts below matter more. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.4;
   opacity: 0.85;
 }
 
@@ -4472,10 +4490,10 @@ img.profession-card-icon {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 14px;
-  padding: 6px 0;
+  gap: 4px 12px;
+  padding: 4px 0;
   border-bottom: 1px solid var(--border);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .craft-requirements-label {
@@ -4486,31 +4504,59 @@ img.profession-card-icon {
 
 .craft-requirement {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .craft-section-label {
-  margin: 4px 0 0;
-  font-size: 12px;
+  margin: 2px 0 0;
+  font-size: 12.5px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   opacity: 0.6;
 }
 
+/* v1.79: the ingredient list is read, not scanned from across a full-width
+   card. Each requirement is a self-contained cell — enough-mark, picture,
+   name, and the two numbers right next to each other in a large bold face. */
 .craft-inputs {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 340px));
+  justify-content: start;
+  gap: 6px;
 }
 
 .craft-input {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-height: 44px;
   padding: 4px 10px;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+}
+
+.craft-input-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.craft-input.ok .craft-input-mark {
+  background: rgba(127, 179, 86, 0.18);
+  color: #8fd18b;
+}
+
+.craft-input.missing .craft-input-mark {
+  background: rgba(200, 70, 60, 0.2);
+  color: #e08f84;
 }
 
 .craft-input.ok {
@@ -4522,19 +4568,31 @@ img.profession-card-icon {
 }
 
 .craft-input-icon {
-  width: 24px;
-  height: 24px;
-  font-size: 18px;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  font-size: 24px;
 }
 
 .craft-input-name {
   flex: 1;
-  font-size: 14px;
+  min-width: 0;
+  font-size: 17px;
+  line-height: 1.25;
 }
 
 .craft-input-progress {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  flex: none;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.craft-input-need {
+  color: var(--accent);
 }
 
 .craft-input.ok .craft-input-progress {
@@ -4553,8 +4611,8 @@ img.profession-card-icon {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px 12px 24px;
+  gap: 6px;
+  padding: 10px 12px 10px 20px;
   color: #2b241b;
   background-color: #e8dfc7;
   background-image:
@@ -4613,7 +4671,7 @@ img.profession-card-icon {
   flex-wrap: wrap;
   gap: 4px 12px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .craft-output-meta {
@@ -4757,7 +4815,7 @@ img.profession-card-icon {
   align-items: center;
   gap: 14px;
   margin-top: auto;
-  padding-top: 10px;
+  padding-top: 6px;
 }
 
 .craft-btn {
@@ -17875,6 +17933,27 @@ body .shop-screen .shop-table .shop-row .shop-lots-list {
   padding: 2px 0 8px;
   max-width: 1180px;
 }
+/* v1.77: achievements embedded as a character-sheet tab (was a topbar button
+   that pushed the nav row onto a second line). */
+.char-tab-panel[data-tab-panel='achievements'] {
+  min-height: 0;
+}
+.achievements-embedded {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.achievements-embedded .achievements-toolbar {
+  margin-top: 0;
+}
+.achievements-embedded .achievements-refresh {
+  font-size: 12px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.achievements-embedded .achievements-grid {
+  max-height: none;
+}
 .achievements-head {
   display: flex;
   align-items: center;
@@ -18058,4 +18137,106 @@ body .shop-screen .shop-table .shop-row .shop-lots-list {
 .achievement-reward {
   color: #ecd07a;
   white-space: nowrap;
+}
+
+/* v1.87: repair materials in the item card. The card is ~280px wide and the
+   old single sentence wrapped three material names into unreadable noise, so
+   every requirement is now a picture chip with have/need next to it. */
+.inv-repair-costs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.inv-repair-costs-title {
+  width: 100%;
+  color: #b3a48c;
+  font-size: 11px;
+  font-style: italic;
+}
+
+.inv-repair-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px 2px 3px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.inv-repair-cost.ok {
+  border-color: #3d5a34;
+}
+
+.inv-repair-cost.missing {
+  border-color: #5a2a2a;
+}
+
+.inv-repair-cost-icon {
+  display: inline-block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  font-size: 16px;
+  object-fit: contain;
+}
+
+.inv-repair-cost-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.inv-repair-cost.ok .inv-repair-cost-count {
+  color: #8fd18b;
+}
+
+.inv-repair-cost.missing .inv-repair-cost-count {
+  color: #e08f84;
+}
+
+/* v1.88: batch controls. Crafting or salvaging one unit per click is torture on
+   a 140-unit pile, so both screens get a small number field with a «max»
+   shortcut. The field is mono like every other quantity input. */
+.craft-qty-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.craft-qty-label {
+  color: #b3a48c;
+  font-size: 12px;
+}
+
+.craft-qty {
+  width: 74px;
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+}
+
+.craft-qty-max,
+.inv-dismantle-max {
+  flex: none;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.inv-dismantle-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.inv-dismantle-qty {
+  width: 62px;
 }

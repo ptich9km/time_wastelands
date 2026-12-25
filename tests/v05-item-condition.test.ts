@@ -7,9 +7,12 @@ import {
   conditionRatio,
   effectiveWeapon,
   isCriticalCondition,
+  plateResourceCost,
   repairCost,
+  repairResourceCost,
   repairedMaxDurability,
   upgradeCost,
+  upgradeResourceCost,
   weaponAccuracyBonus,
   type ItemCondition,
 } from '../server/game/items/condition';
@@ -69,5 +72,40 @@ describe('v0.5 item condition', () => {
       repairCost(ak, condition(90), cfg),
     );
     expect(upgradeCost(ak, 2)).toBeGreaterThan(upgradeCost(ak, 0));
+  });
+
+  // v1.86: services consume the materials of the item's own gate, and heavy
+  // wear costs more than a top-up.
+  it('repairs and upgrades demand the materials of the item gate', () => {
+    const items = gameData.items.items;
+    const pm = items.find((i) => i.id === 'pm_pistol'); // gate 3
+    const sks = items.find((i) => i.id === 'sks'); // gate 7
+    const vest = items.find((i) => i.id === 'fox_vest'); // gate 2, torso armor
+    expect(pm && sks && vest).toBeTruthy();
+
+    const bandOne = cfg.materialBands[0];
+    const bandTwo = cfg.materialBands[1];
+    const bandThree = cfg.materialBands[2];
+    expect(cfg.materialBands.map((band) => band.minLevel)).toEqual([1, 7, 15]);
+
+    // A lightly worn gate-3 pistol: exactly the band list, no multiplier.
+    expect(repairResourceCost(pm!, { current: 78, max: 80 }, cfg)).toEqual(bandOne.repairWeapon);
+    // ak74 is gate 16 → the third band.
+    expect(repairResourceCost(ak, { current: 86, max: 90 }, cfg)).toEqual(bandThree.repairWeapon);
+
+    // Wear multiplier: 90 missing at divisor 30 → three base sets.
+    expect(repairResourceCost(ak, { current: 0, max: 90 }, cfg)).toEqual(
+      bandThree.repairWeapon.map((entry) => ({ ...entry, qty: entry.qty * 3 })),
+    );
+
+    // Armor is sewn: the armor list, not the weapon list.
+    expect(repairResourceCost(vest!, { current: 90, max: 104 }, cfg)).toEqual(bandOne.repairArmor);
+    expect(repairResourceCost(vest!, { current: 50, max: 104 }, cfg)).toEqual(
+      bandOne.repairArmor.map((entry) => ({ ...entry, qty: entry.qty * 2 })),
+    );
+
+    // Upgrades and plates take the gate materials too.
+    expect(upgradeResourceCost(sks!, cfg)).toEqual(bandTwo.upgradeSlot);
+    expect(plateResourceCost(ak, cfg)).toEqual(bandThree.plate);
   });
 });

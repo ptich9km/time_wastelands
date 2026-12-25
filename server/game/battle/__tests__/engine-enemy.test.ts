@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { mobNpcApMax } from '../../entities/npc-stats';
+import { MOB_EXPLOSIVE_DAMAGE_MULT } from '../mob-munitions';
 import path from 'node:path';
 import { runEnemyTurn } from '../engine';
 import { decideMobAction } from '../ai';
@@ -577,6 +578,69 @@ describe('runEnemyTurn: mob rocket blast (v0.52)', () => {
     expect(playerOf(resolved.newState).hp).toBeLessThan(65);
     expect(mobOf(resolved.newState, 'mob_2').hp).toBe(neighbourHpBefore);
     expect(mobOf(resolved.newState, 'mob_1').munitions?.rockets).toBe(0);
+  });
+
+  // v1.80: an NPC explosive costs the thrower two turns and its area is visible,
+  // so on top of the shared telegraph doubling it lands at ×MOB_EXPLOSIVE_DAMAGE_MULT.
+  it('scales a rocket blast by the mob explosive multiplier', () => {
+    const def = mobs.find((m) => m.id === 'cultist')!;
+    const shooter = mobFixture('mob_1', 'cultist', { q: 4, r: 3 }, {
+      ap: 20,
+      apMax: 20,
+      equipment: launcher,
+      munitions: { throwables: {}, rockets: 1, infinite: false },
+    });
+    const neighbour = mobFixture('mob_2', 'cultist', { q: 6, r: 3 }, { ap: 0, apMax: 8 });
+    const state = makeState([playerFixture({ hex: { q: 2, r: 3 } }), shooter, neighbour]);
+    state.round = 2;
+    state.turnOrder = ['mob_1'];
+
+    const queued = run(state, [0.1, 0.5, 0.1, 0.5]);
+    const resolved = run(
+      { ...queued.newState, phase: 'enemy_turn' as const },
+      [0.1, 0.5, 0.1, 0.5, 0.99],
+    );
+    const hit = resolved.logEntries.find(
+      (entry) => entry.type === 'hit' && entry.meta?.targetId === 'player'
+        && typeof entry.meta.damage === 'number',
+    );
+    expect(hit).toBeTruthy();
+    const damage = Number(hit!.meta!.damage);
+    const mult = 2 * MOB_EXPLOSIVE_DAMAGE_MULT;
+    console.log('rocket blast damage:', damage, 'band:', def.attack.min * mult, '-', def.attack.max * mult);
+    expect(damage).toBeGreaterThanOrEqual(def.attack.min * mult);
+    expect(damage).toBeLessThanOrEqual(def.attack.max * mult);
+  });
+
+  it('scales a thrown grenade blast by the mob explosive multiplier', () => {
+    const thrown = items.find((entry) => entry.id === 'grenade_f1');
+    if (!thrown || thrown.type !== 'throwable') {
+      throw new Error('grenade_f1 must be a throwable with a damage range');
+    }
+    const thrower = mobFixture('mob_1', 'cultist', { q: 4, r: 3 }, {
+      ap: 20,
+      apMax: 20,
+      munitions: { throwables: { grenade_f1: 1 }, rockets: 0, infinite: false },
+    });
+    const state = makeState([playerFixture({ hex: { q: 2, r: 3 } }), thrower]);
+    state.round = 2;
+    state.turnOrder = ['mob_1'];
+
+    const queued = run(state, [0.1, 0.5, 0.1, 0.5]);
+    const resolved = run(
+      { ...queued.newState, phase: 'enemy_turn' as const },
+      [0.1, 0.5, 0.1, 0.5, 0.99],
+    );
+    const hit = resolved.logEntries.find(
+      (entry) => entry.type === 'hit' && entry.meta?.targetId === 'player'
+        && typeof entry.meta.damage === 'number',
+    );
+    expect(hit).toBeTruthy();
+    const damage = Number(hit!.meta!.damage);
+    const mult = 2 * MOB_EXPLOSIVE_DAMAGE_MULT;
+    console.log('grenade blast damage:', damage, 'band:', thrown.damage.min * mult, '-', thrown.damage.max * mult);
+    expect(damage).toBeGreaterThanOrEqual(thrown.damage.min * mult);
+    expect(damage).toBeLessThanOrEqual(thrown.damage.max * mult);
   });
 
   it('refuses a rocket when a teammate stands in the blast', () => {

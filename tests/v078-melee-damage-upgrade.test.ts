@@ -42,6 +42,9 @@ describe('v0.78 melee damage upgrade API', () => {
     updateCharacter(app.db, { id: 1, money: 5000 });
     addItem(app.db, 'scrap_metal', 20);
     addItem(app.db, 'polymer', 20);
+    // v1.86: upgrade materials depend on the item gate (this blade is gate 15+).
+    addItem(app.db, 'steel_ingot', 30);
+    addItem(app.db, 'heavy_alloy', 30);
     app.db
       .prepare("UPDATE inventory SET equipped_slot = NULL WHERE equipped_slot = 'weapon'")
       .run();

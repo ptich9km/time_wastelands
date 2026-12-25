@@ -12,8 +12,21 @@ import { effectiveControllerId } from './control';
 
 /** One game day, shared with shop restock and heat decay. */
 export const TERRITORY_DAY_MS = 15 * 60 * 1000;
-/** How many missed days a single read may pay (offline catch-up cap). */
-export const TERRITORY_MAX_CATCHUP = 4;
+/**
+ * v1.82: how much longer than a game day the gap between two reads may grow
+ * before it counts as an absence. The client asks `GET /api/character` once a
+ * minute while the tab is visible, so a small slack only covers a throttled or
+ * late poll. A bigger gap means nobody was watching, and unobserved time earns
+ * nothing.
+ */
+export const TERRITORY_GRACE_MS = 5 * 60 * 1000;
+/**
+ * A read never settles more than this many game days. With the online-poll
+ * requirement below this is normally one; the constant documents the ceiling
+ * rather than acting as a catch-up allowance (the old 4-day cap paid every
+ * absence and minted tags on each login).
+ */
+export const TERRITORY_MAX_CATCHUP = 1;
 
 export interface TerritoryCapture {
   locationId: string;
@@ -45,6 +58,24 @@ export function captureMoney(location: Location): number {
 
 export function captureIncomePerDay(location: Location): number {
   return 10 + Math.round(location.dangerLevel * 2);
+}
+
+/** Earned-but-unclaimed amount, per character (v1.83 explicit collection). */
+function pendingKey(characterId: number): string {
+  return `territory_pending:${characterId}`;
+}
+
+/** Last collected amount, read once so the sheet can show what came in. */
+function paidKey(characterId: number): string {
+  return `territory_paid:${characterId}`;
+}
+
+export function pendingIncome(db: Database.Database, characterId: number): number {
+  const row = db
+    .prepare('SELECT value FROM meta WHERE key = ?')
+    .get(pendingKey(characterId)) as { value: string } | undefined;
+  const value = Number(row?.value ?? 0);
+  return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
 }
 
 export function recordCapture(
@@ -105,7 +136,12 @@ export function territoryView(
       active,
     });
   }
-  return { captures, totalPerDay, pending: 0, paid: 0 };
+  return {
+    captures,
+    totalPerDay,
+    pending: pendingIncome(db, character.id),
+    paid: 0,
+  };
 }
 
 /**
@@ -113,17 +149,23 @@ export function territoryView(
  * a minute while online, so absence simply stops the clock instead of turning
  * into an offline faucet.
  */
-export function collectTerritoryIncome(params: {
+/**
+ * Advance the watched-time clocks and move what was earned into the unclaimed
+ * bucket (v1.83). Nothing is credited to the balance here: the player collects
+ * it deliberately with `claimTerritoryIncome`, so income is a decision instead
+ * of a background faucet the child cannot see.
+ */
+export function accrueTerritoryIncome(params: {
   db: Database.Database;
   character: Character;
   world: WorldFile;
   now?: number;
-}): { character: Character; view: TerritoryView; paid: number } {
+}): { view: TerritoryView; accrued: number; pending: number } {
   const { db, world } = params;
   const now = params.now ?? Date.now();
   const character = params.character;
   const factionId = character.faction_id ?? null;
-  let paid = 0;
+  let accrued = 0;
   if (factionId) {
     for (const row of captureRows(db, character.id)) {
       const location = world.locations.find((entry) => entry.id === row.location_id);
@@ -133,46 +175,76 @@ export function collectTerritoryIncome(params: {
       if (!Number.isFinite(last)) continue;
       const elapsed = now - last;
       if (elapsed < TERRITORY_DAY_MS) continue;
-      const days = Math.min(
-        TERRITORY_MAX_CATCHUP,
-        Math.floor(elapsed / TERRITORY_DAY_MS),
-      );
+      const mark = (until: number) =>
+        db
+          .prepare(
+            'UPDATE character_captures SET last_income_at = ? WHERE character_id = ? AND location_id = ?',
+          )
+          .run(new Date(until).toISOString(), character.id, row.location_id);
+      const days = Math.floor(elapsed / TERRITORY_DAY_MS);
+      // Only watched time earns. A gap wider than one game day plus the poll
+      // slack is an absence: the clock restarts and the missed days are gone.
+      // Capping the paid days instead (the original shape, and my own first
+      // 4-day-window fix) turned every tab switch into a payday — 45 minutes
+      // away minted 210 tags on the next read.
+      if (
+        days > TERRITORY_MAX_CATCHUP
+        || elapsed > TERRITORY_DAY_MS * TERRITORY_MAX_CATCHUP + TERRITORY_GRACE_MS
+      ) {
+        mark(now);
+        continue;
+      }
       const income = captureIncomePerDay(location) * days;
       if (income <= 0) continue;
-      paid += income;
-      db.prepare(
-        'UPDATE character_captures SET last_income_at = ? WHERE character_id = ? AND location_id = ?',
-      ).run(
-        new Date(last + days * TERRITORY_DAY_MS).toISOString(),
-        character.id,
-        row.location_id,
-      );
+      accrued += income;
+      mark(last + days * TERRITORY_DAY_MS);
     }
   }
-  let next = character;
-  if (paid > 0) {
-    next = updateCharacter(db, {
-      id: character.id,
-      money: character.money + paid,
-    });
+  if (accrued > 0) {
     db.prepare(
-      "INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)",
-    ).run(`territory_paid:${character.id}`, String(paid));
+      'INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)',
+    ).run(pendingKey(character.id), String(pendingIncome(db, character.id) + accrued));
   }
-  const view = territoryView(db, next, world);
-  return { character: next, view: { ...view, paid }, paid };
+  const view = territoryView(db, character, world);
+  return { view: { ...view, paid: accrued }, accrued, pending: view.pending };
 }
 
-/** Last paid amount, read once by the client so it can show a notice. */
+/**
+ * Collect the unclaimed income into the balance. This is the only path that
+ * turns captured ground into money, and it runs from an explicit button.
+ */
+export function claimTerritoryIncome(params: {
+  db: Database.Database;
+  character: Character;
+  world: WorldFile;
+  now?: number;
+}): { character: Character; view: TerritoryView; collected: number } {
+  const { db, world } = params;
+  const character = params.character;
+  accrueTerritoryIncome({ ...params, character });
+  const pending = pendingIncome(db, character.id);
+  if (pending <= 0) {
+    return { character, view: territoryView(db, character, world), collected: 0 };
+  }
+  db.prepare('DELETE FROM meta WHERE key = ?').run(pendingKey(character.id));
+  const next = updateCharacter(db, { id: character.id, money: character.money + pending });
+  db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)').run(
+    paidKey(character.id),
+    String(pending),
+  );
+  return { character: next, view: territoryView(db, next, world), collected: pending };
+}
+
+/** Last collected amount, read once by the client so it can show a notice. */
 export function takeTerritoryNotice(
   db: Database.Database,
   characterId: number,
 ): number {
   const row = db
     .prepare('SELECT value FROM meta WHERE key = ?')
-    .get(`territory_paid:${characterId}`) as { value: string } | undefined;
+    .get(paidKey(characterId)) as { value: string } | undefined;
   if (!row) return 0;
-  db.prepare('DELETE FROM meta WHERE key = ?').run(`territory_paid:${characterId}`);
+  db.prepare('DELETE FROM meta WHERE key = ?').run(paidKey(characterId));
   const paid = Number(row.value);
   return Number.isFinite(paid) ? paid : 0;
 }

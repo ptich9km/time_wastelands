@@ -142,6 +142,98 @@ function buildKeypad(onDigit, onBackspace, onNext = undefined) {
   return pad;
 }
 
+/**
+ * v1.80: editing model for the numeric keypad games (Пирамидка, Домик).
+ *
+ * A wrong digit has to be fixable with the same controls that typed it, and a
+ * blocked correction is what trapped the player before: the cell swallowed
+ * further digits once it was full, and ⌫ turned "5" into a real "0"
+ * (`Math.floor(5/10)`) instead of clearing it, so a mistyped 0 could never be
+ * repaired. The rules live here so both games agree:
+ *  - a digit appends while the cell is below its capacity;
+ *  - typing into a cell that is already at capacity restarts that cell — only
+ *    reachable by clicking back into it, because a naturally filled cell
+ *    auto-advances focus to the next blank;
+ *  - ⌫ drops the last digit and clears to empty when nothing is left; when the
+ *    focused cell is already empty it steps back to the last filled one, so
+ *    "undo my mistake" works without hunting for the right cell.
+ *
+ * @param {{
+ *   answers: (number | null)[],
+ *   cells: (HTMLElement | null)[],
+ *   capacityAt: (index: number) => number,
+ *   paint: (index: number) => void,
+ *   highlight: (index: number) => void,
+ *   advanceAfterDigit?: boolean,
+ * }} model
+ */
+function createNumericEditor(model) {
+  const { answers, cells, capacityAt, paint, highlight } = model;
+  const advanceAfterDigit = model.advanceAfterDigit === true;
+  let focused = -1;
+
+  /** @param {number} index */
+  function focusCell(index) {
+    focused = index;
+    highlight(index);
+  }
+  /** @returns {number} the first blank cell at or after `from`, -1 when none */
+  function nextBlank(/** @type {number} */ from) {
+    for (let index = from; index < answers.length; index += 1) {
+      if (answers[index] === null && cells[index]) return index;
+    }
+    return -1;
+  }
+  /** @returns {number} the last filled cell, -1 when nothing is typed yet */
+  function lastFilled() {
+    for (let index = answers.length - 1; index >= 0; index -= 1) {
+      if (answers[index] !== null && cells[index]) return index;
+    }
+    return -1;
+  }
+  /** Moves focus to the next blank, staying put at the end of the board.
+   * @param {number} from */
+  function advance(/** @type {number} */ from) {
+    const next = nextBlank(from + 1);
+    if (next >= 0) focusCell(next);
+  }
+
+  return {
+    focusCell,
+    focusedIndex: () => focused,
+    /** @param {number} digit */
+    type(digit) {
+      const index = focused;
+      if (index < 0 || !cells[index]) return;
+      const capacity = capacityAt(index);
+      const typed = answers[index] === null ? '' : String(answers[index]);
+      if (typed.length >= capacity) {
+        // Full cell + another press means the player clicked back in to fix it.
+        answers[index] = null;
+      }
+      const base = answers[index] === null ? 0 : /** @type {number} */ (answers[index]);
+      answers[index] = base * 10 + digit;
+      paint(index);
+      if (advanceAfterDigit || String(answers[index]).length >= capacity) advance(index);
+    },
+    backspace() {
+      let index = focused;
+      if (index < 0 || !cells[index] || answers[index] === null) {
+        index = lastFilled();
+        if (index < 0) return;
+        focusCell(index);
+      }
+      const rest = String(answers[index]).slice(0, -1);
+      answers[index] = rest === '' ? null : Number(rest);
+      paint(index);
+    },
+    /** The explicit "next cell" key. */
+    next() {
+      if (focused >= 0) advance(focused);
+    },
+  };
+}
+
 /* ------------------------------------------------------------------ */
 /* Game renderers — every answer is collected in DOM state and handed  */
 /* to the collector callback; the answer key never leaves the server.  */
@@ -414,7 +506,6 @@ function renderPyramid(card, payload, ctx) {
   const answers = rooms.map(() => null);
   /** @type {(HTMLElement | null)[]} */
   const cells = /** @type {(HTMLElement | null)[]} */ (rooms.map(() => null));
-  let focused = 0;
 
   const pyramid = document.createElement('div');
   pyramid.className = 'pc-pyramid';
@@ -436,7 +527,6 @@ function renderPyramid(card, payload, ctx) {
         } else {
           el.className = 'pc-room-answer';
           el.textContent = '?';
-          el.addEventListener('click', () => focusCell(myIndex));
           cells[myIndex] = el;
         }
         roomEl.append(el);
@@ -470,37 +560,29 @@ function renderPyramid(card, payload, ctx) {
   });
 
   /** @param {number} cellIndex */
-  function focusCell(cellIndex) {
-    focused = cellIndex;
-    cells.forEach((cell, i) => { cell?.classList.toggle('pc-focused', i === cellIndex); });
-  }
-  /** Moves focus to the next empty cell (stays on the last one at the end). */
-  function focusNextEmpty() {
-    const next = answers.indexOf(null);
-    if (next >= 0 && next !== focused) focusCell(next);
-  }
-  focusCell(0);
+  const editor = createNumericEditor({
+    answers,
+    cells,
+    capacityAt: (cellIndex) => capacities[cellIndex] ?? 1,
+    paint: (cellIndex) => {
+      const cell = cells[cellIndex];
+      if (cell) cell.textContent = answers[cellIndex] === null ? '?' : String(answers[cellIndex]);
+    },
+    highlight: (cellIndex) => {
+      cells.forEach((cell, i) => { cell?.classList.toggle('pc-focused', i === cellIndex); });
+    },
+  });
+  // Clicking a blank — or a filled one, to correct it — puts the keypad there.
+  cells.forEach((cell, cellIndex) => {
+    cell?.addEventListener('click', () => editor.focusCell(cellIndex));
+  });
+  editor.focusCell(0);
 
-  card.append(buildKeypad((digit) => {
-    const capacity = capacities[focused] ?? 1;
-    const current = typeof answers[focused] === 'number' ? /** @type {number} */ (answers[focused]) : 0;
-    // An empty cell contributes no digits — only the actually typed value
-    // counts, otherwise a blank would look like "0" (1 digit) and the first
-    // keypress in a one-digit cell would be swallowed.
-    const typed = answers[focused] === null ? '' : String(current);
-    // The cell is full — extra digits are ignored instead of sliding into
-    // the next example.
-    if (typed.length >= capacity) return;
-    answers[focused] = current * 10 + digit;
-    /** @type {HTMLElement} */ (cells[focused]).textContent = String(answers[focused]);
-    if (String(answers[focused]).length >= capacity) focusNextEmpty();
-  }, () => {
-    const current = typeof answers[focused] === 'number' ? Math.floor(/** @type {number} */ (answers[focused]) / 10) : null;
-    answers[focused] = current;
-    /** @type {HTMLElement} */ (cells[focused]).textContent = current === null ? '?' : String(current);
-  }, () => {
-    focusNextEmpty();
-  }));
+  card.append(buildKeypad(
+    (digit) => editor.type(digit),
+    () => editor.backspace(),
+    () => editor.next(),
+  ));
 
   ctx.setCollector(() => (answers.includes(null) ? null : answers.slice()));
 }
@@ -512,12 +594,14 @@ function renderHouse(card, payload, ctx) {
   const answers = payload.rooms.map(() => null);
   /** @type {HTMLElement[]} */
   const cells = payload.rooms.map(() => /** @type {HTMLElement} */ (/** @type {unknown} */ (null)));
-  let focused = -1;
+  // The editor owns the numeric cells and is built after the DOM, so its paint
+  // callback can reach them. focusNumeric keeps the older call sites working.
+  /** @type {ReturnType<typeof createNumericEditor> | null} */
+  let editor = null;
 
   /** @param {number} index */
   function focusNumeric(index) {
-    focused = index;
-    cells.forEach((cell, i) => { cell?.classList.toggle('pc-focused', i === index); });
+    editor?.focusCell(index);
   }
 
   const roomsEl = document.createElement('div');
@@ -565,22 +649,30 @@ function renderHouse(card, payload, ctx) {
   });
   card.append(roomsEl);
 
+  editor = createNumericEditor({
+    answers: /** @type {(number | null)[]} */ (/** @type {unknown} */ (answers)),
+    cells: /** @type {(HTMLElement | null)[]} */ (cells),
+    // Домик puts no width limit on a cell: digits keep appending, so a mistake
+    // is repaired with ⌫ (which now really clears the cell) instead of by
+    // re-typing over a full one.
+    capacityAt: () => Number.POSITIVE_INFINITY,
+    advanceAfterDigit: true,
+    paint: (index) => {
+      const cell = cells[index];
+      if (cell) cell.textContent = answers[index] === null ? '?' : String(answers[index]);
+    },
+    highlight: (index) => {
+      cells.forEach((cell, i) => { cell?.classList.toggle('pc-focused', i === index); });
+    },
+  });
+
   const firstNumeric = payload.rooms.findIndex((/** @type {HouseRoom} */ room) => room.op !== '>' && room.op !== '<');
   if (firstNumeric >= 0) focusNumeric(firstNumeric);
 
-  card.append(buildKeypad((digit) => {
-    if (focused < 0 || !cells[focused]) return;
-    const current = typeof answers[focused] === 'number' ? /** @type {number} */ (answers[focused]) : 0;
-    answers[focused] = current * 10 + digit;
-    cells[focused].textContent = String(answers[focused]);
-    const next = answers.indexOf(null);
-    if (next >= 0 && next !== focused && typeof answers[next] !== 'string') focusNumeric(next);
-  }, () => {
-    if (focused < 0 || !cells[focused]) return;
-    const current = typeof answers[focused] === 'number' ? Math.floor(/** @type {number} */ (answers[focused]) / 10) : null;
-    answers[focused] = current;
-    cells[focused].textContent = current === null ? '?' : String(current);
-  }));
+  card.append(buildKeypad(
+    (digit) => editor?.type(digit),
+    () => editor?.backspace(),
+  ));
 
   ctx.setCollector(() => (answers.includes(null) ? null : answers.slice()));
 }
@@ -1285,7 +1377,12 @@ async function taskScreen(card, challenge) {
         continue;
       }
       if (verdict.ok && verdict.data?.passToken) {
-        return await rewardScreen(card, verdict.data.passToken, verdict.data.reward);
+        return await rewardScreen(
+          card,
+          verdict.data.passToken,
+          verdict.data.reward,
+          verdict.data.experience ?? null,
+        );
       }
       flashError(errorEl, t('ui.pc.overlay.wrong'));
       check.disabled = false;
@@ -1302,8 +1399,14 @@ function rewardArtName(reward) {
   return 'star';
 }
 
-/** @param {HTMLElement} card @param {string} passToken @param {PcReward} reward @returns {Promise<string>} */
-async function rewardScreen(card, passToken, reward) {
+/**
+ * @param {HTMLElement} card
+ * @param {string} passToken
+ * @param {PcReward} reward
+ * @param {{ xp?: number, levelUp?: boolean, newLevel?: number | null, moneyConverted?: number } | null} [experience]
+ * @returns {Promise<string>}
+ */
+async function rewardScreen(card, passToken, reward, experience = null) {
   card.replaceChildren();
   card.classList.add('pc-reward-card');
   const art = document.createElement('div');
@@ -1332,6 +1435,26 @@ async function rewardScreen(card, passToken, reward) {
     empty.className = 'pc-task-hint';
     empty.textContent = t('ui.pc.reward.overflow');
     card.append(empty);
+  }
+
+  // v1.85: a solved task also pays experience, and the child should see it here
+  // rather than discover it on the character sheet.
+  const gainedXp = experience?.xp ?? 0;
+  const convertedTags = experience?.moneyConverted ?? 0;
+  if (gainedXp > 0) {
+    const xpLine = document.createElement('p');
+    xpLine.className = 'pc-reward-xp';
+    const parts = [t('ui.pc.reward.xp', { xp: gainedXp })];
+    if (experience?.levelUp && experience.newLevel) {
+      parts.push(t('ui.pc.reward.levelup', { level: experience.newLevel }));
+    }
+    if (convertedTags > 0) {
+      parts.push(t('ui.pc.reward.tags', { money: convertedTags }));
+    }
+    xpLine.textContent = parts.join(' · ');
+    card.append(xpLine);
+    // The screens cache the character row; tell them the numbers changed.
+    window.dispatchEvent(new CustomEvent('tw:inventory-changed'));
   }
 
   const actions = document.createElement('div');

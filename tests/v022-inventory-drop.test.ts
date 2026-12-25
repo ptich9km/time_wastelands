@@ -91,6 +91,28 @@ describe('v0.22 inventory drop', () => {
     ).toBeUndefined();
   });
 
+  // v1.78: a personal (soulbound) item is still the owner's property — they may
+  // throw it away. Trade, shop sale and salvage stay locked, dropping does not.
+  it('drops an unequipped soulbound item', async () => {
+    const jacket = addItem(app.db, 'leather_jacket', 1, null, [], true);
+    app.db
+      .prepare("UPDATE inventory SET bound_to = 'Мусорщик' WHERE id = ?")
+      .run(jacket.id);
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/inventory/drop',
+      payload: { inventoryId: jacket.id },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().dropped).toEqual({ itemId: 'leather_jacket', qty: 1 });
+    expect(
+      (await inventory()).items.find(
+        (entry: { inventoryId: number }) => entry.inventoryId === jacket.id,
+      ),
+    ).toBeUndefined();
+  });
+
   it('refuses equipped gear, invalid quantities and missing rows', async () => {
     const state = await inventory();
     const equipped = state.items.find(

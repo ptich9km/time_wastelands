@@ -57,6 +57,8 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     teleport: vi.fn(),
     getCityReport: vi.fn(),
     unequipItem: vi.fn(),
+    repairItem: vi.fn(),
+    collectTerritoryIncome: vi.fn(),
     equipItem: vi.fn(),
     dropItem: vi.fn(),
     getBank: vi.fn(),
@@ -501,6 +503,135 @@ describe('character screen', () => {
     expect(helmet.dataset.tooltipHtml).toContain(
       t('ui.inventory.detail.price', { price: 120 }),
     );
+    expect(helmet.dataset.tooltipHtml).toContain(t('ui.character.doll.open_hint'));
+  });
+
+  // v1.78: worn gear used to be unrepairable from the sheet — the slot click
+  // stripped it off (and that needs a free backpack cell) and the grid never
+  // listed it. The slot now opens the instance card instead.
+  it('opens the worn item card from a doll slot and repairs it there', async () => {
+    api.getInventory.mockResolvedValue({
+      status: 200,
+      data: {
+        equipped: {
+          weapon: null,
+          head: null,
+          torso: { inventoryId: 9 },
+          jacket: null,
+          legs: null,
+          boots: null,
+        },
+        items: [
+          {
+            inventoryId: 9,
+            itemId: 'army_vest',
+            qty: 1,
+            equippedSlot: 'torso',
+            boundTo: 'Лёша',
+            condition: {
+              current: 40, max: 110, base: 110, accuracy: 0, magazine: 0, range: 0, damage: 0,
+            },
+            item: {
+              id: 'army_vest',
+              type: 'armor',
+              level: 3,
+              slot: 'torso',
+              nameKey: 'item.army_vest.name',
+              descriptionKey: 'item.army_vest.desc',
+              icon: '🦺',
+              price: 280,
+              armor: { head: 0, torso: 7, arms: 2, legs: 0 },
+            },
+          },
+        ],
+        workshop: { available: true, canDismantle: true, repairResources: [] },
+        character: { ...CHARACTER, money: 1000 },
+        capacity: { usedCells: 0, maxCells: 5, usedWeight: 0, maxWeight: 20 },
+      },
+    });
+    api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
+    api.getCharacter.mockResolvedValue({ status: 200, data: { character: CHARACTER } });
+    api.repairItem.mockResolvedValue({ status: 200, data: { inventory: [], equipped: {} } });
+    renderCharacter(root, CHARACTER, {});
+    await settle();
+    await settle();
+
+    root.querySelector('.char-doll-slot[data-slot="torso"]').click();
+    await settle();
+
+    // The piece stays worn: no unequip request, and no second card in the bag.
+    expect(api.unequipItem).not.toHaveBeenCalled();
+    expect(root.querySelector('.inv-item[data-inventory-id="9"]')).toBeNull();
+
+    const detail = root.querySelector('.inv-detail');
+    expect(detail.textContent).toContain(t('item.army_vest.name'));
+    expect(detail.textContent).toContain(t('ui.inventory.detail.bound_to', { name: 'Лёша' }));
+    const repair = [...detail.querySelectorAll('.clean-btn')].find(
+      (button) => button.textContent === t('ui.inventory.button.repair'),
+    );
+    expect(repair).toBeTruthy();
+    expect(repair.disabled).toBe(false);
+    repair.click();
+    await settle();
+    expect(api.repairItem).toHaveBeenCalledWith(9);
+    expect(
+      [...detail.querySelectorAll('.clean-btn')].some(
+        (button) => button.textContent === t('ui.inventory.button.unequip'),
+      ),
+    ).toBe(true);
+  });
+
+  // v1.83: territory income is banked unclaimed and only the button moves it.
+  it('collects unclaimed territory income through the character sheet', async () => {
+    const withPending = {
+      ...CHARACTER,
+      territory: {
+        captures: [
+          {
+            locationId: 'billy_bounce_mine',
+            nameKey: 'location.billy_bounce_mine.name',
+            danger: 30,
+            incomePerDay: 70,
+            capturedAt: '2026-12-20T20:31:09.671Z',
+            active: true,
+          },
+        ],
+        totalPerDay: 70,
+        pending: 210,
+        notice: 0,
+      },
+    };
+    const collected = {
+      ...withPending,
+      money: 1210,
+      territory: { ...withPending.territory, pending: 0, notice: 210 },
+    };
+    api.getCharacter.mockResolvedValue({ status: 200, data: { character: withPending } });
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
+    api.collectTerritoryIncome.mockResolvedValue({
+      status: 200,
+      data: { character: collected, collected: 210, territory: collected.territory },
+    });
+    renderCharacter(root, withPending, { onCharacterUpdated: vi.fn() });
+    await settle();
+
+    expect(root.querySelector('.char-territory')?.textContent).toContain('210');
+    const button = /** @type {HTMLButtonElement | null} */ (
+      root.querySelector('.char-territory-collect')
+    );
+    expect(button, root.querySelector('.char-territory')?.textContent).toBeTruthy();
+
+    api.getCharacter.mockResolvedValue({ status: 200, data: { character: collected } });
+    button.click();
+    await settle();
+    await settle();
+
+    expect(api.collectTerritoryIncome).toHaveBeenCalledTimes(1);
+    // After the collect the bucket is empty, so the button is gone and the
+    // sheet reports what arrived.
+    expect(root.querySelector('.char-territory-collect')).toBeNull();
+    expect(root.querySelector('.char-territory')?.textContent).toContain('+210');
   });
 
   it('does not duplicate the top-nav shortcuts on the character sheet', () => {
@@ -515,6 +646,7 @@ describe('character screen', () => {
     expect(labels).toContain(t('ui.character.tab.overview'));
     expect(labels).toContain(t('ui.character.tab.equipment'));
     expect(labels).toContain(t('ui.character.tab.perks'));
+    expect(labels).toContain(t('ui.character.tab.achievements'));
     expect(root.textContent).not.toContain(t('ui.location.button.faction'));
     expect(root.textContent).not.toContain(t('ui.lobby.button.open'));
     expect(onLocation).not.toHaveBeenCalled();
@@ -712,7 +844,11 @@ describe('inventory filters', () => {
     api.getInventory.mockResolvedValue(response);
     renderInventory(root, { onCharacter: vi.fn() });
     await settle();
+    // The worn instance rides in the payload (the equipment slots draw it from
+    // there) but must never appear as a second card in the backpack grid.
+    expect(response.data.items[0].inventoryId).toBe(1);
     expect(root.querySelectorAll('.inv-item')).toHaveLength(3);
+    expect(root.querySelector('.inv-item[data-inventory-id="1"]')).toBeNull();
   });
 
   it('separates tagged launchers from ordinary weapons', async () => {
@@ -2339,7 +2475,8 @@ describe('craft screen with real-time jobs', () => {
     root.querySelector('.craft-card .craft-btn').click();
     await settle();
 
-    expect(api.craftItem).toHaveBeenCalledWith('craft_ammo_light');
+    // v1.88: the card always states the batch size; a timed recipe still sends 1.
+    expect(api.craftItem).toHaveBeenCalledWith('craft_ammo_light', 1);
     // The timed job lives on its recipe card, not in a top panel.
     expect(root.querySelector('.craft-recipes > .craft-job')).toBeNull();
     const jobCard = root.querySelector('.craft-card.craft-card-job');

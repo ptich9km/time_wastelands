@@ -243,6 +243,10 @@ describe('stage 6a: WebSocket battle and post-battle sync', () => {
     const state = getBattle(app.db, battleId)!;
     const player = state.participants.find((p) => p.kind === 'player')!;
     player.hp = 44;
+    // v1.84: the player fought this battle — experience is earned by attacking,
+    // not by standing in the arena.
+    player.weaponShots = 1;
+    player.weaponHits = 1;
     const mob = state.participants.find((p) => p.kind === 'mob')!;
     mob.hp = 0;
     const victory = { ...state, status: 'victory' as const, phase: 'finished' as const };

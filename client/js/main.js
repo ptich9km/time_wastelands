@@ -10,6 +10,8 @@ import {
   getAuthMe,
   authLogout,
   inviteLobbyPlayer,
+  getParentalStatus,
+  setParentalPass,
 } from './api.js';
 import { armAudioOnGesture } from './audio.js';
 import { armMusicOnGesture, music } from './music.js';
@@ -73,6 +75,7 @@ import {
  * @typedef {import('./screens/character.js').CharacterSheet & {
  *   id: number,
  *   location_id: string,
+ *   parental_control?: number,
  * }} Character
  */
 
@@ -469,12 +472,10 @@ function refreshTopbar() {
   const exit = document.getElementById('logout-toggle');
   const feed = document.getElementById('feed-toggle');
   const leaderboard = document.getElementById('leaderboard-toggle');
-  const achievements = document.getElementById('achievements-toggle');
   if (chars) chars.hidden = !account;
   if (exit) exit.hidden = !account;
   if (feed) feed.hidden = !account;
   if (leaderboard) leaderboard.hidden = !account && !character;
-  if (achievements) achievements.hidden = !account && !character;
 }
 
 async function logoutToAuth() {
@@ -1092,12 +1093,47 @@ onTradeResult((result) => {
   window.dispatchEvent(new CustomEvent('tw:inventory-changed'));
 });
 
+// v1.80: a parental task handed out before a reload used to disappear with the
+// page, so pressing F5 was a way to skip homework. The unsolved challenge still
+// exists server-side, so on the first character load of this page the client
+// either adopts an earned, unspent pass or re-opens the gate for the same task
+// (POST /challenge returns the pending one instead of rolling a new puzzle).
+// Runs once per page load; a reload is exactly when it must happen again.
+let parentalResumeStarted = false;
+
+/** @returns {Promise<void>} */
+async function resumeParentalGate() {
+  if (parentalResumeStarted) return;
+  parentalResumeStarted = true;
+  if (!character || Number(character.parental_control ?? 0) !== 1) return;
+  /** @type {{ status: number, data: any } | null} */
+  let state = null;
+  try {
+    state = await getParentalStatus();
+  } catch {
+    // Screens that stub api.js (or a server without the route) simply keep the
+    // old per-request gate flow instead of resuming at boot.
+    return;
+  }
+  if (!state || state.status !== 200 || !state.data) return;
+  if (state.data.pass) {
+    // Homework already solved and not yet spent — keep it for the next action.
+    setParentalPass(state.data.pass);
+    return;
+  }
+  if (!state.data.pending) return;
+  const { resolveParentalGate } = await import('./screens/parental-control/overlay.js');
+  const pass = await resolveParentalGate();
+  if (pass) setParentalPass(pass);
+}
+
 async function loadCharacter() {
   const { status, data } = await getCharacter();
   if (status === 200) {
     character = data.character;
     startRegenPoll();
     startPlayerEvents();
+    void resumeParentalGate();
   } else if (status === 404) {
     character = null;
     stopRegenPoll();
@@ -1286,9 +1322,6 @@ async function init() {
   });
   document.getElementById('leaderboard-toggle')?.addEventListener('click', () => {
     if (account || character) go('leaderboard');
-  });
-  document.getElementById('achievements-toggle')?.addEventListener('click', () => {
-    if (account || character) go('achievements');
   });
   document.getElementById('characters-toggle')?.addEventListener('click', () => {
     if (account) go('select');

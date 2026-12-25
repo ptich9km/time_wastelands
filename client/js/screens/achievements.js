@@ -43,6 +43,7 @@ const GROUP_ICONS = {
 /**
  * @typedef {object} AchievementsOptions
  * @property {() => void} [onBack]
+ * @property {boolean} [embedded]
  * @property {{ group?: string }} [initialState]
  * @property {(patch: { group?: string }) => void} [onStateChange]
  */
@@ -129,7 +130,9 @@ function buildCard(entry) {
  */
 export function renderAchievements(root, options = {}) {
   const wrap = document.createElement('div');
-  wrap.className = 'achievements-screen';
+  wrap.className = options.embedded
+    ? 'achievements-screen achievements-embedded'
+    : 'achievements-screen';
 
   const head = document.createElement('div');
   head.className = 'achievements-head';
@@ -163,8 +166,6 @@ export function renderAchievements(root, options = {}) {
   backBtn.className = 'btn btn-secondary achievements-back';
   backBtn.textContent = t('ui.leaderboard.back');
   backBtn.addEventListener('click', () => options.onBack?.());
-  buttons.append(refreshBtn, backBtn);
-  head.append(heading, buttons);
 
   const toolbar = document.createElement('div');
   toolbar.className = 'achievements-toolbar';
@@ -180,7 +181,17 @@ export function renderAchievements(root, options = {}) {
   const grid = document.createElement('div');
   grid.className = 'achievements-grid compact-window';
 
-  wrap.append(head, toolbar, messageEl, grid);
+  if (options.embedded) {
+    // Inside the character sheet the tab header already names the panel, so the
+    // big title and the back button are dropped; refresh joins the group tabs.
+    buttons.replaceChildren(refreshBtn);
+    toolbar.append(buttons);
+    wrap.append(toolbar, messageEl, grid);
+  } else {
+    buttons.append(refreshBtn, backBtn);
+    head.append(heading, buttons);
+    wrap.append(head, toolbar, messageEl, grid);
+  }
   root.replaceChildren(wrap);
 
   let group =

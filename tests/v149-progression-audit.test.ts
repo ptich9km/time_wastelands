@@ -410,7 +410,14 @@ describe('v1.49 world access, guards and neutral supplies', () => {
 });
 
 describe('v1.49 agents progression', () => {
-  it('diversifies starting levels and grows miners/advanced share over 100+ ticks', () => {
+  it(
+    'diversifies starting levels and grows miners/advanced share over 100+ ticks',
+    // 110 ticks across the whole agent cast: ~8 s on an idle machine, and the
+    // hand-written 20 s budget this case used to carry was blown whenever the
+    // game server (250 bots, per-minute ticks) ran alongside the suite. This is
+    // a time budget, not a weakened check.
+    { timeout: 90_000 },
+    () => {
     let seed = 1;
     const varied = () => {
       seed = (seed * 16807) % 2147483647;
@@ -432,7 +439,7 @@ describe('v1.49 agents progression', () => {
     expect(miners.some((agent) => countAgentItems(db, agent.id) > 0)).toBe(true);
     expect(after.reduce((sum, agent) => sum + agent.level, 0)).toBeGreaterThan(initialLevelSum);
     expect(after.filter((agent) => agent.level >= 10).length).toBeGreaterThanOrEqual(initialAdvanced);
-  }, 20000);
+  });
 });
 
 describe('v1.49 standing', () => {

@@ -13,6 +13,8 @@ import { installCharacterContext } from '../server/api/auth';
 import { parentalControlRoutes } from '../server/api/parental-control';
 import { installParentalControlGuard } from '../server/game/parental-control/guard';
 import { createCharacter } from '../server/game/entities/character';
+import { getCharacter } from '../server/game/entities/character';
+import { updateCharacter } from '../server/db/character-repo';
 import { createSession, registerAccount, setSessionCharacter } from '../server/auth/accounts';
 import { issueChallenge, verifyChallenge, isPassValid, consumePass, resetPinAttempts } from '../server/game/parental-control/store';
 
@@ -142,7 +144,13 @@ describe('v1.73 parental-control settings', () => {
       url: '/api/parental-control/status',
       cookies: { tw_sid: cookie },
     });
-    expect(status.json()).toEqual({ parental_control: 1, difficulty_level: '3_2', pinSet: true });
+    expect(status.json()).toEqual({
+      parental_control: 1,
+      difficulty_level: '3_2',
+      pinSet: true,
+      pending: false,
+      pass: null,
+    });
 
     const invalid = await app.inject({
       method: 'POST',
@@ -410,6 +418,66 @@ describe('v1.73 gated route challenge flow', () => {
     expect(second.json().error).toBe('parental_control_required');
   });
 
+  // v1.80: F5 used to destroy the overlay together with the only copy of the
+  // task, so a reload was a way to skip homework (and to reroll for an easier
+  // puzzle). An issued challenge now survives the reload until it is answered.
+  it('resumes the same unsolved task across a reload', async () => {
+    const { app, db, cookie } = await makeApp();
+    await enableGate(app, cookie, '1_1');
+
+    const first = await issue(app, cookie);
+    const again = await issue(app, cookie);
+    expect(again.token).toBe(first.token);
+    expect(again.payload).toEqual(first.payload);
+
+    const before = await app.inject({
+      method: 'GET',
+      url: '/api/parental-control/status',
+      cookies: { tw_sid: cookie },
+    });
+    expect(before.json().pending).toBe(true);
+    expect(before.json().pass).toBeNull();
+
+    const row = db
+      .prepare('SELECT answer_json FROM parental_control_challenges WHERE token = ?')
+      .get(first.token) as { answer_json: string };
+    const solved = await answer(app, cookie, first.token, playerAnswerFor(JSON.parse(row.answer_json)));
+    expect(solved.statusCode).toBe(200);
+    const passToken = solved.body.passToken as string;
+
+    const after = await app.inject({
+      method: 'GET',
+      url: '/api/parental-control/status',
+      cookies: { tw_sid: cookie },
+    });
+    // The earned, unspent pass is handed back so a reload cannot waste the work.
+    expect(after.json().pending).toBe(false);
+    expect(after.json().pass).toBe(passToken);
+
+    // A new obligation mints a fresh task once the old one is answered.
+    const next = await issue(app, cookie);
+    expect(next.token).not.toBe(first.token);
+  });
+
+  it('drops an unsolved task older than the resume window', async () => {
+    const { app, cookie } = await makeApp();
+    await enableGate(app, cookie, '1_1');
+    const first = await issue(app, cookie);
+    (app.db as Database.Database)
+      .prepare('UPDATE parental_control_challenges SET created_at = ? WHERE token = ?')
+      .run(new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(), first.token);
+
+    const status = await app.inject({
+      method: 'GET',
+      url: '/api/parental-control/status',
+      cookies: { tw_sid: cookie },
+    });
+    expect(status.json().pending).toBe(false);
+
+    const next = await issue(app, cookie);
+    expect(next.token).not.toBe(first.token);
+  });
+
   it('keeps the challenge unsolved after a wrong answer (retry works)', async () => {
     const { app, cookie } = await makeApp();
     await enableGate(app, cookie);
@@ -465,6 +533,52 @@ describe('v1.73 gated route challenge flow', () => {
 });
 
 describe('v1.73 store rules', () => {
+  // v1.85: a solved mini-game is schoolwork, so besides the supply gift it pays
+  // experience through the same level-up rules as a battle victory.
+  it('pays 50 experience for a solved task', async () => {
+    const { app, db, cookie } = await makeApp();
+    await enableGate(app, cookie, '1_1');
+    const before = getCharacter(db)!;
+    const challenge = await issue(app, cookie);
+    const row = db
+      .prepare('SELECT answer_json FROM parental_control_challenges WHERE token = ?')
+      .get(challenge.token) as { answer_json: string };
+
+    const solved = await answer(app, cookie, challenge.token, playerAnswerFor(JSON.parse(row.answer_json)));
+    expect(solved.statusCode).toBe(200);
+    expect(solved.body.experience).toMatchObject({ xp: 50, levelUp: false });
+
+    const after = getCharacter(db)!;
+    expect(after.xp).toBe(before.xp + 50);
+    // No level-up means no free points either.
+    expect(after.level).toBe(before.level);
+    expect(after.perk_points).toBe(before.perk_points);
+    expect(after.stat_points).toBe(before.stat_points);
+  });
+
+  it('levels the character up when a solved task crosses the threshold', async () => {
+    const { app, db, cookie } = await makeApp();
+    await enableGate(app, cookie, '1_1');
+    // One step below the level-2 cost: the 50 XP of a task must tip it over.
+    const needSecond = 600;
+    updateCharacter(db, { id: getCharacter(db)!.id, xp: needSecond - 10 });
+    const before = getCharacter(db)!;
+    const challenge = await issue(app, cookie);
+    const row = db
+      .prepare('SELECT answer_json FROM parental_control_challenges WHERE token = ?')
+      .get(challenge.token) as { answer_json: string };
+
+    const solved = await answer(app, cookie, challenge.token, playerAnswerFor(JSON.parse(row.answer_json)));
+    expect(solved.body.experience).toMatchObject({ xp: 50, levelUp: true, newLevel: 2 });
+
+    const after = getCharacter(db)!;
+    expect(after.level).toBe(2);
+    expect(after.xp).toBe(40); // 590 + 50 - 600
+    // The signature growth: 6 free stat points and the table's perk increment.
+    expect(after.stat_points).toBeGreaterThan(before.stat_points);
+    expect(after.perk_points).toBeGreaterThanOrEqual(before.perk_points);
+  });
+
   it('avoids repeating recent task signatures', () => {
     const db = openDb(':memory:');
     // Deterministic rng: without the anti-repeat filter both calls would
@@ -527,7 +641,13 @@ describe('v1.73 legacy zero-account mode', () => {
     expect(blocked.json().error).toBe('parental_control_required');
 
     const status = await app.inject({ method: 'GET', url: '/api/parental-control/status' });
-    expect(status.json()).toEqual({ parental_control: 1, difficulty_level: '2_1', pinSet: false });
+    expect(status.json()).toEqual({
+      parental_control: 1,
+      difficulty_level: '2_1',
+      pinSet: false,
+      pending: false,
+      pass: null,
+    });
 
     const issued = await app.inject({ method: 'POST', url: '/api/parental-control/challenge', body: {} });
     expect(issued.statusCode).toBe(200);

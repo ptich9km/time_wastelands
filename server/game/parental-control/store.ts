@@ -153,6 +153,78 @@ export function recentSignatures(db: Database.Database, accountId: number, limit
   return rows.map((r) => r.signature);
 }
 
+/**
+ * v1.80: how long an issued-but-unsolved task stays resumable. Reloading the
+ * page used to destroy the overlay and with it the only copy of the task, so a
+ * child could skip homework by pressing F5. The row already lives in
+ * `parental_control_challenges` with `solved_at IS NULL`; this window only keeps
+ * a task from yesterday from resurfacing.
+ */
+export const PC_RESUME_WINDOW_MS = 60 * 60 * 1000;
+
+export interface PendingChallenge {
+  token: string;
+  gameType: GameType;
+  difficulty: DifficultyKey;
+  payload: ChallengePayload;
+}
+
+/** The newest task handed to this character that was never answered. */
+export function findPendingChallenge(
+  db: Database.Database,
+  accountId: number,
+  characterId: number,
+  now = Date.now(),
+): PendingChallenge | null {
+  const row = db
+    .prepare(
+      `SELECT token, game_type, difficulty, payload_json, created_at
+       FROM parental_control_challenges
+       WHERE account_id = ? AND character_id = ? AND solved_at IS NULL
+       ORDER BY created_at DESC, rowid DESC LIMIT 1`,
+    )
+    .get(accountId, characterId) as
+    | {
+        token: string;
+        game_type: string;
+        difficulty: string;
+        payload_json: string;
+        created_at: string;
+      }
+    | undefined;
+  if (!row) return null;
+  const created = Date.parse(row.created_at);
+  if (!Number.isFinite(created) || now - created > PC_RESUME_WINDOW_MS) return null;
+  let payload: ChallengePayload;
+  try {
+    payload = JSON.parse(row.payload_json) as ChallengePayload;
+  } catch {
+    return null;
+  }
+  return {
+    token: row.token,
+    gameType: row.game_type as GameType,
+    difficulty: parseDifficulty(row.difficulty),
+    payload,
+  };
+}
+
+/** An earned pass that no gated action has spent yet (single-use rows). */
+export function findUnusedPass(
+  db: Database.Database,
+  accountId: number,
+  characterId: number,
+): string | null {
+  const row = db
+    .prepare(
+      `SELECT token FROM parental_control_passes
+       WHERE account_id = ? AND character_id = ? AND used_at IS NULL
+       ORDER BY created_at DESC, rowid DESC LIMIT 1`,
+    )
+    .get(accountId, characterId) as { token: string } | undefined;
+  return row?.token ?? null;
+}
+
 export function issueChallenge(
   db: Database.Database,
   accountId: number,

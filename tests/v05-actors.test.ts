@@ -17,6 +17,7 @@ import {
   markActorsDeadForBattle,
   refreshLocationActors,
   rollActorAmbush,
+  actorAmbushGroup,
   rollActorHelpers,
 } from '../server/game/entities/location-actor';
 import { listPresentCharacters } from '../server/db/presence-repo';
@@ -308,6 +309,46 @@ describe('v0.5 location actors', () => {
     const sequence = [0.1, 0.1];
     const ambush = rollActorAmbush(db, farm, () => sequence[calls++] ?? 0.1);
     expect(ambush?.archetype).toBe('corsair');
+  });
+
+  // v1.81: the ambush level rule that already guarded world agents now covers
+  // location actors too — a weaker loner (a neutral «Рысь» with nobody to bring)
+  // must not jump a stronger player, while the same cast still ambushes a weaker
+  // character and a weaker actor brings a mate.
+  it('refuses a lone ambush from an actor weaker than the player', () => {
+    const farm = gameData.world.locations.find((location) => location.id === 'ash_fields')!;
+    const neutral = getLocationActors(db, farm.id).find((actor) => actor.factionId === 'neutral');
+    expect(neutral).toBeTruthy();
+    // Everyone in the location is weak, and neutral actors never have mates.
+    db.prepare(
+      "UPDATE location_actors SET level = 4, faction_id = 'neutral' WHERE location_id = ?",
+    ).run(farm.id);
+
+    // A much stronger player: no ambusher qualifies alone.
+    expect(rollActorAmbush(db, farm, () => 0, 1, 99)).toBeNull();
+    // A weaker player is still fair game for the same cast.
+    expect(rollActorAmbush(db, farm, () => 0, 1, 3)).not.toBeNull();
+    // The old call shape (no level) keeps the old behaviour.
+    expect(rollActorAmbush(db, farm, () => 0, 1)).not.toBeNull();
+  });
+
+  it('brings a mate when a weaker actor is allowed to ambush', () => {
+    const seeded = getLocationActors(db, 'zarya');
+    expect(seeded.length).toBeGreaterThanOrEqual(2);
+    const [first, second] = seeded;
+    // Give the pair one faction so the ambusher has somebody to bring, and make
+    // the ambusher weaker than the player.
+    db.prepare("UPDATE location_actors SET faction_id = 'soviet', level = 3 WHERE id = ?").run(first!.id);
+    db.prepare("UPDATE location_actors SET faction_id = 'soviet' WHERE id = ?").run(second!.id);
+    const ambusher = getLocationActors(db, 'zarya').find((actor) => actor.id === first!.id)!;
+
+    // The helper coin flip fails (rng → 1), yet a weaker ambusher must not end up
+    // alone: the first same-faction mate is taken unconditionally.
+    const group = actorAmbushGroup(db, ambusher, 7, () => 1);
+    expect(group.map((actor) => actor.id)).toEqual([second!.id]);
+
+    // Against a weaker player the flip still decides, so solo ambushes stay possible.
+    expect(actorAmbushGroup(db, ambusher, 2, () => 1)).toHaveLength(0);
   });
 
   it('lists recently active LAN characters in the same location', () => {

@@ -15,6 +15,17 @@ export const MOB_GRENADE_COOLDOWN = 3;
 export const MOB_ROCKET_COOLDOWN = 3;
 export const MOB_EXPLOSIVE_RADIUS = 1;
 export const MOB_EXPLOSIVE_MAX_ACTIVE_PER_SIDE = 1;
+/**
+ * v1.80: extra damage factor for NPC grenades, molotovs and rockets, on top of
+ * the shared telegraph doubling.
+ *
+ * An NPC explosive costs the thrower two of its own turns (the wind-up turn
+ * plus the resolving turn) and the marked area is fully visible, so a player who
+ * just walks out pays nothing while the mob spent its whole turn budget on a
+ * blank. Doubling the blast makes staying in the zone a real decision instead of
+ * free damage.
+ */
+export const MOB_EXPLOSIVE_DAMAGE_MULT = 2;
 
 /** Faction launcher ladder, ordered by character gate (requirements.level). */
 export const FACTION_LAUNCHERS: Record<string, Array<{ id: string; level: number }>> = {

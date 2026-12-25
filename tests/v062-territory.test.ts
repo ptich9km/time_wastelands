@@ -15,10 +15,13 @@ import { getLocationStrategy, saveLocationStrategy } from '../server/db/strategy
 import { syncAfterBattle } from '../server/game/battle/sync';
 import {
   TERRITORY_DAY_MS,
+  accrueTerritoryIncome,
   captureIncomePerDay,
   captureMoney,
-  collectTerritoryIncome,
+  claimTerritoryIncome,
+  pendingIncome,
   recordCapture,
+  takeTerritoryNotice,
   territoryView,
 } from '../server/game/world/territory';
 import { loadGameData } from '../server/schemas/loader';
@@ -98,48 +101,120 @@ describe('v0.62 territory capture', () => {
     expect(view.totalPerDay).toBe(0);
   });
 
-  it('pays one day at a time, caps catch-up and stops on lost control', () => {
+  it('earns one watched day at a time into an unclaimed bucket, paid only on collect', () => {
     const loc = location('soviet_base');
     recordCapture(db, 1, loc, 0);
     hold('soviet_base');
     const day = TERRITORY_DAY_MS;
+    const perDay = captureIncomePerDay(loc);
+    const startMoney = getCharacter(db)!.money;
 
-    let result = collectTerritoryIncome({
+    let result = accrueTerritoryIncome({
       db,
       character: getCharacter(db)!,
       world: gameData.world,
       now: day - 1,
     });
-    expect(result.paid).toBe(0);
+    expect(result.accrued).toBe(0);
 
-    result = collectTerritoryIncome({
+    result = accrueTerritoryIncome({
       db,
       character: getCharacter(db)!,
       world: gameData.world,
-      now: day,
+      now: day + 60_000,
     });
-    expect(result.paid).toBe(captureIncomePerDay(loc));
+    // One watched game day, banked as unclaimed income.
+    expect(result.accrued).toBe(perDay);
+    expect(pendingIncome(db, 1)).toBe(perDay);
+    // v1.83: the balance no longer moves on its own.
+    expect(getCharacter(db)!.money).toBe(startMoney);
 
-    result = collectTerritoryIncome({
+    // Only watched time earns. A 30-minute gap is an absence, not a salary:
+    // the clock restarts and those days are gone for good. (The original code
+    // paid min(4, elapsed/15min) per read, so 45 minutes away credited 210 tags
+    // on the next login; the first fix kept paying up to four days per poll,
+    // which only spread the same backlog over the following minutes.)
+    result = accrueTerritoryIncome({
+      db,
+      character: getCharacter(db)!,
+      world: gameData.world,
+      now: day + 30 * 60_000,
+    });
+    expect(result.accrued).toBe(0);
+
+    result = accrueTerritoryIncome({
+      db,
+      character: getCharacter(db)!,
+      world: gameData.world,
+      now: day + 31 * 60_000,
+    });
+    // The very next poll earns nothing either — no drip is left behind.
+    expect(result.accrued).toBe(0);
+
+    result = accrueTerritoryIncome({
+      db,
+      character: getCharacter(db)!,
+      world: gameData.world,
+      now: day * 2 + 31 * 60_000,
+    });
+    // Observed play earns a day again, on top of the bucket.
+    expect(result.accrued).toBe(perDay);
+    expect(pendingIncome(db, 1)).toBe(perDay * 2);
+
+    const claimed = claimTerritoryIncome({
+      db,
+      character: getCharacter(db)!,
+      world: gameData.world,
+      now: day * 2 + 31 * 60_000,
+    });
+    expect(claimed.collected).toBe(perDay * 2);
+    expect(claimed.character.money).toBe(startMoney + perDay * 2);
+    expect(getCharacter(db)!.money).toBe(startMoney + perDay * 2);
+    expect(pendingIncome(db, 1)).toBe(0);
+    // The sheet shows what just came in, exactly once.
+    expect(takeTerritoryNotice(db, 1)).toBe(perDay * 2);
+    expect(takeTerritoryNotice(db, 1)).toBe(0);
+
+    // Collecting again with nothing banked pays nothing.
+    const empty = claimTerritoryIncome({
+      db,
+      character: getCharacter(db)!,
+      world: gameData.world,
+      now: day * 2 + 31 * 60_000,
+    });
+    expect(empty.collected).toBe(0);
+    expect(getCharacter(db)!.money).toBe(startMoney + perDay * 2);
+
+    result = accrueTerritoryIncome({
       db,
       character: getCharacter(db)!,
       world: gameData.world,
       now: day * 30,
     });
-    // Caught up at most four days, not the whole month.
-    expect(result.paid).toBe(captureIncomePerDay(loc) * 4);
+    // A month away: still nothing.
+    expect(result.accrued).toBe(0);
+
+    result = accrueTerritoryIncome({
+      db,
+      character: getCharacter(db)!,
+      world: gameData.world,
+      now: day * 30 + 60_000,
+    });
+    expect(result.accrued).toBe(0);
 
     saveLocationStrategy(db, {
       ...getLocationStrategy(db, 'soviet_base')!,
       controllerId: 'soviet',
     });
-    result = collectTerritoryIncome({
+    result = accrueTerritoryIncome({
       db,
       character: getCharacter(db)!,
       world: gameData.world,
       now: day * 60,
     });
-    expect(result.paid).toBe(0);
+    expect(result.accrued).toBe(0);
+    // Nothing was banked while the faction did not hold the ground.
+    expect(pendingIncome(db, 1)).toBe(0);
   });
 
   it('pays a trophy on a real won garrison assault', async () => {

@@ -110,6 +110,9 @@ beforeEach(async () => {
   updateCharacter(app.db, { id: 1, money: 100000 });
   addItem(app.db, 'scrap_metal', 100);
   addItem(app.db, 'polymer', 100);
+  // v1.86: gate 7+ and 15+ items upgrade with band materials.
+  addItem(app.db, 'steel_ingot', 100);
+  addItem(app.db, 'heavy_alloy', 100);
 });
 
 afterEach(async () => {
@@ -696,6 +699,12 @@ describe('v1.70 torso armor plates', () => {
     updateCharacter(db, { id: 1, money: 100000 });
     addItem(db, 'scrap_metal', 100);
     addItem(db, 'polymer', 100);
+    // v1.86: graded service materials (armor plates included).
+    addItem(db, 'steel_ingot', 100);
+    addItem(db, 'heavy_alloy', 100);
+    addItem(db, 'thread', 100);
+    addItem(db, 'leather_medium', 100);
+    addItem(db, 'leather_heavy', 100);
     return db;
   }
 

@@ -28,6 +28,9 @@ import {
   repairCost,
   repairedMaxDurability,
   upgradeCost,
+  repairResourceCost,
+  upgradeResourceCost,
+  plateResourceCost,
   type ItemCondition,
 } from '../game/items/condition';
 import { carryCapacity, inventoryWeight, loadApPenalty } from '../game/items/weight';
@@ -227,12 +230,12 @@ function armorPlateCostsFor(
 
 function buildState(app: FastifyInstance) {
   const rows = getInventory(app.db);
-  const upgradeCfg = app.gameData.battleConfig.itemCondition.upgrades;
-  const upgradeResourceCosts =
-    app.gameData.battleConfig.itemCondition.upgradeResources;
-  const upgradeResourceHave = new Map(
-    upgradeResourceCosts.map((cost) => [cost.itemId, countItem(app.db, cost.itemId)]),
-  );
+  const conditionCfg = app.gameData.battleConfig.itemCondition;
+  const upgradeCfg = conditionCfg.upgrades;
+  // v1.86: service materials depend on each item's gate, so the "can afford"
+  // map is built per row instead of once from the global config list.
+  const haveFor = (costs: Array<{ itemId: string; qty: number }>) =>
+    new Map(costs.map((cost) => [cost.itemId, countItem(app.db, cost.itemId)]));
   // v0.21: the equipped weapon shows the same category bonuses the battle
   // engine applies (Eagle Eye range, Billy Kid damage, ...). Unequipped rows
   // stay at their own instance stats so comparing loot is still honest.
@@ -285,6 +288,23 @@ function buildState(app: FastifyInstance) {
       equippedSlot: row.equippedSlot,
       boundTo: row.boundTo,
       condition,
+      // v1.86: what repairing THIS instance costs (graded materials, wear
+      // multiplier), so the UI never shows a price the server will not charge.
+      // v1.87: `have` rides along so the card can mark each icon red when the
+      // backpack is short, instead of failing only on the repair click.
+      ...(item && condition
+        ? {
+            repairResources: repairResourceCost(
+              item,
+              condition,
+              app.gameData.battleConfig.itemCondition,
+            ).map((cost) => ({
+              ...cost,
+              have: countItem(app.db, cost.itemId),
+              item: getItemById(app.gameData, cost.itemId) ?? null,
+            })),
+          }
+        : {}),
       ...(item?.type === 'weapon'
         ? {
             upgradeOptions: upgradeOptionsFor(
@@ -292,8 +312,8 @@ function buildState(app: FastifyInstance) {
               item,
               upgradeCfg,
               upgradeDiscount(app),
-              upgradeResourceCosts,
-              upgradeResourceHave,
+              upgradeResourceCost(item, conditionCfg),
+              haveFor(upgradeResourceCost(item, conditionCfg)),
             ),
           }
         : {}),
@@ -303,8 +323,8 @@ function buildState(app: FastifyInstance) {
             armorPlateCosts: armorPlateCostsFor(
               item,
               app,
-              upgradeResourceCosts,
-              upgradeResourceHave,
+              plateResourceCost(item, conditionCfg),
+              haveFor(plateResourceCost(item, conditionCfg)),
             ),
           }
         : {}),
@@ -359,8 +379,11 @@ function buildState(app: FastifyInstance) {
       // v0.82: dismantling is a field action, not a workshop service.
       canDismantle: true,
       locationId: character.location_id,
+      // v1.87: `have` is what the icon chips colour themselves from; the global
+      // list only serves legacy rows without a per-instance price.
       repairResources: app.gameData.battleConfig.itemCondition.repairResources.map((cost) => ({
         ...cost,
+        have: countItem(app.db, cost.itemId),
         item: getItemById(app.gameData, cost.itemId) ?? null,
       })),
       upgradeResources: app.gameData.battleConfig.itemCondition.upgradeResources.map((cost) => ({
@@ -425,6 +448,9 @@ function missingResources(
   }
   return missing;
 }
+
+/** v1.88: ceiling for one dismantle request; the stack size is the real limit. */
+const MAX_DISMANTLE_BATCH = 500;
 
 export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/inventory', async (_req, reply) => {
@@ -498,6 +524,8 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
   // v0.22: discard items from the backpack. Dropped goods vanish immediately;
   // there is no world pickup. Equipped gear must be removed first so the drop
   // cannot silently strip a weapon the battle currently references.
+  // v1.78: soulbinding only blocks passing an item to somebody else (trade,
+  // shop sale, salvage), so throwing your own gear away stays allowed.
   app.post<{ Body: unknown }>('/api/inventory/drop', async (req, reply) => {
     const character = getCharacter(app.db);
     if (!character) {
@@ -509,10 +537,6 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     if (!row) return reply.status(400).send({ error: 'not_found' });
     if (row.equippedSlot !== null) {
       return reply.status(400).send({ error: 'equipped' });
-    }
-    const item = getItemById(app.gameData, row.itemId);
-    if (isItemBound(row, item)) {
-      return reply.status(400).send({ error: 'bound' });
     }
     if (isLastBackpack(app.db, app.gameData.items.items, inventoryId)) {
       return reply.status(400).send({ error: 'last_backpack' });
@@ -568,7 +592,7 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Body: unknown }>('/api/inventory/dismantle', async (req, reply) => {
     const character = getCharacter(app.db);
     if (!character) return reply.status(404).send({ error: 'no_character' });
-    const body = (req.body ?? {}) as { inventoryId?: unknown };
+    const body = (req.body ?? {}) as { inventoryId?: unknown; qty?: unknown };
     const inventoryId = typeof body.inventoryId === 'number' ? body.inventoryId : NaN;
     const row = getInventory(app.db).find((entry) => entry.id === inventoryId);
     if (!row) return reply.status(400).send({ error: 'not_found' });
@@ -577,11 +601,16 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     const check = canDismantleItem(row, item, isLastBackpack(app.db, app.gameData.items.items, inventoryId));
     if (!check.ok) return reply.status(400).send({ error: check.error });
 
-    // Dismantle one unit from a stack (or the whole non-stacked row).
-    const takeQty = 1;
-    if (row.qty < takeQty) return reply.status(400).send({ error: 'not_found' });
+    // v1.88: an optional batch size (one unit by default, capped by the stack),
+    // so emptying a 140-unit pile is one click instead of 140.
+    const wanted = Number.isInteger(body.qty) ? Math.max(1, Math.min(body.qty as number, MAX_DISMANTLE_BATCH)) : 1;
+    const takeQty = Math.min(wanted, row.qty);
+    if (takeQty < 1) return reply.status(400).send({ error: 'not_found' });
 
-    const yieldItems = dismantleYield(item);
+    const yieldItems = dismantleYield(item).map((entry) => ({
+      itemId: entry.itemId,
+      qty: entry.qty * takeQty,
+    }));
 
     try {
       app.db.transaction(() => {
@@ -613,6 +642,7 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
       capacity: state.capacity,
       setBonuses: state.setBonuses,
       dismantled: { itemId: row.itemId, qty: takeQty },
+      requested: wanted,
       yield: yieldItems.map((entry) => {
         const def = getItemById(app.gameData, entry.itemId);
         return {
@@ -648,7 +678,11 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     }
     const price = repairCost(item, condition, app.gameData.battleConfig.itemCondition, cityDiscount(app));
     if (character.money < price) return reply.status(400).send({ error: 'not_enough_money' });
-    const resourceCosts = app.gameData.battleConfig.itemCondition.repairResources;
+    const resourceCosts = repairResourceCost(
+      item,
+      condition,
+      app.gameData.battleConfig.itemCondition,
+    );
     const missing = missingResources(app, resourceCosts);
     if (Object.keys(missing).length > 0) {
       return reply.status(400).send({ error: 'missing_resources', missing });
@@ -720,7 +754,11 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     }
     const price = discountedUpgradeCost(item, currentLevel, app);
     if (character.money < price) return reply.status(400).send({ error: 'not_enough_money' });
-    const resourceCosts = app.gameData.battleConfig.itemCondition.upgradeResources;
+    // v1.86: the next slot level costs the materials of THIS item's gate.
+    const resourceCosts = upgradeResourceCost(
+      item,
+      app.gameData.battleConfig.itemCondition,
+    );
     const missing = missingResources(app, resourceCosts);
     if (Object.keys(missing).length > 0) {
       return reply.status(400).send({ error: 'missing_resources', missing });
@@ -801,7 +839,11 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
       };
     }
     let price = 0;
-    const resourceCosts = app.gameData.battleConfig.itemCondition.upgradeResources;
+    // v1.86: a plate is bolted with the materials of this vest's gate.
+    const resourceCosts = plateResourceCost(
+      item,
+      app.gameData.battleConfig.itemCondition,
+    );
     if (!clearing) {
       price = discountedUpgradeCost(item, slot, app);
       if (character.money < price) return reply.status(400).send({ error: 'not_enough_money' });

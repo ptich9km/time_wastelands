@@ -20,7 +20,7 @@ vi.mock('../client/js/i18n.js', () => ({
   getLang: () => 'ru',
 }));
 
-import { gatedFetch } from '../client/js/api.js';
+import { gatedFetch, setParentalPass } from '../client/js/api.js';
 import { isParentalGateActive } from '../client/js/screens/parental-control/overlay.js';
 
 /** @param {number} status @param {any} body */
@@ -150,6 +150,9 @@ async function solveSnake() {
 beforeEach(() => {
   fetchMock.mockReset();
   document.body.replaceChildren();
+  // v1.80: the gate keeps an earned pass in sessionStorage; never leak it
+  // from one test into the next.
+  sessionStorage.clear();
 });
 
 describe('v1.73 client parental gate', () => {
@@ -414,6 +417,97 @@ describe('v1.73 client parental gate', () => {
     }));
   });
 
+  // v1.80: the reported trap — a mistyped 0 in a one-digit blank could not be
+  // changed at all: the full cell swallowed new digits and ⌫ turned "5" into a
+  // real "0" instead of clearing. Both repair paths must work.
+  it('retypes a pyramid blank that was clicked back into', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(403, { error: 'parental_control_required' }))
+      .mockResolvedValueOnce(jsonResponse(200, PYRAMID_CHALLENGE))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, passToken: 'PASS-FIX', reward: { resources: [], item: null, overflow: true } }))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, attacked: true }));
+
+    const promise = gatedFetch('/api/faction/attack', { method: 'POST' });
+    await flush();
+
+    const blanks = [...document.querySelectorAll('.pc-room-answer')];
+    expect(blanks).toHaveLength(7);
+    // One wrong keypress in the second blank: 0 instead of 3.
+    for (const digit of ['5', '0', '4', '3', '3', '2', '5']) {
+      findButton(digit)?.click();
+    }
+    expect(blanks[1].textContent).toBe('0');
+
+    // Click the mistaken blank and type the right digit — it replaces.
+    blanks[1].click();
+    findButton('3')?.click();
+    expect(blanks[1].textContent).toBe('3');
+
+    findButton('ui.pc.overlay.check')?.click();
+    await flush();
+    findButton('ui.pc.reward.continue')?.click();
+
+    const res = await promise;
+    expect(res.status).toBe(200);
+    const answerCalls = fetchMock.mock.calls.filter(([path]) => path === '/api/parental-control/answer');
+    expect(answerCalls).toHaveLength(1);
+    expect(answerCalls[0][1].body).toBe(JSON.stringify({
+      token: 'challenge-token-4',
+      answer: [5, 3, 4, 3, 3, 2, 5],
+    }));
+  });
+
+  it('clears a pyramid blank back to empty with backspace', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(403, { error: 'parental_control_required' }))
+      .mockResolvedValueOnce(jsonResponse(200, PYRAMID_CHALLENGE))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, passToken: 'PASS-DEL', reward: { resources: [], item: null, overflow: true } }))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, attacked: true }));
+
+    const promise = gatedFetch('/api/faction/attack', { method: 'POST' });
+    await flush();
+
+    const blanks = [...document.querySelectorAll('.pc-room-answer')];
+    for (const digit of ['5', '0', '4', '3', '3', '2', '5']) {
+      findButton(digit)?.click();
+    }
+    // The keypad keeps focus on the last blank once the board is full, so ⌫
+    // deletes the value the player typed last.
+    findButton('⌫')?.click();
+    expect(blanks[6].textContent).toBe('?');
+    findButton('2')?.click();
+    expect(blanks[6].textContent).toBe('2');
+
+    // A single wrong digit clears to the question mark, not to a real 0.
+    blanks[1].click();
+    findButton('⌫')?.click();
+    expect(blanks[1].textContent).toBe('?');
+    findButton('ui.pc.overlay.check')?.click();
+    await flush();
+    // An incomplete board must not reach the server.
+    expect(
+      fetchMock.mock.calls.filter(([path]) => path === '/api/parental-control/answer'),
+    ).toHaveLength(0);
+    expect(document.querySelector('.pc-error-msg')?.textContent).toBe(
+      'ui.pc.overlay.incomplete',
+    );
+
+    findButton('3')?.click();
+    expect(blanks[1].textContent).toBe('3');
+    findButton('ui.pc.overlay.check')?.click();
+    await flush();
+    findButton('ui.pc.reward.continue')?.click();
+
+    const res = await promise;
+    expect(res.status).toBe(200);
+    const answerCalls = fetchMock.mock.calls.filter(([path]) => path === '/api/parental-control/answer');
+    expect(answerCalls).toHaveLength(1);
+    expect(answerCalls[0][1].body).toBe(JSON.stringify({
+      token: 'challenge-token-4',
+      answer: [5, 3, 4, 3, 3, 2, 2],
+    }));
+  });
+
   it('solves connect the right word over picture columns', async () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse(403, { error: 'parental_control_required' }))
@@ -509,6 +603,78 @@ describe('v1.73 client parental gate', () => {
       token: 'challenge-token-5',
       answer: [1, 0],
     }));
+  });
+
+  // v1.80: an earned pass lives in sessionStorage, so reloading the page no
+  // longer throws away solved homework, and the client spends it on the next
+  // gated action instead of asking for another task.
+  it('attaches a stored pass and forgets it once the server spent it', async () => {
+    sessionStorage.clear();
+    setParentalPass('PASS-STORED');
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { ok: true, attacked: true }));
+
+    const res = await gatedFetch('/api/faction/attack', { method: 'POST' });
+    expect(res.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][1].headers).toMatchObject({ 'X-Parental-Pass': 'PASS-STORED' });
+    expect(sessionStorage.getItem('tw_pc_pass')).toBeNull();
+  });
+
+  it('replaces a dead stored pass by solving a new task', async () => {
+    sessionStorage.clear();
+    setParentalPass('PASS-DEAD');
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(403, { error: 'parental_control_required' }))
+      .mockResolvedValueOnce(jsonResponse(200, SNAKE_CHALLENGE))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, passToken: 'PASS-NEW', reward: { resources: [], item: null, overflow: false } }))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, attacked: true }));
+
+    const promise = gatedFetch('/api/faction/attack', { method: 'POST' });
+    await flush();
+    await solveSnake();
+    findButton('ui.pc.reward.continue')?.click();
+    const res = await promise;
+
+    expect(res.status).toBe(200);
+    expect(fetchMock.mock.calls[0][1].headers).toMatchObject({ 'X-Parental-Pass': 'PASS-DEAD' });
+    const retried = fetchMock.mock.calls[fetchMock.mock.calls.length - 1][1];
+    expect(retried.headers).toMatchObject({ 'X-Parental-Pass': 'PASS-NEW' });
+    expect(sessionStorage.getItem('tw_pc_pass')).toBeNull();
+  });
+
+  // v1.85: the solved task pays experience too, and the reward card has to say so.
+  it('shows the earned experience and level-up on the reward card', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(403, { error: 'parental_control_required' }))
+      .mockResolvedValueOnce(jsonResponse(200, SNAKE_CHALLENGE))
+      .mockResolvedValueOnce(jsonResponse(200, {
+        ok: true,
+        passToken: 'PASS-XP',
+        reward: { resources: [], item: null, overflow: true },
+        experience: { xp: 50, levelUp: true, newLevel: 2, moneyConverted: 0 },
+      }))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, attacked: true }));
+
+    const events = [];
+    const listener = (event) => events.push(event.type);
+    window.addEventListener('tw:inventory-changed', listener);
+
+    const promise = gatedFetch('/api/faction/attack', { method: 'POST' });
+    await flush();
+    await solveSnake();
+    await flush();
+
+    const line = document.querySelector('.pc-reward-xp');
+    expect(line, document.querySelector('.pc-gate-card')?.textContent).toBeTruthy();
+    expect(line.textContent).toContain('ui.pc.reward.xp');
+    expect(line.textContent).toContain('ui.pc.reward.levelup');
+    // The cached character row must be re-read by the open screens.
+    expect(events).toContain('tw:inventory-changed');
+
+    findButton('ui.pc.reward.continue')?.click();
+    const res = await promise;
+    expect(res.status).toBe(200);
+    window.removeEventListener('tw:inventory-changed', listener);
   });
 
   it('does not open the gate for an unrelated 403', async () => {

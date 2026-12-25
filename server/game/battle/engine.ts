@@ -26,6 +26,7 @@ import { detectionRadius } from './stealth';
 import { LASER_MARK_MULT } from './laser';
 import {
   MOB_EXPLOSIVE_RADIUS,
+  MOB_EXPLOSIVE_DAMAGE_MULT,
   MOB_GRENADE_COOLDOWN,
   MOB_ROCKET_COOLDOWN,
   isLauncherItem,
@@ -2961,6 +2962,10 @@ export function runEnemyTurn(params: {
       );
 
       const isRocket = source === 'rocket';
+      // v1.80: an NPC explosive is doubled again on top of the telegraph factor.
+      // The thrower spends two of its turns on it and the marked area is fully
+      // visible, so the punishment for staying inside has to be real.
+      const explosiveMult = TELEGRAPH_DAMAGE_MULT * MOB_EXPLOSIVE_DAMAGE_MULT;
       const weapon = isRocket ? findWeapon(items, mob.equipment.weaponId) : null;
       const damageRange = isRocket
         ? { min: def.attack.min, max: def.attack.max }
@@ -3006,11 +3011,11 @@ export function runEnemyTurn(params: {
             weaponDamage: {
               min: Math.max(
                 0,
-                Math.round(damageRange.min * distanceMult * TELEGRAPH_DAMAGE_MULT),
+                Math.round(damageRange.min * distanceMult * explosiveMult),
               ),
               max: Math.max(
                 0,
-                Math.round(damageRange.max * distanceMult * TELEGRAPH_DAMAGE_MULT),
+                Math.round(damageRange.max * distanceMult * explosiveMult),
               ),
             },
             ammoBonus: 0,

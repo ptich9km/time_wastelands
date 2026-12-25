@@ -1,5 +1,40 @@
 // fetch wrapper for the server API.
 
+// v1.80: an earned, unspent pass lives in sessionStorage so a reload neither
+// wastes the task the child already solved nor forgets that one is owed (the
+// boot resume asks the server, see main.js). Per-tab, so a second window on the
+// same save still solves its own task.
+const PC_PASS_KEY = 'tw_pc_pass';
+
+/** @returns {string | null} */
+export function peekParentalPass() {
+  try {
+    return sessionStorage.getItem(PC_PASS_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** @param {string | null} token @returns {void} */
+export function setParentalPass(token) {
+  try {
+    if (token) sessionStorage.setItem(PC_PASS_KEY, token);
+    else sessionStorage.removeItem(PC_PASS_KEY);
+  } catch {
+    // Storage can be unavailable (private mode); the gate still works per request.
+  }
+}
+
+/**
+ * @param {RequestInit} init
+ * @param {string | null} token
+ * @returns {RequestInit}
+ */
+function withPassHeader(init, token) {
+  if (!token) return init;
+  return { ...init, headers: { ...(init.headers ?? {}), 'X-Parental-Pass': token } };
+}
+
 /**
  * fetch() wrapper for gated endpoints: on 403 parental_control_required it
  * runs the blocking mini-game overlay (lazy import — no static cycle with
@@ -9,15 +44,34 @@
  * @returns {Promise<Response>}
  */
 export async function gatedFetch(path, init = {}) {
-  const res = await fetch(path, init);
-  if (res.status !== 403) return res;
+  const held = peekParentalPass();
+  const res = await fetch(path, withPassHeader(init, held));
+  if (res.status !== 403) {
+    // The server spends the pass on a successful gated action, so drop the copy.
+    if (held && res.ok) setParentalPass(null);
+    return res;
+  }
   const data = await res.clone().json().catch(() => null);
   if (data?.error !== 'parental_control_required') return res;
+  setParentalPass(null);
   const { resolveParentalGate } = await import('./screens/parental-control/overlay.js');
   const pass = await resolveParentalGate();
   if (!pass) return fetch(path, init);
-  const headers = { ...(init.headers ?? {}), 'X-Parental-Pass': pass };
-  return fetch(path, { ...init, headers });
+  const retried = await fetch(path, withPassHeader(init, pass));
+  // Keep the token only when the action could not run at all (409+), so the
+  // next gated request does not demand a second task for nothing.
+  setParentalPass(retried.ok ? null : pass);
+  return retried;
+}
+
+/**
+ * Parental-control state, read by the boot resume.
+ * @returns {Promise<{ status: number, data: any }>}
+ */
+export async function getParentalStatus() {
+  const res = await fetch('/api/parental-control/status');
+  const data = res.ok ? await res.json().catch(() => null) : null;
+  return { status: res.status, data };
 }
 
 export async function getHealth() {
@@ -39,6 +93,18 @@ export async function getDictionary(lang) {
 export async function getCharacter() {
   const res = await fetch('/api/character');
   const data = res.status === 204 ? null : await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/**
+ * v1.83: move the unclaimed territory income into the balance. The server runs
+ * the same watched-time accrual first, so the collected amount matches what the
+ * character sheet showed.
+ * @returns {Promise<{ status: number, data: { character: any, collected: number, territory: any } | null }>}
+ */
+export async function collectTerritoryIncome() {
+  const res = await fetch('/api/character/territory/collect', { method: 'POST' });
+  const data = await res.json().catch(() => null);
   return { status: res.status, data };
 }
 
@@ -526,12 +592,13 @@ export async function discardBoundItem(inventoryId) {
 
 /**
  * @param {number} inventoryId
+ * @param {number} [qty] v1.88: how many units of the stack to salvage (default 1)
  */
-export async function dismantleItem(inventoryId) {
+export async function dismantleItem(inventoryId, qty) {
   const res = await fetch('/api/inventory/dismantle', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ inventoryId }),
+    body: JSON.stringify({ inventoryId, ...(qty && qty > 1 ? { qty } : {}) }),
   });
   const data = await res.json().catch(() => null);
   return { status: res.status, data };
@@ -1136,12 +1203,13 @@ export async function getCraft() {
 
 /**
  * @param {string} recipeId
+ * @param {number} [qty] v1.88: batch size for an instant recipe (default 1)
  */
-export async function craftItem(recipeId) {
+export async function craftItem(recipeId, qty) {
   const res = await fetch('/api/craft', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ recipeId }),
+    body: JSON.stringify({ recipeId, ...(qty && qty > 1 ? { qty } : {}) }),
   });
   const data = await res.json().catch(() => null);
   return { status: res.status, data };

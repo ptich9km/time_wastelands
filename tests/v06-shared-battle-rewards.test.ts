@@ -78,6 +78,12 @@ describe('v0.6-LAN joined rewards', () => {
     state.phase = 'finished';
     for (const entry of state.participants) {
       if (entry.kind === 'mob') entry.hp = 0;
+      // v1.84: both characters attacked in this fight, so both earn experience.
+      // Experience is no longer granted for merely standing in the arena.
+      if (entry.kind === 'player') {
+        entry.weaponShots = 1;
+        entry.weaponHits = 1;
+      }
     }
     runWithCharacter(host.id, () => createBattle(db, state));
 
@@ -159,6 +165,12 @@ describe('v0.6-LAN joined rewards', () => {
     state.phase = 'finished';
     for (const entry of state.participants) {
       if (entry.kind === 'mob') entry.hp = 0;
+      // v1.84: both characters attacked in this fight, so both earn experience.
+      // Experience is no longer granted for merely standing in the arena.
+      if (entry.kind === 'player') {
+        entry.weaponShots = 1;
+        entry.weaponHits = 1;
+      }
     }
     runWithCharacter(host.id, () => createBattle(db, state));
 
@@ -194,5 +206,90 @@ describe('v0.6-LAN joined rewards', () => {
     );
     expect(hostPelt).toBe(1);
     expect(guestPelt).toBe(1);
+  });
+
+  // v1.84: experience must be earned by fighting. An ally who spent the whole
+  // battle standing next to the host no longer levels up from the host's kills,
+  // while their loot and ammo settlement stay as before.
+  it('gives no XP to a passive joined ally', () => {
+    const hostAccount = registerAccount(db, 'host2', 'secret1');
+    const guestAccount = registerAccount(db, 'guest2', 'secret2');
+    if (!hostAccount.ok || !guestAccount.ok) throw new Error('account');
+    const host = createCharacter(db, {
+      name: 'Хост',
+      startLocationId: 'ash_road',
+      accountId: hostAccount.account.id,
+      items: gameData.items.items,
+      newGame: true,
+    });
+    const guest = createCharacter(db, {
+      name: 'Гость',
+      startLocationId: 'ash_road',
+      accountId: guestAccount.account.id,
+      items: gameData.items.items,
+      newGame: true,
+    });
+    runWithCharacter(host.id, () => addItem(db, 'duffel_bag', 1, 'backpack'));
+    runWithCharacter(guest.id, () => addItem(db, 'duffel_bag', 1, 'backpack'));
+
+    const mob = gameData.mobs.mobs.find((entry) => entry.id === 'pipe_rat')!;
+    const state = runWithCharacter(host.id, () =>
+      buildBattleState(
+        db,
+        gameData.world,
+        host,
+        [mob],
+        'ru',
+        gameData.items.items,
+        [],
+        gameData.battleConfig,
+      ),
+    );
+    const participant = runWithCharacter(guest.id, () =>
+      buildPlayerParticipant(db, guest, gameData.items.items, {
+        id: `player_${guest.id}`,
+        side: 'player',
+        hex: { q: 3, r: 4 },
+      }),
+    );
+    state.participants.push(participant);
+    state.turnOrder.splice(1, 0, participant.id);
+    for (const entry of state.participants) {
+      if (entry.kind === 'mob') entry.hp = 0;
+    }
+    // Only the host swung a weapon.
+    const hostParticipant = state.participants.find((entry) => entry.id === 'player')!;
+    hostParticipant.weaponShots = 2;
+    hostParticipant.weaponHits = 1;
+    state.status = 'victory';
+    state.result = 'victory';
+    state.phase = 'finished';
+    runWithCharacter(host.id, () => createBattle(db, state));
+
+    const result = runWithCharacter(host.id, () =>
+      syncAfterBattle({
+        db,
+        state,
+        items: gameData.items.items,
+        mobs: gameData.mobs.mobs,
+        config: gameData.battleConfig,
+        levelTable: gameData.levelTable,
+        world: gameData.world,
+        lang: 'ru' as const,
+        rng: () => 0,
+        perks: gameData.perks.perks,
+        professions: gameData.professions.professions,
+        quests: gameData.quests.quests,
+        dungeons: gameData.dungeons.dungeons,
+      }),
+    );
+
+    expect(result.rewards.xp).toBeGreaterThan(0);
+    const guestRewards = result.rewardsByCharacterId[String(guest.id)]!;
+    expect(guestRewards.xp).toBe(0);
+    expect(guestRewards.levelUp).toBe(false);
+    expect(runWithCharacter(guest.id, () => getCharacter(db, guest.id)!).xp).toBe(0);
+    // Loot is still shared: the passive ally was present for the fight.
+    expect(guestRewards.loot.length).toBeGreaterThan(0);
   });
 });

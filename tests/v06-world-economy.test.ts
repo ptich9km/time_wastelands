@@ -216,7 +216,7 @@ describe('v0.6-LAN3 world and economy', () => {
     expect(next.windowStart).toBe(first.windowEnd);
   });
 
-  it('repair requires scrap metal as well as money', async () => {
+  it('repair requires materials as well as money', async () => {
     const row = addItem(app.db, 'ak74', 1, null, [], true);
     app.db
       .prepare('UPDATE inventory SET durability = 0, durability_max = 90 WHERE id = ?')
@@ -228,7 +228,12 @@ describe('v0.6-LAN3 world and economy', () => {
     });
     expect(res.statusCode).toBe(400);
     expect(res.json().error).toBe('missing_resources');
-    expect(res.json().missing).toHaveProperty('scrap_metal');
+    // v1.86: ak74 is a gate-16 weapon, so the band materials are demanded, and
+    // the 90-point wear multiplies the base cost (×⌈90/30⌉ = 3).
+    expect(res.json().missing).toMatchObject({
+      steel_ingot: { need: 3 },
+      heavy_alloy: { need: 3 },
+    });
   });
 
   it('deletes mission, faction and actor child rows with the character', () => {

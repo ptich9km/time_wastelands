@@ -55,6 +55,66 @@ describe('v0.82 dismantle anywhere', () => {
     expect(stillThere).toBe(false);
   });
 
+  // v1.88: a pile is salvaged in one request, not one click per unit.
+  it('salvages a whole stack in one request and clamps to the stack size', async () => {
+    updateCharacter(app.db, { id: 1, location_id: 'ash_road' });
+    const stack = addItem(app.db, 'medkit', 5);
+    // addItem merges into the starter kit's own medkit row, so the real pile is
+    // whatever that row now holds.
+    const startQty = stack.qty;
+    expect(startQty).toBeGreaterThanOrEqual(5);
+
+    const before = await app.inject({ method: 'GET', url: '/api/inventory' });
+    const threadBefore = before
+      .json()
+      .items.reduce(
+        (sum: number, entry: { itemId: string; qty: number }) =>
+          sum + (entry.itemId === 'thread' ? entry.qty : 0),
+        0,
+      );
+
+    const partial = await app.inject({
+      method: 'POST',
+      url: '/api/inventory/dismantle',
+      payload: { inventoryId: stack.id, qty: 2 },
+    });
+    expect(partial.statusCode, partial.body).toBe(200);
+    expect(partial.json().dismantled).toEqual({ itemId: 'medkit', qty: 2 });
+    // The yield is the single-unit table multiplied by the batch.
+    const perUnit = partial.json().yield.find((y: { itemId: string }) => y.itemId === 'thread');
+    expect(perUnit.qty).toBe(2 * 2);
+    const afterPartial = await app.inject({ method: 'GET', url: '/api/inventory' });
+    expect(
+      afterPartial
+        .json()
+        .items.find((entry: { inventoryId: number }) => entry.inventoryId === stack.id).qty,
+    ).toBe(startQty - 2);
+
+    // More than the stack holds: the row is drained, nothing else breaks.
+    const greedy = await app.inject({
+      method: 'POST',
+      url: '/api/inventory/dismantle',
+      payload: { inventoryId: stack.id, qty: 99 },
+    });
+    expect(greedy.statusCode, greedy.body).toBe(200);
+    expect(greedy.json().dismantled).toEqual({ itemId: 'medkit', qty: startQty - 2 });
+    expect(greedy.json().requested).toBe(99);
+    const after = await app.inject({ method: 'GET', url: '/api/inventory' });
+    expect(
+      after
+        .json()
+        .items.some((entry: { inventoryId: number }) => entry.inventoryId === stack.id),
+    ).toBe(false);
+    const threadAfter = after
+      .json()
+      .items.reduce(
+        (sum: number, entry: { itemId: string; qty: number }) =>
+          sum + (entry.itemId === 'thread' ? entry.qty : 0),
+        0,
+      );
+    expect(threadAfter).toBe(threadBefore + 2 * 2 + (startQty - 2) * 2);
+  });
+
   it('still rejects equipped gear and non-dismantlable resources', async () => {
     updateCharacter(app.db, { id: 1, location_id: 'ash_road' });
     const state = await app.inject({ method: 'GET', url: '/api/inventory' });

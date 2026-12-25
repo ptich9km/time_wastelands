@@ -173,4 +173,29 @@ describe('v1.76 achievements screen', () => {
       expect(RU[entry.descKey], entry.descKey).toBeDefined();
     }
   });
+
+  it('renders an embedded panel without the standalone title/back (character tab)', async () => {
+    api.getAchievements.mockResolvedValue({ status: 200, data: { ...DATA, newlyUnlocked: [] } });
+    const root = document.getElementById('root');
+    renderAchievements(root, { embedded: true });
+    await settle();
+    await settle();
+    const wrap = root.querySelector('.achievements-screen');
+    expect(wrap?.classList.contains('achievements-embedded')).toBe(true);
+    // The character-sheet tab header names the panel, so no duplicate title/back.
+    expect(root.querySelector('.achievements-back')).toBeNull();
+    expect(root.querySelector('.achievements-head')).toBeNull();
+    expect(root.querySelector('.achievements-title')).toBeNull();
+    // Group tabs and a refresh control stay usable; cards still load.
+    expect(root.querySelector('.achievements-refresh')).toBeTruthy();
+    expect([...root.querySelectorAll('.achievements-tab')]).toHaveLength(7);
+    expect(root.querySelectorAll('.achievement-card')).toHaveLength(4);
+  });
+
+  it('exposes the character-sheet achievements tab label in both dictionaries', () => {
+    const EN = JSON.parse(readFileSync(path.join(ROOT, 'data/i18n/en.json'), 'utf8'));
+    expect(RU['ui.character.tab.achievements']).toBeTruthy();
+    expect(EN['ui.character.tab.achievements']).toBeTruthy();
+    expect(CSS).toContain('.achievements-embedded');
+  });
 });

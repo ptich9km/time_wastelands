@@ -424,10 +424,10 @@ describe('v1.66 NPC explosive telegraph resolution', () => {
       [0, 0, 0, 0, 0, 0, 0],
     );
     const byId = new Map(resolved.newState.participants.map((p) => [p.id, p]));
-    // 20..30 base * 2 telegraph, rolled minimum 20*2 = 40 at center,
-    // neighbour takes half = 20.
-    expect(byId.get('player')!.hp).toBe(200 - 40);
-    expect(byId.get('player_2')!.hp).toBe(200 - 20);
+    // 20..30 base * 2 telegraph * 2 mob-explosive (v1.80): rolled minimum
+    // 20*4 = 80 at the epicentre, a neighbour hex takes half = 40.
+    expect(byId.get('player')!.hp).toBe(200 - 80);
+    expect(byId.get('player_2')!.hp).toBe(200 - 40);
     expect(byId.get('player_3')!.hp).toBe(200);
     expect(byId.get('mob_2')!.hp).toBe(100);
     expect(byId.get('mob_1')!.munitions?.throwables.grenade_f1).toBe(1);

@@ -4,6 +4,9 @@
 
 import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+// `new URL(...).pathname` yields `/C:/…` on Windows, which readdirSync/readFile
+// resolve to `C:\C:\…`; fileURLToPath is the portable conversion.
+import { fileURLToPath } from 'node:url';
 import { WORD_BANK, CONNECT_EXTRA_WORDS } from '../server/game/parental-control/words';
 import {
   PICTURES,
@@ -13,7 +16,8 @@ import {
   pictureHtml,
 } from '../client/js/screens/parental-control/pictures.js';
 
-const WORDS_DIR = new URL('../client/assets/parental/words/', import.meta.url).pathname;
+const WORDS_DIR = fileURLToPath(new URL('../client/assets/parental/words/', import.meta.url));
+const TILES_DIR = fileURLToPath(new URL('../client/assets/parental/tiles/', import.meta.url));
 
 describe('v1.75 word bank pictures', () => {
   it('has a dedicated drawing for every bank word', () => {
@@ -89,7 +93,7 @@ describe('v1.75 painted picture sprites', () => {
   it('never ships glyph art: digits and letters are live text, not baked PNGs', () => {
     // The child must READ the glyph; a baked colored digit invites
     // memorizing "green = 6". The tiles dir only holds blank/reward art.
-    const tileFiles = readdirSync(new URL('../client/assets/parental/tiles/', import.meta.url).pathname);
+    const tileFiles = readdirSync(TILES_DIR);
     expect(tileFiles.sort()).toEqual(['chest.png', 'gift.png', 'medal.png', 'pyramid_blocks.png', 'star.png', 'tile_blank.png']);
     expect(tileFiles.some((name) => /^tile_\d+\.png$/.test(name))).toBe(false);
   });

@@ -11,12 +11,14 @@ import {
   canCraft,
   claimCraft,
   craft,
+  craftableTimes,
   describeActiveJob,
   ensureStarterRecipes,
   getAllRecipes,
   getHeldRecipeIds,
   isWorkshopLocation,
   learnRecipe,
+  MAX_CRAFT_BATCH,
 } from '../game/entities/craft';
 
 /**
@@ -124,6 +126,11 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
             output: recipe.output,
             craftTime: recipe.craftTime,
             oneShot: !known.has(recipe.id) && held.has(recipe.id),
+            // v1.88: how many copies the backpack can pay for right now, so the
+            // workbench can offer "make everything" instead of 140 clicks.
+            maxBatch: check.ok
+              ? craftableTimes(recipe, inventory, app.gameData.items.items, known.has(recipe.id))
+              : 0,
             canCraft: check.ok,
             ...(check.ok
               ? {}
@@ -153,8 +160,11 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
     if (!character) {
       return reply.status(404).send({ error: 'no_character' });
     }
-    const body = (req.body ?? {}) as { recipeId?: unknown };
+    const body = (req.body ?? {}) as { recipeId?: unknown; qty?: unknown };
     const recipeId = typeof body.recipeId === 'string' ? body.recipeId : '';
+    // v1.88: an optional batch size. Anything non-numeric or below one stays the
+    // old single craft; the entity clamps it to what the materials can pay for.
+    const qty = Number.isInteger(body.qty) ? Math.min(Math.max(body.qty as number, 1), MAX_CRAFT_BATCH) : 1;
 
     const growthMult = getCharacterPerkBonuses(
       app.db,
@@ -166,6 +176,7 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
       quests: app.gameData.quests.quests,
       cookingConfig: app.gameData.battleConfig?.skills?.cooking,
       skillGrowthMult: growthMult,
+      qty,
     });
     if (!result.ok) {
       return reply.status(400).send({
@@ -177,7 +188,9 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
       mode: result.mode,
       character: result.character,
       inventory: result.inventory,
-      ...(result.mode === 'instant' ? { output: result.output } : { job: result.job }),
+      ...(result.mode === 'instant'
+        ? { output: result.output, crafted: result.crafted, requested: qty }
+        : { job: result.job, crafted: 1, requested: qty }),
     };
   });
 

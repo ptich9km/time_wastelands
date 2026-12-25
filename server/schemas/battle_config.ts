@@ -136,6 +136,18 @@ export const ResourceCostSchema = z.object({
   qty: z.number().int().min(0).default(1),
 });
 
+// v1.86: graded material costs for city services. A tier-1 vest and a tier-7
+// vest used to eat the same single scrap_metal, so repair could never absorb the
+// resource flow that high-level combat produces.
+export const MaterialBandSchema = z.object({
+  /** Character gate that starts this band (`item.requirements.level`). */
+  minLevel: z.number().int().min(1),
+  repairWeapon: z.array(ResourceCostSchema).min(1),
+  repairArmor: z.array(ResourceCostSchema).min(1),
+  upgradeSlot: z.array(ResourceCostSchema).min(1),
+  plate: z.array(ResourceCostSchema).min(1),
+});
+
 export const ItemConditionConfigSchema = z.object({
   shotWearChance: z.number().min(0).max(1),
   meleeWearPerHit: z.number().int().min(0),
@@ -152,6 +164,11 @@ export const ItemConditionConfigSchema = z.object({
   // polymer and similar materials a permanent sink.
   repairResources: z.array(ResourceCostSchema).default([]),
   upgradeResources: z.array(ResourceCostSchema).default([]),
+  // v1.86: per-gate overrides; the base arrays above stay as the fallback for
+  // configs and tests that do not carry bands.
+  materialBands: z.array(MaterialBandSchema).default([]),
+  /** Wear points per extra charge of a repair (×1 below the first block). */
+  repairWearDivisor: z.number().int().min(1).default(30),
   upgrades: z.object({
     maxLevel: z.number().int().min(1),
     accuracyPerLevel: z.number().min(0),

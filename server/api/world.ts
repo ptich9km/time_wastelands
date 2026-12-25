@@ -55,7 +55,7 @@ import {
   getLocationActors,
   materializeLocationControl,
   rollActorAmbush,
-  rollActorHelpers,
+  actorAmbushGroup,
 } from '../game/entities/location-actor';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { listCaravansAt } from '../game/economy/caravans';
@@ -936,10 +936,18 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       app.gameData.serverConfig?.actors,
     );
     const ambush =
-      forcedEncounterFactionId || targetIsSafe ? null : rollActorAmbush(app.db, target, Math.random, encounterModifiers.raiderMultiplier);
+      forcedEncounterFactionId || targetIsSafe
+        ? null
+        : rollActorAmbush(
+            app.db,
+            target,
+            Math.random,
+            encounterModifiers.raiderMultiplier,
+            character.level,
+          );
     if (ambush && !getActiveBattleForParticipant(app.db, character.id)) {
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
-      const group = [ambush, ...rollActorHelpers(app.db, ambush)];
+      const group = [ambush, ...actorAmbushGroup(app.db, ambush, character.level)];
       const battle = buildBattleState(
         app.db,
         world,

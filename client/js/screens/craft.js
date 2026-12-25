@@ -101,6 +101,7 @@ const PLATE_ZONES = ['head', 'arms', 'torso', 'legs'];
  * @property {{ itemId: string, qty: number }} output
  * @property {number} craftTime
  * @property {boolean} oneShot
+ * @property {number} [maxBatch] v1.88: copies the current materials can pay for
  * @property {boolean} canCraft
  * @property {string} [error]
  */
@@ -651,6 +652,9 @@ export function renderCraft(root, options = {}) {
   // recipeId -> { ok: true, itemId, qty } | { ok: false, error }
   /** @type {Map<string, CraftResult>} */
   const results = new Map();
+  // v1.88: the batch size typed into an expanded instant recipe (absent = 1).
+  /** @type {Map<string, number>} */
+  const batchQty = new Map();
   // v0.4/v0.6: full item definitions shipped with GET /api/craft, so ingredient
   // slots use real sprites and the output panel can show level, damage and armour.
   /** @type {Map<string, CraftItemDef>} */
@@ -2340,6 +2344,28 @@ export function renderCraft(root, options = {}) {
   }
 
   /**
+   * v1.88: the batch field is clamped to the copies the materials can pay for,
+   * so a typed "99999" can never reach the server as a claim about capacity.
+   * @param {string | number} value
+   * @param {number} maxBatch
+   * @returns {number}
+   */
+  function clampBatch(value, maxBatch) {
+    const parsed = Math.floor(Number(value));
+    if (!Number.isFinite(parsed) || parsed < 1) return 1;
+    return Math.min(parsed, maxBatch);
+  }
+
+  /**
+   * @param {number} wanted
+   * @returns {string}
+   */
+  function craftLabel(wanted) {
+    const label = t('ui.craft.button.craft');
+    return wanted > 1 ? `${label} ×${wanted}` : label;
+  }
+
+  /**
    * @param {CraftRecipe} recipe
    * @returns {HTMLElement}
    */
@@ -2507,6 +2533,15 @@ export function renderCraft(root, options = {}) {
       const row = document.createElement('div');
       row.className = `craft-input ${ok ? 'ok' : 'missing'}`;
 
+      // v1.79: the amount line is what players actually read here, so it is
+      // spelled out instead of one "3 / 5" string: a check/cross disc, the
+      // picture, the name and then how many are in the backpack versus how many
+      // the recipe wants. No new prose, so nothing to translate.
+      const mark = document.createElement('span');
+      mark.className = 'craft-input-mark';
+      mark.textContent = ok ? '✓' : '✗';
+      mark.setAttribute('aria-hidden', 'true');
+
       const inputIcon = itemIcon(
         itemDef(input.itemId),
         '❓',
@@ -2517,27 +2552,75 @@ export function renderCraft(root, options = {}) {
       inputName.textContent = itemName(input.itemId);
       const progress = document.createElement('span');
       progress.className = 'craft-input-progress';
-      progress.textContent = t('ui.craft.input_progress', {
-        have,
-        need: input.qty,
-      });
-      row.append(inputIcon, inputName, progress);
+      const haveCount = document.createElement('span');
+      haveCount.className = 'craft-input-have';
+      haveCount.textContent = String(have);
+      const needCount = document.createElement('span');
+      needCount.className = 'craft-input-need';
+      needCount.textContent = `×${input.qty}`;
+      progress.append(haveCount, document.createTextNode(' / '), needCount);
+      row.append(mark, inputIcon, inputName, progress);
       inputs.append(row);
     }
 
-    const outputLabel = document.createElement('p');
-    outputLabel.className = 'craft-section-label';
-    outputLabel.textContent = t('ui.craft.output');
+    // The output sheet already carries the produced item's name and sketch, so
+    // it needs no section label of its own (v1.79, compact expanded card).
     const output = buildOutputPanel(recipe);
 
     const actions = document.createElement('div');
     actions.className = 'craft-actions';
+
+    // v1.88: an instant recipe may run many times in one click. The batch box is
+    // offered only when the backpack can actually pay for more than one copy; a
+    // timed recipe still owns a single job slot, a one-use blueprint one item.
+    const maxBatch = recipe.craftTime === 0 && !recipe.oneShot ? (recipe.maxBatch ?? 1) : 1;
+    const wanted = maxBatch > 1
+      ? Math.min(Math.max(batchQty.get(recipe.recipeId) ?? 1, 1), maxBatch)
+      : 1;
+
     const craftBtn = document.createElement('button');
     craftBtn.className = 'btn craft-btn';
-    craftBtn.textContent = t('ui.craft.button.craft');
+    craftBtn.textContent = craftLabel(wanted);
     craftBtn.disabled = busy || !recipe.canCraft;
     if (!recipe.canCraft) craftBtn.title = craftErrorText(recipe);
-    craftBtn.addEventListener('click', () => craft(recipe));
+    craftBtn.addEventListener('click', () => craft(recipe, wanted));
+
+    if (maxBatch > 1) {
+      const qtyBox = document.createElement('div');
+      qtyBox.className = 'craft-qty-box';
+      const qtyLabel = document.createElement('span');
+      qtyLabel.className = 'craft-qty-label';
+      qtyLabel.textContent = t('ui.craft.qty_label');
+      const qtyInput = document.createElement('input');
+      qtyInput.type = 'number';
+      qtyInput.className = 'craft-qty';
+      qtyInput.min = '1';
+      qtyInput.max = String(maxBatch);
+      qtyInput.step = '1';
+      qtyInput.value = String(wanted);
+      qtyInput.setAttribute('aria-label', t('ui.craft.qty_label'));
+      qtyInput.title = t('ui.craft.qty_hint', { n: maxBatch });
+      // Typing must not re-render the card (the field would lose focus), so the
+      // button caption is patched in place.
+      qtyInput.addEventListener('input', () => {
+        const next = clampBatch(qtyInput.value, maxBatch);
+        batchQty.set(recipe.recipeId, next);
+        qtyInput.value = String(next);
+        craftBtn.textContent = craftLabel(next);
+      });
+      const maxBtn = document.createElement('button');
+      maxBtn.type = 'button';
+      maxBtn.className = 'clean-btn craft-qty-max';
+      maxBtn.textContent = t('ui.craft.qty_max');
+      maxBtn.title = t('ui.craft.qty_hint', { n: maxBatch });
+      maxBtn.addEventListener('click', () => {
+        batchQty.set(recipe.recipeId, maxBatch);
+        render();
+      });
+      qtyBox.append(qtyLabel, qtyInput, maxBtn);
+      actions.append(qtyBox);
+    }
+    actions.append(craftBtn);
 
     const result = results.get(recipe.recipeId);
     const resultEl = document.createElement('p');
@@ -2553,7 +2636,7 @@ export function renderCraft(root, options = {}) {
     }
     actions.append(craftBtn, resultEl);
 
-    card.append(desc, requirements, inputsLabel, inputs, outputLabel, output);
+    card.append(desc, requirements, inputsLabel, inputs, output);
     if (job) {
       card.append(buildJobPanel(job, summaryJobFill, summaryJobState));
     } else {
@@ -2562,8 +2645,11 @@ export function renderCraft(root, options = {}) {
     return card;
   }
 
-  /** @param {CraftRecipe} recipe */
-  async function craft(recipe) {
+  /**
+   * @param {CraftRecipe} recipe
+   * @param {number} [qty] v1.88: batch size for an instant recipe
+   */
+  async function craft(recipe, qty = 1) {
     if (busy || !recipe.canCraft) return;
     busy = true;
     results.delete(recipe.recipeId);
@@ -2573,7 +2659,7 @@ export function renderCraft(root, options = {}) {
     let status = 0;
     let data = null;
     try {
-      ({ status, data } = await craftItem(recipe.recipeId));
+      ({ status, data } = await craftItem(recipe.recipeId, qty));
     } catch (err) {
       console.error(err);
     }
@@ -2586,10 +2672,13 @@ export function renderCraft(root, options = {}) {
         activeJob = data.job ?? null;
         notice = t('ui.craft.job.started', { name: t(recipe.nameKey) });
       } else {
+        // The server answers with how many times the recipe ran; the reported
+        // quantity is the total units produced (140 crafts of 2 thread = 280).
+        const crafted = data.crafted ?? 1;
         results.set(recipe.recipeId, {
           ok: true,
           itemId: data.output?.itemId ?? recipe.output.itemId,
-          qty: data.output?.qty ?? recipe.output.qty,
+          qty: (data.output?.qty ?? recipe.output.qty) * crafted,
         });
       }
       await reloadRecipes();

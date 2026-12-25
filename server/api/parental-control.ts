@@ -1,12 +1,14 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { getCharacter } from '../game/entities/character';
-import { grantParentalReward } from '../game/parental-control/reward';
+import { grantParentalReward, grantParentalExperience } from '../game/parental-control/reward';
 import { activeCharacterId } from '../db/context';
 import {
   getSettings,
   setSettings,
   issueChallenge,
   verifyChallenge,
+  findPendingChallenge,
+  findUnusedPass,
   isPassValid,
   consumePass,
   hasAccountPin,
@@ -29,11 +31,21 @@ export async function parentalControlRoutes(app: FastifyInstance): Promise<void>
   app.get('/api/parental-control/status', async (req) => {
     const { accountId, characterId } = resolveIds(req);
     const settings = getSettings(app.db, accountId, characterId);
+    // v1.80: the client asks this on boot so a task handed out before a reload
+    // (or an earned, unspent pass) is not lost with the page.
+    const effectiveAccountId = accountId ?? 0;
+    const cid = characterId ?? 0;
     return {
       parental_control: settings.enabled ? 1 : 0,
       difficulty_level: settings.difficulty,
       // v1.74: the settings are PIN-protected once the parent has set one.
       pinSet: accountId ? hasAccountPin(app.db, accountId) : false,
+      pending: settings.enabled && characterId
+        ? findPendingChallenge(app.db, effectiveAccountId, cid) !== null
+        : false,
+      pass: settings.enabled && characterId
+        ? findUnusedPass(app.db, effectiveAccountId, cid)
+        : null,
     };
   });
 
@@ -129,6 +141,11 @@ export async function parentalControlRoutes(app: FastifyInstance): Promise<void>
     if (!settings.enabled) return reply.status(400).send({ error: 'parental_control_disabled' });
     const body = (req.body ?? {}) as { gameType?: string; game_type?: string };
     const gameType = (body.gameType ?? body.game_type) as GameType | undefined;
+    // v1.80: a task that was handed out and never answered stays the same
+    // across a reload — otherwise F5 would both erase the obligation and let a
+    // child reroll until an easy task appears.
+    const pending = findPendingChallenge(app.db, effectiveAccountId, characterId);
+    if (pending) return pending;
     const challenge = issueChallenge(app.db, effectiveAccountId, characterId, settings.difficulty, gameType);
     return { token: challenge.token, gameType: challenge.gameType, difficulty: challenge.difficulty, payload: challenge.payload };
   });
@@ -143,7 +160,18 @@ export async function parentalControlRoutes(app: FastifyInstance): Promise<void>
     if (!result.ok) return reply.status(400).send({ error: 'wrong_answer' });
     const character = getCharacter(app.db);
     const reward = grantParentalReward(app.db, app.gameData.items.items, character?.level ?? 1);
-    return { ok: true, passToken: result.passToken, reward };
+    // v1.85: solving a task is schoolwork, so it pays experience as well.
+    const experience = character
+      ? grantParentalExperience({
+          db: app.db,
+          character,
+          levelTable: app.gameData.levelTable,
+          config: app.gameData.battleConfig,
+          perks: app.gameData.perks?.perks ?? [],
+          professions: app.gameData.professions?.professions ?? [],
+        })
+      : { xp: 0, levelUp: false, newLevel: null, moneyConverted: 0 };
+    return { ok: true, passToken: result.passToken, reward, experience };
   });
 
   // Consume a pass via header check is handled by guard; expose explicit consume.

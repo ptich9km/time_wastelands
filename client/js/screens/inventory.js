@@ -77,6 +77,17 @@ import {
  */
 
 /**
+ * v1.87: one material a city service demands for this instance, plus how much
+ * of it the backpack already holds, so the card can paint the chip red.
+ *
+ * @typedef {object} ServiceCost
+ * @property {string} itemId
+ * @property {number} qty
+ * @property {number} [have]
+ * @property {Partial<InventoryItem> | null} [item]
+ */
+
+/**
  * @typedef {object} InventoryEntry
  * @property {number} inventoryId
  * @property {string} [itemId]
@@ -86,6 +97,7 @@ import {
  * @property {string | null} equippedSlot
  * @property {string | null} [boundTo]
  * @property {InventoryCondition} [condition]
+ * @property {ServiceCost[]} [repairResources]
  * @property {{ stat: string, variant?: string, level?: number, perLevel: number, unit?: string, titleKey?: string, conditionKey?: string }[]} [upgradeOptions]
  * @property {{ slot: number, material: string | null, zone: string | null, code: number, physical: number, energy: number, radiation: number, poisonResist: number }[]} [armorPlates]
  * @property {InventoryItem} item
@@ -112,7 +124,7 @@ import {
  * @property {any} [armorSets]
  * @property {{ money: number, level?: number }} [character]
  * @property {InventoryCapacity} [capacity]
- * @property {{ available?: boolean, canDismantle?: boolean, repairResources?: { itemId: string, qty: number, item?: { nameKey: string } }[] }} [workshop]
+ * @property {{ available?: boolean, canDismantle?: boolean, repairResources?: ServiceCost[] }} [workshop]
  * @property {any} [setBonuses]
  */
 
@@ -623,7 +635,7 @@ function bindInventoryTooltips(host) {
  * @param {HTMLElement} host
  * @param {InventoryOptions} options
  * @param {boolean} embedded
- * @returns {{ refresh: () => Promise<void> }}
+ * @returns {{ refresh: () => Promise<void>, selectEntry: (inventoryId: number) => boolean }}
  */
 function mountInventory(host, options, embedded) {
   const errorEl = document.createElement('p');
@@ -828,21 +840,50 @@ function mountInventory(host, options, embedded) {
     const serviceRow = document.createElement('div');
     serviceRow.className = 'screen-buttons';
     if (state.workshop?.available && entry.condition) {
-      const costs = (state.workshop.repairResources ?? [])
-        .filter((cost) => cost.qty > 0)
-        .map((cost) => `${t(cost.item?.nameKey ?? cost.itemId)} ×${cost.qty}`)
-        .join(', ');
-      if (costs) {
-        const note = document.createElement('p');
-        note.className = 'inv-detail-note';
-        note.textContent = t('ui.inventory.service.repair_resources', { resources: costs });
-        serviceRow.append(note);
+      // v1.86: the server prices repair per instance (graded materials and a
+      // wear multiplier). v1.87: the list is drawn as picture chips with
+      // have/need instead of one long sentence — the card is narrow and the
+      // material names wrap into unreadable noise.
+      const costs = (entry.repairResources ?? state.workshop.repairResources ?? []).filter(
+        (cost) => cost.qty > 0,
+      );
+      let missingMaterials = false;
+      if (costs.length > 0) {
+        const box = document.createElement('div');
+        box.className = 'inv-repair-costs';
+        const title = document.createElement('span');
+        title.className = 'inv-repair-costs-title';
+        title.textContent = t('ui.inventory.service.repair_materials');
+        box.append(title);
+        for (const cost of costs) {
+          const name = t(cost.item?.nameKey ?? cost.itemId);
+          // Legacy/mock rows may omit `have`; then no colour verdict is drawn.
+          const have = typeof cost.have === 'number' ? cost.have : null;
+          const short = have !== null && have < cost.qty;
+          if (short) missingMaterials = true;
+          const chip = document.createElement('span');
+          chip.className = `inv-repair-cost${short ? ' missing' : have !== null ? ' ok' : ''}`;
+          chip.setAttribute(
+            'title',
+            have === null ? `${name} ×${cost.qty}` : `${name}: ${have} / ${cost.qty}`,
+          );
+          chip.append(itemIcon(cost.item, '?', 'inv-repair-cost-icon'));
+          const count = document.createElement('span');
+          count.className = 'inv-repair-cost-count';
+          count.textContent = have === null ? `×${cost.qty}` : `${have}/${cost.qty}`;
+          chip.append(count);
+          box.append(chip);
+        }
+        serviceRow.append(box);
       }
       if (entry.condition.current < entry.condition.max) {
         const repairBtn = document.createElement('button');
         repairBtn.className = 'clean-btn';
         repairBtn.textContent = t('ui.inventory.button.repair');
-        repairBtn.disabled = (state.character?.money ?? 0) < 10;
+        repairBtn.disabled = (state.character?.money ?? 0) < 10 || missingMaterials;
+        if (missingMaterials) {
+          repairBtn.setAttribute('title', t('ui.inventory.error.missing_repair_resources'));
+        }
         repairBtn.addEventListener('click', () => applyItemAction(() => repairItem(entry.inventoryId)));
         serviceRow.append(repairBtn);
       }
@@ -935,9 +976,10 @@ function mountInventory(host, options, embedded) {
         }
       });
     }
-    dropBtn.disabled = isEquipped || bound;
+    // v1.78: a personal item cannot be handed to someone else, but throwing it
+    // away is the owner's business — only worn gear must be removed first.
+    dropBtn.disabled = isEquipped;
     if (isEquipped) dropBtn.title = t('ui.inventory.error.equipped');
-    else if (bound) dropBtn.title = t('ui.inventory.error.bound');
     else dropBtn.title = t('ui.inventory.button.drop');
     dropBtn.addEventListener('click', () => {
       const qty = entry.qty > 1 ? Number(dropQty.value) : entry.qty;
@@ -973,9 +1015,42 @@ function mountInventory(host, options, embedded) {
     else if (bound) dismantleBtn.title = t('ui.inventory.error.bound');
     else if (!canDismantle) dismantleBtn.title = t('ui.inventory.error.not_dismantlable');
     else dismantleBtn.title = t('ui.inventory.button.dismantle');
+    // v1.88: salvaging a pile should be one click, not one per unit. A stack
+    // gets a quantity field plus a «макс» shortcut; the field starts at one so a
+    // stray click can never eat the whole pile.
+    /** @type {HTMLInputElement | null} */
+    let dismantleQtyInput = null;
+    /** @type {HTMLDivElement | null} */
+    let dismantleBox = null;
+    if (entry.qty > 1 && canDismantle && dismantleAvailable) {
+      dismantleBox = document.createElement('div');
+      dismantleBox.className = 'inv-dismantle-box';
+      dismantleQtyInput = document.createElement('input');
+      dismantleQtyInput.type = 'number';
+      dismantleQtyInput.className = 'inv-qty inv-dismantle-qty';
+      dismantleQtyInput.min = '1';
+      dismantleQtyInput.max = String(entry.qty);
+      dismantleQtyInput.step = '1';
+      dismantleQtyInput.value = '1';
+      dismantleQtyInput.setAttribute('aria-label', t('ui.inventory.dismantle.qty'));
+      const dismantleMax = document.createElement('button');
+      dismantleMax.type = 'button';
+      dismantleMax.className = 'clean-btn inv-dismantle-max';
+      dismantleMax.textContent = t('ui.inventory.dismantle.max');
+      dismantleMax.addEventListener('click', () => {
+        if (dismantleQtyInput) dismantleQtyInput.value = String(entry.qty);
+      });
+      dismantleBox.append(dismantleQtyInput, dismantleMax, dismantleBtn);
+    }
     dismantleBtn.addEventListener('click', async () => {
       errorEl.textContent = '';
-      const res = await dismantleItem(entry.inventoryId);
+      const take = dismantleQtyInput
+        ? Math.min(
+            Math.max(1, Math.floor(Number(dismantleQtyInput.value) || 1)),
+            entry.qty,
+          )
+        : 1;
+      const res = await dismantleItem(entry.inventoryId, take);
       if (res.status === 200) {
         state = {
           ...state,
@@ -1009,7 +1084,7 @@ function mountInventory(host, options, embedded) {
     btnRow.className = 'screen-buttons';
     if (equipBtn) btnRow.append(equipBtn);
     if (boundRetireBtn) btnRow.append(boundRetireBtn);
-    btnRow.append(dropRow, dismantleBtn);
+    btnRow.append(dropRow, dismantleBox ?? dismantleBtn);
     actionsMount.append(btnRow);
   }
 
@@ -1069,6 +1144,9 @@ function mountInventory(host, options, embedded) {
       return;
     }
 
+    // The grid is the backpack: it lists carried rows only. Worn gear lives in
+    // the equipment slots above, so showing it here too would read as a second
+    // copy of the same instance (v1.78 reverted after that complaint).
     const visibleItems = state.items.filter((entry) =>
       !entry.equippedSlot && matchesItemFilter(entry.item, activeFilter),
     );
@@ -1183,8 +1261,18 @@ function mountInventory(host, options, embedded) {
       grid.append(weight);
     }
 
+    // v1.78: a worn piece deliberately selected from the paper doll keeps its
+    // card open across grid re-renders — it is not a carried row, so the
+    // carried-item fallback must not steal the panel away from it.
+    const wornSelection =
+      selectedInventoryId === null
+        ? null
+        : state.items.find(
+            (entry) => entry.inventoryId === selectedInventoryId && entry.equippedSlot,
+          ) ?? null;
     const selected =
       visibleItems.find((entry) => entry.inventoryId === selectedInventoryId)
+      ?? wornSelection
       ?? visibleItems[0];
     if (selected) {
       selectedInventoryId = selected.inventoryId;
@@ -1203,6 +1291,23 @@ function mountInventory(host, options, embedded) {
     }
     state = data;
     renderAll();
+  }
+
+  /**
+   * v1.78: open one instance in the detail card even when it is not a carried
+   * grid row. The character paper doll calls this on a filled slot so worn gear
+   * can be repaired (and removed) from its own card, instead of the slot click
+   * unequipping straight away or the piece being listed a second time in the
+   * backpack.
+   * @param {number} inventoryId
+   * @returns {boolean} whether the card was opened
+   */
+  function selectEntry(inventoryId) {
+    const entry = itemByInventoryId(inventoryId);
+    if (!entry) return false;
+    selectedInventoryId = inventoryId;
+    renderDetail(entry);
+    return true;
   }
 
   // v1.11: delegated drop targets for both the character paper doll and the
@@ -1257,7 +1362,7 @@ function mountInventory(host, options, embedded) {
   };
 
   refresh();
-  return { refresh };
+  return { refresh, selectEntry };
 }
 
 /** Inventory block for the character sheet; equipment stays on the paper doll. */
