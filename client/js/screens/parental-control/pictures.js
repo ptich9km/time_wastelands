@@ -170,7 +170,7 @@ export function pictureSvg(key) {
 }
 
 /** Keys that have a real painted sprite (cut from the generated Soviet-style
- * atlases, docs art_extraction/65). Unknown keys fall back to the SVG. */
+ * atlases, docs art_extraction/65 and 66). Unknown keys fall back to the SVG. */
 const WORD_ART = new Set([
   'ball', 'juice', 'soup', 'onion', 'beetle', 'whale', 'sword', 'flower',
   'clock', 'cheese', 'honey', 'crayfish', 'umbrella', 'cake', 'rose', 'snake',
@@ -178,6 +178,10 @@ const WORD_ART = new Set([
   'sled', 'pumpkin', 'plum', 'watermelon', 'doll', 'hare', 'banana', 'giraffe',
   'boar', 'nest', 'stone', 'rocket', 'envelope', 'paper', 'cucumber', 'swamp',
   'space', 'swing', 'crown', 'ship', 'train', 'tomato', 'drum', 'desert',
+  'house', 'cat', 'forest', 'wolf', 'mushroom', 'bridge', 'window', 'table',
+  'chair', 'bread', 'water', 'sea', 'field', 'river', 'mountain',
+  'moon', 'fish', 'snow', 'smoke', 'fox', 'ice', 'tree', 'owl',
+  'key', 'sky', 'nut', 'book', 'factory', 'school', 'car',
 ]);
 
 /** True when a painted PNG sprite exists for the key. */

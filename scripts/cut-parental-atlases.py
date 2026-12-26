@@ -3,13 +3,17 @@
 
 Sources (import/, gitignored):
   pc_words_atlas1_4x4.png, pc_words_atlas2_4x4.png, pc_words_atlas4_4x4.png
+  pc_words_atlas5_4x4.png, pc_words_atlas6_4x4.png
   pc_tiles_rewards_atlas_4x4.png
 
-Each sheet is a 4x4 grid of 512px cells on flat #FF00FF. The background is
-removed by a flood fill from the cell border (magenta-like pixels only), so
-purple/magenta-tinted interiors survive. Boundary pixels get a fringe despill
-(R/B pulled toward G) to kill the magenta halo. Output is 96x96 PNG in
-client/assets/parental/.
+Each sheet is a 4x4 grid of 512px cells on a magenta/crimson key background.
+For object cells the background is removed by a flood fill from the cell
+border using the cell's own corner color as reference, so purple/magenta-tinted
+interiors survive. Boundary pixels get a fringe despill (R/B pulled toward G)
+to kill the magenta halo. Full-bleed painted scenes (listed in SCENE_CELLS,
+including sheet 5's poster cells and sheet 6's sky) stay opaque. Output is
+96x96 PNG in client/assets/parental/. Pass sheet filenames as arguments to cut
+only those sheets; with no arguments all sheets in SHEETS are required.
 
 Cells listed last in a sheet carry the faint Qwen watermark; pass --mask to
 inpaint its corner before cutting.
@@ -57,6 +61,24 @@ SHEETS: dict[str, dict[str, list[str]]] = {
             "envelope", "paper", "cucumber", "swamp",
             "space", "swing", "crown", "ship",
             "train", "tomato", "drum", "desert",
+        ],
+    },
+    "pc_words_atlas5_4x4.png": {
+        "dir": "words",
+        "cells": [
+            "house", "cat", "forest", "wolf",
+            "mushroom", "bridge", "window", "table",
+            "chair", "bread", "water", "sea",
+            "field", "river", "mountain", None,
+        ],
+    },
+    "pc_words_atlas6_4x4.png": {
+        "dir": "words",
+        "cells": [
+            "moon", "fish", "snow", "smoke",
+            "fox", "ice", "tree", "owl",
+            "key", "sky", "nut", "book",
+            "factory", "school", "car", None,
         ],
     },
     "pc_tiles_rewards_atlas_4x4.png": {
@@ -185,7 +207,15 @@ def inpaint_bottom_band(cell: Image.Image) -> Image.Image:
 
 # Full-bleed scene cells: no chroma key, the whole cell stays opaque. They
 # get the watermark covered by the band above it instead.
-SCENE_CELLS = {"space", "swamp", "desert"}
+SCENE_CELLS = {
+    "space", "swamp", "desert",
+    # Sheet 5 is painted as full-bleed Soviet poster scenes with multi-band
+    # backgrounds, so chroma keying would eat into the objects themselves.
+    "house", "cat", "forest", "wolf", "mushroom", "bridge", "window", "table",
+    "chair", "bread", "water", "sea", "field", "river", "mountain",
+    # Sheet 6's sky fills the cell with clouds, leaving no flat key background.
+    "sky",
+}
 
 
 def cut_single(src_path: str, out_path: str, mode: str) -> None:
@@ -210,7 +240,10 @@ def cut() -> None:
     if len(sys.argv) >= 5 and sys.argv[1] == "--single":
         cut_single(sys.argv[2], sys.argv[3], sys.argv[4])
         return
+    selected = sys.argv[1:]
     for sheet, spec in SHEETS.items():
+        if selected and sheet not in selected:
+            continue
         src = Image.open(IMPORT / sheet).convert("RGB")
         assert src.size == (2048, 2048), f"{sheet}: {src.size}"
         out_dir = OUT / spec["dir"]
@@ -227,8 +260,6 @@ def cut() -> None:
                 out = out_dir / f"{name}.png"
                 cell.resize((TARGET, TARGET), Image.LANCZOS).save(out)
                 continue
-            # Object cells: the last cell of a sheet carries the Qwen
-            # watermark ink in the bottom strip (absorbed by the island fill).
             # Object cells: the last cell of a sheet carries the Qwen
             # watermark; erase its grey ink over the art before the chroma
             # key and the island fill.

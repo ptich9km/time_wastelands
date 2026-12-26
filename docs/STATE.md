@@ -1,6 +1,20 @@
 # Current state
 
-Состояние на 2026-12-27. Поверх опубликованной серии **v1.77–v1.88**
+Состояние на 2026-12-27. Поверх фикса экспедиций (`da8f71e`) вырезаны и
+подключены **30 нарисованных картинок для детских мини-игр** (атласы 5 и 6):
+
+- `scripts/cut-parental-atlases.py`: листы `pc_words_atlas5_4x4.png` и
+  `pc_words_atlas6_4x4.png`, 16 сплошных сцен в `SCENE_CELLS`, фильтр листов в
+  CLI; 30 новых 96×96 PNG в `client/assets/parental/words/`.
+- `client/js/screens/parental-control/pictures.js`: `WORD_ART` расширен до 78
+  ключей — все картинки уровня `1_1` теперь нарисованные; карта ячеек и
+  паритет с PNG закреплены в `art_extraction/66-parental-atlas5-6-order.md` и
+  `tests/v178-parental-atlas-order.test.ts`.
+- Проверки: оба `tsc`, `validate-data`, `validate-i18n` (8667/8667), полный
+  `vitest run` — 271 файл / 2402 теста; `biome lint` не запускался (бинарник
+  отсутствует в `node_modules`). Детали — `docs/journal/2026-12-27.md`.
+
+Ранее в тот же день опубликован фикс повторных экспедиций. Поверх опубликованной серии **v1.77–v1.88**
 (`3afa7cb`) закрыт баг отображения повторных экспедиций:
 
 - Таймер 30 минут (`EXPEDITION_COOLDOWN_MS`) сохраняется как анти-фарм. Клиент

@@ -522,7 +522,9 @@ describe('v1.73 client parental gate', () => {
     expect(document.querySelectorAll('.pc-pair-col')).toHaveLength(2);
     const leftCards = [...document.querySelectorAll('.pc-pair-col:first-child .pc-pair-card')];
     expect(leftCards).toHaveLength(2);
-    expect(leftCards[0].querySelector('.pc-pair-picture svg')).toBeTruthy();
+    expect(
+      leftCards[0].querySelector('.pc-pair-picture img.pc-picture-img')?.getAttribute('src'),
+    ).toBe('/assets/parental/words/cat.png');
     expect(leftCards[0].querySelector('.pc-pair-half')?.textContent).toBe('КО');
     const rightCards = [...document.querySelectorAll('.pc-pair-right')];
     expect(rightCards.map((chip) => chip.textContent)).toEqual(['М', 'Т']);
