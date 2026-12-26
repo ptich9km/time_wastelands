@@ -20,7 +20,10 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
 
 import * as api from '../client/js/api.js';
 import { setLang } from '../client/js/i18n.js';
-import { renderExpeditions } from '../client/js/screens/expeditions.js';
+import {
+  disposeExpeditionsScreen,
+  renderExpeditions,
+} from '../client/js/screens/expeditions.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const RU = JSON.parse(readFileSync(path.join(ROOT, 'data', 'i18n', 'ru.json'), 'utf8'));
@@ -79,6 +82,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  disposeExpeditionsScreen();
   document.body.innerHTML = '';
 });
 
@@ -152,5 +156,73 @@ describe('v0.63 expedition board', () => {
     renderExpeditions(root, {});
     await settle();
     expect(root.textContent).toContain(RU['ui.expeditions.not_here'].replace('{danger}', '10'));
+  });
+
+  it('shows a live countdown from cooldownUntil and disables start buttons', async () => {
+    const until = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+    api.getExpeditions.mockResolvedValue({
+      status: 200,
+      data: { ...OFFERS, cooldownUntil: until },
+    });
+    renderExpeditions(root, {});
+    await settle();
+    const banner = root.querySelector('.expedition-cooldown');
+    expect(banner.hidden).toBe(false);
+    expect(banner.textContent).toMatch(/29:|30:00/);
+    expect(banner.textContent).not.toContain(RU['ui.error.data']);
+    for (const button of root.querySelectorAll('.expedition-offer .btn')) {
+      expect(button.disabled).toBe(true);
+    }
+  });
+
+  it('reads availableAt on a 429 cooldown instead of showing 1 min', async () => {
+    const until = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+    api.getExpeditions.mockResolvedValue({ status: 200, data: OFFERS });
+    api.startExpedition.mockResolvedValue({
+      status: 429,
+      data: { error: 'cooldown', availableAt: until },
+    });
+    renderExpeditions(root, {});
+    await settle();
+    root.querySelector('.expedition-offer .btn').click();
+    await settle();
+    expect(root.querySelector('.expedition-cooldown').textContent).toMatch(/29:|30:00/);
+    expect(root.querySelector('.battle-error').textContent).not.toContain('через 1 мин');
+    expect(root.querySelector('.battle-error').textContent).not.toContain(RU['ui.error.data']);
+    expect(root.querySelector('.expedition-offer .btn').disabled).toBe(true);
+  });
+
+  it('shows a specific message for run_active instead of the generic data error', async () => {
+    api.getExpeditions.mockResolvedValue({ status: 200, data: OFFERS });
+    api.startExpedition.mockResolvedValue({
+      status: 409,
+      data: { error: 'run_active' },
+    });
+    renderExpeditions(root, {});
+    await settle();
+    root.querySelector('.expedition-offer .btn').click();
+    await settle();
+    expect(root.querySelector('.battle-error').textContent).toBe(
+      RU['ui.expeditions.error.run_active'],
+    );
+  });
+
+  it('stops the live countdown timer when the screen is disposed', async () => {
+    vi.useFakeTimers();
+    try {
+      const until = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+      api.getExpeditions.mockResolvedValue({
+        status: 200,
+        data: { ...OFFERS, cooldownUntil: until },
+      });
+      renderExpeditions(root, {});
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(vi.getTimerCount()).toBe(1);
+      disposeExpeditionsScreen();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

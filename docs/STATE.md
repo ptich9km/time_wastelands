@@ -1,7 +1,23 @@
 # Current state
 
-Состояние на 2026-12-25. Публикуется накопленная рабочая серия **v1.77–v1.88**
-поверх `c72d693` (v1.76 достижения):
+Состояние на 2026-12-27. Поверх опубликованной серии **v1.77–v1.88**
+(`3afa7cb`) закрыт баг отображения повторных экспедиций:
+
+- Таймер 30 минут (`EXPEDITION_COOLDOWN_MS`) сохраняется как анти-фарм. Клиент
+  `client/js/screens/expeditions.js` читает `availableAt` из 429 и `cooldownUntil`
+  из GET, показывает живой обратный отсчёт `mm:ss`, блокирует кнопки старта,
+  маппит серверные коды на локализованные сообщения и гасит интервал через
+  `disposeExpeditionsScreen()` из `main.js`; добавлены `ui.expeditions.cooldown`
+  и `ui.expeditions.error.*` в RU/EN.
+- `server/game/battle/sync.ts`: побег из активного экспедиционного боя теперь
+  завершает забег (`failExpeditionRun`), не блокируя новые офферы.
+- Регрессионные тесты: `tests/client-expeditions.test.js`,
+  `tests/v063-expeditions.test.ts`. Проверки: оба `tsc`, `validate-data`,
+  `validate-i18n` (8667/8667), полный `vitest run` — 270 файлов / 2398 тестов.
+  `biome lint` не запускался (бинарник отсутствует в текущем `node_modules`).
+  Детали — `docs/journal/2026-12-25.md`.
+
+Ранее опубликованная серия **v1.77–v1.88** поверх `c72d693` (v1.76 достижения):
 
 - **v1.77**: миграция `pc_account_migrated` перенесена после ALTER'ов
   `characters.parental_control`/`difficulty_level` — исправлен крах `openDb` на

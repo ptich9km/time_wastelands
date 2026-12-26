@@ -11432,6 +11432,19 @@ body:has(.battle-screen) .screen.battle-screen {
 .expedition-run {
   grid-column: 1 / -1;
 }
+/* v1.49: live cooldown banner for the expedition anti-farm timer. */
+.expedition-cooldown {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  background: rgba(255, 196, 92, 0.1);
+  color: var(--accent);
+  font-weight: 600;
+}
+.expedition-cooldown[hidden] {
+  display: none;
+}
 
 
 /* v0.70: live active-effect bar on the character doll. */

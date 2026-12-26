@@ -264,6 +264,62 @@ describe('v0.63 expedition runs', () => {
     expect(getActiveExpeditionRun(db, 1)).toBeNull();
   });
 
+  it('fails the run when the player flees or abandons the battle', async () => {
+    makeCharacter('ash_fields');
+    const list = await app.inject({ method: 'GET', url: '/api/expeditions' });
+    const offer = list.json().offers[0] as { id: string };
+    const started = await app.inject({
+      method: 'POST',
+      url: '/api/expeditions/start',
+      payload: { offerId: offer.id },
+    });
+    const battleId = started.json().battle.id;
+    const state = getBattle(db, battleId)!;
+    state.status = 'fled';
+    state.result = 'fled';
+    state.phase = 'finished';
+    state.log.push({
+      round: state.round,
+      actor: 'player',
+      type: 'flee',
+      text: 'player fled',
+      createdAt: new Date().toISOString(),
+    });
+    syncAfterBattle({
+      db,
+      state,
+      items: gameData.items.items,
+      mobs: gameData.mobs.mobs,
+      config: gameData.battleConfig,
+      levelTable: gameData.levelTable,
+      world: gameData.world,
+      lang: 'ru',
+      rng: () => 0.5,
+      perks: gameData.perks.perks,
+      professions: gameData.professions.professions,
+      quests: gameData.quests.quests,
+      dungeons: gameData.dungeons.dungeons,
+      missions: gameData.missions?.missions ?? [],
+      militaryRanks: gameData.militaryRanks?.ranks ?? [],
+      contracts: gameData.contracts?.contracts ?? [],
+      armorSets: gameData.armorSets?.sets ?? [],
+    });
+    markFinished(db, battleId, 'fled');
+    const run = db
+      .prepare('SELECT status FROM expedition_runs WHERE character_id = 1 ORDER BY id DESC LIMIT 1')
+      .get() as { status: string };
+    expect(run.status).toBe('failed');
+    expect(getActiveExpeditionRun(db, 1)).toBeNull();
+    const retry = await app.inject({
+      method: 'POST',
+      url: '/api/expeditions/start',
+      payload: { offerId: offer.id },
+    });
+    expect(retry.statusCode).toBe(429);
+    expect(retry.json().error).toBe('cooldown');
+    expect(Date.parse(retry.json().availableAt)).toBeGreaterThan(Date.now());
+  });
+
   it('blocks a second run while one is active', async () => {
     makeCharacter('ash_fields');
     const list = await app.inject({ method: 'GET', url: '/api/expeditions' });

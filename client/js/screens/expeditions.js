@@ -9,6 +9,31 @@ import {
 } from '../api.js';
 import { getLang, t } from '../i18n.js';
 
+// v1.49: the server enforces a 30-minute cooldown between expeditions; map its
+// actionable rejection codes to plain text instead of the generic data error.
+const KNOWN_ERRORS = new Set([
+  'active_dungeon_run',
+  'active_mission_run',
+  'battle_already_active',
+  'no_run',
+  'no_weapon',
+  'not_here',
+  'run_active',
+  'run_completed',
+  'too_safe',
+  'unknown_offer',
+]);
+
+/**
+ * @param {unknown} code
+ * @returns {string}
+ */
+function errorText(code) {
+  return typeof code === 'string' && KNOWN_ERRORS.has(code)
+    ? t(`ui.expeditions.error.${code}`)
+    : t('ui.error.data');
+}
+
 /**
  * @typedef {object} ExpeditionModifierView
  * @property {string} id
@@ -46,6 +71,7 @@ import { getLang, t } from '../i18n.js';
  * @property {ExpeditionRun | null} run
  * @property {boolean} eligible
  * @property {number} minDanger
+ * @property {string | null} [cooldownUntil]
  */
 
 /**
@@ -148,11 +174,32 @@ function offerRow(offer, onStart, busy) {
   return row;
 }
 
+let disposed = false;
+/** @type {HTMLParagraphElement | null} */
+let cooldownLine = null;
+/** @type {ReturnType<typeof setInterval> | null} */
+let cooldownTimer = null;
+let cooldownUntilMs = 0;
+/** @type {HTMLButtonElement[]} */
+let startButtons = [];
+
+/** Stops the live cooldown countdown when leaving the screen. */
+export function disposeExpeditionsScreen() {
+  disposed = true;
+  if (cooldownTimer !== null) clearInterval(cooldownTimer);
+  cooldownTimer = null;
+  cooldownLine = null;
+  cooldownUntilMs = 0;
+  startButtons = [];
+}
+
 /**
  * @param {HTMLElement} root
  * @param {ExpeditionsOptions} [options]
  */
 export function renderExpeditions(root, options = {}) {
+  disposeExpeditionsScreen();
+  disposed = false;
   root.replaceChildren();
   const wrap = el('div', 'expeditions-screen');
   root.append(wrap);
@@ -164,6 +211,11 @@ export function renderExpeditions(root, options = {}) {
   head.append(back);
   wrap.append(head);
   wrap.append(el('p', 'muted', t('ui.expeditions.hint')));
+  /** @type {HTMLParagraphElement} */
+  const cooldown = el('p', 'expedition-cooldown');
+  cooldown.hidden = true;
+  cooldownLine = cooldown;
+  wrap.append(cooldown);
   const body = el('div', 'expeditions-body');
   wrap.append(body);
   const message = el('p', 'battle-error');
@@ -176,11 +228,46 @@ export function renderExpeditions(root, options = {}) {
    */
   const setBusy = (button, value) => {
     busy = value;
-    button.disabled = value;
+    button.disabled = value || cooldownUntilMs > Date.now();
+  };
+
+  const renderCooldown = () => {
+    const remaining = cooldownUntilMs - Date.now();
+    if (remaining <= 0) {
+      if (cooldownTimer !== null) clearInterval(cooldownTimer);
+      cooldownTimer = null;
+      cooldownUntilMs = 0;
+      cooldown.hidden = true;
+      message.textContent = '';
+      for (const button of startButtons) button.disabled = busy;
+      return;
+    }
+    const totalSeconds = Math.ceil(remaining / 1000);
+    const mm = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+    const ss = String(totalSeconds % 60).padStart(2, '0');
+    cooldown.hidden = false;
+    cooldown.textContent = t('ui.expeditions.cooldown', { time: `${mm}:${ss}` });
+    for (const button of startButtons) button.disabled = true;
+  };
+
+  /** @param {number} untilMs */
+  const applyCooldown = (untilMs) => {
+    if (cooldownTimer !== null) clearInterval(cooldownTimer);
+    cooldownTimer = null;
+    cooldownUntilMs = Number.isFinite(untilMs) && untilMs > Date.now() ? untilMs : 0;
+    if (cooldownUntilMs === 0) {
+      cooldown.hidden = true;
+      for (const button of startButtons) button.disabled = busy;
+      return;
+    }
+    renderCooldown();
+    cooldownTimer = setInterval(renderCooldown, 1000);
   };
 
   const load = async () => {
+    startButtons = [];
     const { status, data } = await getExpeditions();
+    if (disposed) return;
     body.replaceChildren();
     if (status !== 200 || !data) {
       body.append(el('p', 'muted', t('ui.error.data')));
@@ -188,23 +275,35 @@ export function renderExpeditions(root, options = {}) {
     }
     /** @type {ExpeditionsPayload} */
     const payload = data;
+    const until = Date.parse(payload.cooldownUntil ?? '');
+    applyCooldown(until);
     if (payload.run && payload.run.status === 'active') {
       body.append(
         runCard(
           payload.run,
           async (/** @type {HTMLButtonElement} */ button) => {
+            if (busy) return;
             setBusy(button, true);
             const result = await nextExpeditionRoom(getLang());
+            if (disposed) return;
             if (result.status === 201 && result.data?.battle) {
               options.onBattle?.(result.data.battle.id);
               return;
             }
             setBusy(button, false);
-            message.textContent = t('ui.error.data');
+            message.textContent = errorText(result.data?.error);
           },
           async (/** @type {HTMLButtonElement} */ button) => {
+            if (busy) return;
             setBusy(button, true);
-            await exitExpedition();
+            const result = await exitExpedition();
+            if (disposed) return;
+            setBusy(button, false);
+            if (result.status !== 200) {
+              message.textContent = errorText(result.data?.error);
+              return;
+            }
+            message.textContent = '';
             await load();
           },
           busy,
@@ -224,36 +323,44 @@ export function renderExpeditions(root, options = {}) {
         );
       } else {
         for (const offer of payload.offers) {
-          body.append(
-            offerRow(
-              offer,
-              async (
-                /** @type {ExpeditionOffer} */ entry,
-                /** @type {HTMLButtonElement} */ button,
-              ) => {
-                setBusy(button, true);
-                const result = await startExpedition(entry.id, getLang());
-                if (result.status === 201 && result.data?.battle) {
-                  options.onBattle?.(result.data.battle.id);
-                  return;
-                }
-                setBusy(button, false);
-                if (result.status === 429 && result.data?.error === 'cooldown') {
-                  const until = Date.parse(result.data.cooldownUntil ?? '');
-                  const minutes = Number.isFinite(until)
-                    ? Math.max(1, Math.ceil((until - Date.now()) / 60000))
-                    : 1;
-                  message.textContent = t('ui.expeditions.error.cooldown', { minutes });
+          const row = offerRow(
+            offer,
+            async (
+              /** @type {ExpeditionOffer} */ entry,
+              /** @type {HTMLButtonElement} */ button,
+            ) => {
+              if (busy || cooldownUntilMs > Date.now()) return;
+              setBusy(button, true);
+              const result = await startExpedition(entry.id, getLang());
+              if (disposed) return;
+              if (result.status === 201 && result.data?.battle) {
+                options.onBattle?.(result.data.battle.id);
+                return;
+              }
+              setBusy(button, false);
+              if (result.status === 429 && result.data?.error === 'cooldown') {
+                const availableAt = Date.parse(
+                  result.data.availableAt ?? result.data.cooldownUntil ?? '',
+                );
+                if (Number.isFinite(availableAt) && availableAt > Date.now()) {
+                  message.textContent = '';
+                  applyCooldown(availableAt);
                 } else {
-                  message.textContent = t('ui.error.data');
+                  message.textContent = t('ui.expeditions.error.cooldown', { minutes: 1 });
                 }
-              },
-              busy,
-            ),
+              } else {
+                message.textContent = errorText(result.data?.error);
+              }
+            },
+            busy,
           );
+          const button = /** @type {HTMLButtonElement} */ (row.querySelector('.btn'));
+          startButtons.push(button);
+          body.append(row);
         }
       }
     }
+    renderCooldown();
   };
 
   void load();

@@ -1501,11 +1501,15 @@ function syncAfterBattleInternal(
       });
       // v0.6: fleeing a mission room aborts the operation, but a mob that
       // panics and leaves the battlefield does not count against the squad.
-      if (
-        state.context.missionRunId !== undefined &&
-        playerInitiatedFlee(state)
-      ) {
-        failMissionRun(db, state.context.missionRunId);
+      // v1.49: the same applies to an expedition run so a player who leaves
+      // the fight is not stuck with an active run blocking new offers.
+      if (playerInitiatedFlee(state)) {
+        if (state.context.missionRunId !== undefined) {
+          failMissionRun(db, state.context.missionRunId);
+        }
+        if (state.context.expeditionRunId !== undefined) {
+          failExpeditionRun(db, state.context.expeditionRunId);
+        }
       }
     }
 

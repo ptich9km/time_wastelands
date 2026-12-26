@@ -51,7 +51,7 @@ import { resetRightRail } from './screens/right-rail.js';
 import { renderBattleMap } from './screens/battle-map.js';
 import { renderDungeon } from './screens/dungeon.js';
 import { renderMissions, disposeMissionsScreen } from './screens/missions.js';
-import { renderExpeditions } from './screens/expeditions.js';
+import { renderExpeditions, disposeExpeditionsScreen } from './screens/expeditions.js';
 import { renderDungeonResult } from './screens/dungeon-result.js';
 import { showTravelEncounter } from './screens/travel-encounter.js';
 import { showInterlude } from './screens/interlude.js';
@@ -386,6 +386,7 @@ function go(next, param = null, options = {}) {
   if (screen === 'lobby' && next !== 'lobby') disposeLobbyScreen();
   if (screen === 'feed' && next !== 'feed') disposeFeedScreen();
   if (screen === 'missions' && next !== 'missions') disposeMissionsScreen();
+  if (screen === 'expeditions' && next !== 'expeditions') disposeExpeditionsScreen();
   if (screen) {
     scrollPositions.set(viewKey(screen, currentParam), window.scrollY);
   }
