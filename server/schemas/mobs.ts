@@ -10,6 +10,8 @@ export const AIProfileSchema = z.enum([
   'skirmisher',
   'pack',
   'support',
+  // v1.93: hold-ground ranged (activity allies). No approach, no retreat.
+  'guard',
 ]);
 
 // Mob stats: every stat is at least 1 — a mob cannot be without

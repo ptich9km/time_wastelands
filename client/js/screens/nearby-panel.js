@@ -19,7 +19,11 @@ import { getLang, t } from '../i18n.js';
 import { spriteIcon } from '../icons.js';
 import { professionIconElement } from '../profession-icons.js';
 import { ensureRightRail } from './right-rail.js';
-import { buildCityPanel } from './city-panel.js';
+import {
+  disposeNearbyChat,
+  ensureNearbyChat,
+  setNearbyChatLocation,
+} from './nearby-chat.js';
 
 /**
  * @typedef {object} NearbyActor
@@ -115,6 +119,7 @@ export function disposeNearbyPanel() {
   currentOptions = {};
   lastSignature = '';
   expanded = false;
+  disposeNearbyChat();
   panelEl?.remove();
   panelEl = null;
   tooltipEl?.remove();
@@ -411,6 +416,8 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
   row.className = `actor-row nearby-row${
     actor.isPlayer ? ' actor-self' : ''
   }${actor.isLan ? ' actor-lan-row' : ''}${actor.outlaw ? ' actor-outlaw' : ''}`;
+  // v1.92: chat links resolve to this attribute to highlight the row.
+  if (actor.isPlayer || actor.isLan) row.dataset.characterId = String(actor.id);
 
   const badge = document.createElement('span');
   badge.className = 'actor-faction';
@@ -844,70 +851,27 @@ async function openNearbyTrade(actor, role, options, errorEl) {
 
 const MAX_COLLAPSED = 12;
 
-/** @param {NearbyLocation} loc */
-function buildLocationBrief(loc) {
-  const brief = document.createElement('div');
-  brief.className = 'nearby-brief';
-
-  const title = document.createElement('p');
-  title.className = 'nearby-title';
-  title.textContent = t('ui.location.brief.title');
-  brief.append(title);
-
-  const lines = [];
-  const controllerId = loc.activeControllerId ?? loc.controllingFaction;
-  if (loc.freeCity) {
-    lines.push(t('ui.map.free_city'));
-  } else if (controllerId) {
-    lines.push(t('ui.location.faction_control', {
-      faction: t(`faction.${controllerId}.name`),
-    }));
-  }
-  if (Number(loc.garrison) > 0) {
-    lines.push(t('ui.location.garrison', { count: loc.garrison ?? 0 }));
-  }
-  lines.push(t('ui.location.danger', {
-    level: loc.effectiveDangerLevel ?? loc.dangerLevel ?? 0,
-  }));
-
-  const services = [];
-  if (loc.shopId) services.push(t('ui.map.service.shop'));
-  if (loc.npcIds?.length) {
-    services.push(t('ui.map.service.npcs_count', { n: loc.npcIds.length }));
-  }
-  if (loc.contractBoard) services.push(t('ui.map.service.contracts'));
-  if (loc.missionOffice) services.push(t('ui.location.button.missions'));
-  if (loc.type === 'city') services.push(t('ui.map.service.workshop'));
-  if (loc.id === 'zarya') services.push(t('ui.map.service.arena'));
-  if (services.length > 0) {
-    lines.push(t('ui.map.tooltip.services', { services: services.join(' · ') }));
-  }
-
-  if (loc.activeBattles?.length) {
-    lines.push(t('ui.location.brief.battle', { n: loc.activeBattles.length }));
-  }
-  if (loc.caravans?.length) {
-    lines.push(t('ui.location.brief.caravans', { n: loc.caravans.length }));
-  }
-
-  for (const text of lines) {
-    const line = document.createElement('p');
-    line.className = 'nearby-brief-line';
-    line.textContent = text;
-    brief.append(line);
-  }
-
-  if (loc.event) {
-    const event = document.createElement('p');
-    event.className = 'nearby-brief-line nearby-brief-event';
-    event.textContent = t('ui.location.brief.event', {
-      event: t(loc.event.nameKey),
-    });
-    event.title = t(loc.event.descriptionKey);
-    brief.append(event);
-  }
-
-  return brief;
+/**
+ * v1.92: a chat link (help call / threat naming a player) highlights the
+ * matching row in the list below.
+ * @param {HTMLElement} list
+ */
+function bindChatLinks(list) {
+  document.addEventListener('nearby-chat-link', (/** @type {Event} */ event) => {
+    const detail = /** @type {CustomEvent} */ (event).detail ?? {};
+    const id = detail.characterId != null ? String(detail.characterId) : null;
+  const row = /** @type {HTMLElement | null} */ (
+    id
+      ? list.querySelector(`.nearby-row[data-character-id="${id}"]`)
+      : /** @type {HTMLElement[]} */ ([...list.querySelectorAll('.nearby-row')]).find(
+          (entry) => entry.dataset.tooltip?.includes(detail.name ?? '\u0000'),
+        )
+  );
+    if (!row) return;
+    row.scrollIntoView?.({ block: 'nearest' });
+    row.classList.add('chat-link-flash');
+    setTimeout(() => row.classList.remove('chat-link-flash'), 1600);
+  });
 }
 
 /**
@@ -941,47 +905,6 @@ export async function renderNearbyPanel(loc, options = {}) {
 }
 
 /**
- * Compact role summary above the list: raiders/corsairs mean a good fight,
- * traders sell ammo/medicine, miners trade resources at a good price.
- * @param {NearbyActor[]} ordered
- * @returns {HTMLElement | null}
- */
-function buildOpportunities(ordered) {
-  let fight = 0;
-  let trader = 0;
-  let miner = 0;
-  for (const actor of ordered) {
-    if (actor.isPlayer || actor.isLan) continue;
-    const role = actorNearbyRole(actor);
-    if (role === 'raider' || role === 'corsair') fight += 1;
-    else if (role === 'trader') trader += 1;
-    else if (role === 'miner') miner += 1;
-  }
-  if (fight === 0 && trader === 0 && miner === 0) return null;
-  const wrap = document.createElement('div');
-  wrap.className = 'nearby-opportunities';
-  /** @type {Array<{ key: 'fight' | 'trader' | 'miner', count: number, role: 'raider' | 'trader' | 'miner', icon: string }>} */
-  const defs = [
-    { key: 'fight', count: fight, role: 'raider', icon: '/assets/icons/ui/attack.png' },
-    { key: 'trader', count: trader, role: 'trader', icon: '/assets/icons/professions/trader.png' },
-    { key: 'miner', count: miner, role: 'miner', icon: '/assets/icons/professions/scavenger.png' },
-  ];
-  for (const def of defs) {
-    if (def.count <= 0) continue;
-    const chip = document.createElement('span');
-    chip.className = `nearby-opportunity opportunity-${def.key}`;
-    chip.dataset.opportunity = def.key;
-    chip.title = t(roleHintKey(def.role));
-    chip.append(
-      spriteIcon([def.icon], '•', 'nearby-opportunity-icon'),
-      document.createTextNode(t(`ui.location.players.opportunity.${def.key}`, { n: def.count })),
-    );
-    wrap.append(chip);
-  }
-  return wrap;
-}
-
-/**
  * @param {NearbyLocation} loc
  * @param {NearbyOptions} [options]
  */
@@ -1003,7 +926,10 @@ async function paintNearbyPanel(loc, options = {}) {
   const rail = ensureRightRail();
   const panel = document.createElement('section');
   panel.className = 'nearby-panel';
-  panel.append(buildLocationBrief(loc));
+  // v1.92: the panel IS the local chat window — docked chat on top (340×250),
+  // the list of humans and NPCs in the local below.
+  panel.append(ensureNearbyChat(loc.id));
+  setNearbyChatLocation(loc.id);
 
   const title = document.createElement('button');
   title.type = 'button';
@@ -1020,6 +946,7 @@ async function paintNearbyPanel(loc, options = {}) {
   const list = document.createElement('div');
   list.className = 'nearby-list';
   bindTooltip(list);
+  bindChatLinks(list);
 
   const errorEl = document.createElement('p');
   errorEl.className = 'nearby-error';
@@ -1055,18 +982,8 @@ async function paintNearbyPanel(loc, options = {}) {
   });
 
   paintRows();
-  const opportunities = buildOpportunities(ordered);
-  panel.append(title);
-  if (opportunities) panel.append(opportunities);
-  panel.append(list, more, errorEl);
+  panel.append(title, list, more, errorEl);
   rail.nearby.replaceChildren(panel);
-  // v0.90: the city status card is rigidly attached to the characters panel in
-  // the fixed rail; it no longer pushes the scene and commands into scroll.
-  if (loc.type === 'city' && loc.city) {
-    rail.nearby.append(
-      buildCityPanel(loc, { onBattle: options.onBattle }),
-    );
-  }
   panelEl = panel;
 
   if (!panel.isConnected) return;

@@ -24,7 +24,9 @@
       "allyMobIds": [
         "stalker_ally"
       ],
-      "packSize": 2
+      "packSize": 2,
+      "trapChance": 0.25,
+      "trapExtraMobs": 2
     },
     {
       "id": "solo_stalker_trap",

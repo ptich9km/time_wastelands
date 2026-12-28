@@ -6,6 +6,7 @@ import type Database from 'better-sqlite3';
 import type { Character } from '../entities/character';
 import type { WorldFile, Location } from '../../schemas/world';
 import type { ActivitiesFile, ActivityTemplate } from '../../schemas/activities';
+import { rollEventPackSize } from './pack-size';
 import {
   createActivity,
   expireActivities,
@@ -92,6 +93,7 @@ function materialize(
   template: ActivityTemplate,
   location: Location,
   now: number,
+  rng: () => number = Math.random,
 ): WorldActivity {
   const createdAt = new Date(now).toISOString();
   const expiresAt = new Date(
@@ -105,7 +107,10 @@ function materialize(
     titleKey: template.titleKey,
     descriptionKey: template.descriptionKey,
     mobIds: template.kind === 'solo_battle' ? template.mobIds : [],
-    packSize: template.packSize,
+    // v1.89: solo battle events roll a weighted random pack (1-16) at
+    // materialization, so the offer shows the real opponent count.
+    packSize:
+      template.kind === 'solo_battle' ? rollEventPackSize(rng) : template.packSize,
     createdAt,
     expiresAt,
   });
@@ -168,7 +173,7 @@ export function ensureWorldActivities(
     );
     if (pool.length > 0) {
       const template = weightedPick(pool, rng);
-      materialize(db, template, location, now);
+      materialize(db, template, location, now, rng);
       markSoloGenerated(db, character.id, now);
       active = listActiveActivities(db, nowIso);
     }
@@ -196,7 +201,7 @@ export function ensureWorldActivities(
         pools.find((entry) => entry.template.id === template.id)?.locations ?? [];
       if (locations.length > 0) {
         const target = locations[Math.floor(rng() * locations.length)];
-        materialize(db, template, target, now);
+        materialize(db, template, target, now, rng);
       }
     }
   }

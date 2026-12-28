@@ -23,6 +23,12 @@ import {
   type WorldAgent,
 } from '../../db/agent-repo';
 import { npcEndForLevel, npcHpBonus } from '../entities/npc-stats';
+import {
+  emitAmbientBotChatter,
+  emitBotTransitChat,
+  newBotChatterBudget,
+  type BotChatterBudget,
+} from './bot-chatter';
 import { bestOrder, insertLot, insertOrder, takeFromLot, takeFromOrder } from '../../db/shop-lot-repo';
 import { addItem } from '../../db/inventory-repo';
 import {
@@ -34,6 +40,7 @@ import {
 } from '../../db/agent-item-repo';
 import { runWithCharacter } from '../../db/context';
 import { addFeedEvent } from '../../db/feed-repo';
+import { fanoutChat } from './chat-fanout';
 import { markAgentOutlaw } from '../entities/outlaw';
 import { getReputation } from '../../db/faction-repo';
 import { getFactionStrategy, saveFactionStrategy } from '../../db/strategy-repo';
@@ -163,14 +170,40 @@ function recordAgentFeed(
   budget: AgentFeedBudget | undefined,
   kind: string,
   payload: Record<string, unknown>,
-): void {
+): boolean {
   if (budget) {
     const limit = AGENT_FEED_LIMITS[kind] ?? 0;
     const used = budget[kind] ?? 0;
-    if (used >= limit) return;
+    if (used >= limit) return false;
     budget[kind] = used + 1;
   }
   addFeedEvent(db, kind, payload);
+  return true;
+}
+
+// v1.90: bot chatter. A sale that made it into the chronicle is also shouted
+// into the local chat of the agent's home city as a live template line. Bots
+// never persist chat rows — only connected characters in that location hear
+// them, rendered client-side from the i18n template.
+export function emitAgentSaleChat(
+  db: Database.Database,
+  agent: { nameKey: string; homeId: string },
+  item: { nameKey: string },
+  qty: number,
+  price: number,
+): number {
+  return fanoutChat(db, {
+    id: null,
+    channel: 'local',
+    locationId: agent.homeId,
+    fromCharacterId: null,
+    fromNameKey: agent.nameKey,
+    createdAt: new Date().toISOString(),
+    bot: {
+      template: 'chat.bot.agent_sale',
+      params: { itemKey: item.nameKey, qty, price },
+    },
+  });
 }
 
 const NAME_KEYS = Array.from({ length: AGENT_COUNT }, (_, i) => `agent.${i}.name`);
@@ -818,13 +851,17 @@ function sellProduced(
     });
     agent.wealth += Math.floor(item.price * 0.4);
   }
-  recordAgentFeed(db, feed, 'agent_sale', {
-    nameKey: agent.nameKey,
-    itemId: item.id,
-    itemNameKey: item.nameKey,
-    locationId: agent.homeId,
-    locationNameKey: `location.${agent.homeId}.name`,
-  });
+  if (
+    recordAgentFeed(db, feed, 'agent_sale', {
+      nameKey: agent.nameKey,
+      itemId: item.id,
+      itemNameKey: item.nameKey,
+      locationId: agent.homeId,
+      locationNameKey: `location.${agent.homeId}.name`,
+    })
+  ) {
+    emitAgentSaleChat(db, agent, item, 1, item.price);
+  }
   return true;
 }
 
@@ -1230,13 +1267,17 @@ function sellMinedLot(
     price,
   });
   agent.wealth += Math.max(1, Math.floor(price * 0.4));
-  recordAgentFeed(db, feed, 'agent_sale', {
-    nameKey: agent.nameKey,
-    itemId: item.id,
-    itemNameKey: item.nameKey,
-    locationId: agent.homeId,
-    locationNameKey: `location.${agent.homeId}.name`,
-  });
+  if (
+    recordAgentFeed(db, feed, 'agent_sale', {
+      nameKey: agent.nameKey,
+      itemId: item.id,
+      itemNameKey: item.nameKey,
+      locationId: agent.homeId,
+      locationNameKey: `location.${agent.homeId}.name`,
+    })
+  ) {
+    emitAgentSaleChat(db, agent, item, 1, price);
+  }
   return true;
 }
 
@@ -1247,6 +1288,7 @@ function tickAgent(
   now: number,
   rng: () => number,
   feed?: AgentFeedBudget,
+  chat: BotChatterBudget = newBotChatterBudget(),
 ): void {
   if (agent.deadAt) {
     const respawnAt = agent.respawnAt
@@ -1400,6 +1442,14 @@ function tickAgent(
   if ((location.type !== 'mine' || agent.archetype !== 'miner') && rng() < 0.2) {
     const oldLocationId = location.id;
     const movedTo = moveAgent(db, gameData, agent, rng, feed);
+    // v1.92: the departure is heard in the old room, the arrival in the new
+    // one — the EVE local presence churn, live-only.
+    if (movedTo) {
+      emitBotTransitChat(db, agent, oldLocationId, false, chat);
+      emitBotTransitChat(db, agent, movedTo, true, chat);
+    } else {
+      emitBotTransitChat(db, agent, oldLocationId, false, chat);
+    }
     // v1.19: killers travel in pairs/packs. When a killer moves, one ally from
     // the old location may follow to the same destination.
     if (movedTo && agent.archetype === 'killer' && rng() < 0.5) {
@@ -1410,6 +1460,7 @@ function tickAgent(
         mate.locationId = movedTo;
         mate.stamina = Math.max(0, mate.stamina - 15);
         saveAgent(db, mate);
+        emitBotTransitChat(db, mate, movedTo, true, chat);
         recordAgentFeed(db, feed, 'agent_move', {
           nameKey: mate.nameKey,
           fromLocationId: oldLocationId,
@@ -1481,7 +1532,17 @@ export function ensureAgentTick(
     pruneMetricEvents(db, now);
     expireBounties(db, now);
     const feed: AgentFeedBudget = {};
-    for (const agent of listAgents(db)) tickAgent(db, gameData, agent, now, random, feed);
+    const chat = newBotChatterBudget();
+    const awake = listAgents(db);
+    for (const agent of awake) tickAgent(db, gameData, agent, now, random, feed, chat);
+    // v1.92: ambient chatter shares the tick budget and references the
+    // post-move locations; live-only, never persisted.
+    emitAmbientBotChatter(
+      db,
+      awake.filter((agent) => !agent.deadAt),
+      random,
+      chat,
+    );
     metaSet(db, META_KEY, String(now));
   });
   apply();

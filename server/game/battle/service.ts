@@ -131,6 +131,9 @@ export interface StartBattleParams {
   // v0.21: friendly code-level NPCs (activity allies) that fight on the player
   // side. They are resolved from PATROL_MOBS, never from the data mob roster.
   allyIds?: string[];
+  // v1.93: an extra system line written into the opening battle log (e.g. the
+  // activity trap reveal). The key is resolved with `values` at start time.
+  openingLog?: { key: string; values?: Record<string, string | number> };
   // v0.63: a procedural expedition room. The run row owns progress; the battle
   // carries the room index, the modifier list and the completion payout.
   expedition?: {
@@ -298,6 +301,16 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     );
     const forest = location?.type === 'waste' || location?.type === 'ruins';
     rollBattleForage(state, rng, forest ? 2 : 1);
+  }
+  // v1.93: opening system line (activity trap reveal and similar).
+  if (params.openingLog) {
+    state.log.push({
+      round: 1,
+      actor: 'system',
+      type: 'system',
+      text: t(params.openingLog.key, lang, params.openingLog.values ?? {}),
+      createdAt: new Date().toISOString(),
+    });
   }
   createBattle(db, state);
   return { ok: true, state };

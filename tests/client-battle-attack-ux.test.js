@@ -498,7 +498,8 @@ describe('battle attack UX', () => {
     expect(container.querySelectorAll('.battle-group')).toHaveLength(3);
     expect(container.querySelector('.battle-group[data-group="ui.battle.group.turn"]')).toBeNull();
     expect(container.querySelector('.battle-card-tool[data-action="tactical"]')).toBeTruthy();
-    expect(container.querySelector('.battle-card-tool[data-action="flee"]')).toBeTruthy();
+    // v1.89: the flee button is gone; leaving happens via the escape zone.
+    expect(container.querySelector('.battle-card-tool[data-action="flee"]')).toBeNull();
     expect(container.querySelectorAll('.battle-btn-cost').length).toBeGreaterThan(0);
 
     // Mute and abandon live in the character card, not in a header strip.

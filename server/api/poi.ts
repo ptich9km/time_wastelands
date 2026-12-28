@@ -9,6 +9,7 @@ import { getPoi, markPoiSearched } from '../game/world/poi';
 import { canFitEntries } from '../game/items/capacity';
 import { isUniqueItem } from '../game/items/unique';
 import { startBattle } from '../game/battle/service';
+import { EVENT_PACK_MAX } from '../game/world/pack-size';
 import type { Lang } from '../i18n';
 
 function resolveLang(body: unknown, query: unknown): Lang {
@@ -78,7 +79,7 @@ export async function poiRoutes(app: FastifyInstance): Promise<void> {
         character,
         mobIds: poi.mobIds,
         lang,
-        maxMobs: 8,
+        maxMobs: EVENT_PACK_MAX,
         skipLevelCheck: true,
       });
       if (!started.ok) {

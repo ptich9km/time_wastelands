@@ -19,8 +19,6 @@ import { t } from '../../i18n';
 import { getCharacter, updateCharacter } from '../../db/character-repo';
 import {
   addItem,
-  consumeItem,
-  countItem,
   getInventory,
   setItemCondition,
 } from '../../db/inventory-repo';
@@ -73,7 +71,6 @@ import type { ArmorSet } from '../../schemas/armor-sets';
 import { rollQuality, type ItemQuality } from '../items/quality';
 import { isUniqueItem } from '../items/unique';
 import {
-  ALL_RESOURCE_ITEM_IDS,
   RESOURCE_IDS,
   applyResourcePity,
   emptyResourceStreaks,
@@ -106,6 +103,10 @@ export interface BattleRewards {
   tokens?: number;
   newLevel?: number;
   moneyLost?: number;
+  /** v1.89: the whole backpack lost on defeat (unequipped rows). */
+  lostBag?: LootReward[];
+  /** v1.89: true when the equipped weapon was lost on the 10% death roll. */
+  weaponLost?: boolean;
   /** Loot that did not fit the cells. Never silently deleted. */
   overflow?: LootReward[];
 }
@@ -285,25 +286,55 @@ function resourceDropMultiplier(
 }
 
 /**
- * v0.6: death costs 25% of every common resource stack. Thrifty person keeps
- * `keepRatio` of that loss (0.25 → lose 18.75%, 0.4 → lose 15%).
+ * v1.89: on defeat the player loses 100% of the backpack (every unequipped
+ * inventory row). Equipped body slots stay in the save; the equipped weapon is
+ * additionally lost on a 10% roll. Replaces the old 25% resource loss.
  */
-function loseResourcesOnDeath(
+export const PLAYER_WEAPON_LOSS_CHANCE = 0.1;
+
+interface DeathDropResult {
+  lost: LootReward[];
+  lostValue: number;
+  weaponLost: boolean;
+}
+
+function dropBagOnDeath(
   db: Database.Database,
-  keepRatio: number,
-): LootReward[] {
+  characterId: number,
+  participant: Participant | undefined,
+  items: Item[],
+  rng: () => number,
+): DeathDropResult {
+  const priceOf = new Map(items.map((item) => [item.id, item.price ?? 0]));
+  const rows = db
+    .prepare(
+      `SELECT id, item_id, qty FROM inventory
+       WHERE character_id = ? AND equipped_slot IS NULL`,
+    )
+    .all(characterId) as Array<{ id: number; item_id: string; qty: number }>;
+  const delRow = db.prepare('DELETE FROM inventory WHERE id = ?');
   const lost: LootReward[] = [];
-  for (const itemId of ALL_RESOURCE_ITEM_IDS) {
-    const total = countItem(db, itemId);
-    if (total <= 0) continue;
-    const baseLoss = Math.floor(total * 0.25);
-    const kept = Math.floor(baseLoss * Math.max(0, Math.min(1, keepRatio)));
-    const qty = baseLoss - kept;
-    if (qty <= 0) continue;
-    consumeItem(db, itemId, qty);
-    lost.push({ itemId, qty });
+  let lostValue = 0;
+  for (const row of rows) {
+    delRow.run(row.id);
+    lost.push({ itemId: row.item_id, qty: row.qty });
+    lostValue += row.qty * (priceOf.get(row.item_id) ?? 0);
   }
-  return lost;
+  let weaponLost = false;
+  const weaponRowId = participant?.equipment.weaponInventoryId;
+  if (weaponRowId && rng() < PLAYER_WEAPON_LOSS_CHANCE) {
+    const res = db
+      .prepare(
+        'DELETE FROM inventory WHERE id = ? AND character_id = ? AND equipped_slot IS NOT NULL',
+      )
+      .run(weaponRowId, characterId);
+    weaponLost = res.changes > 0;
+    if (weaponLost) {
+      const weapon = items.find((item) => item.id === participant?.equipment.weaponId);
+      if (weapon) lostValue += weapon.price ?? 0;
+    }
+  }
+  return { lost, lostValue, weaponLost };
 }
 
 function loadResourceStreaks(db: Database.Database, characterId: number): ResourceStreaks {
@@ -880,8 +911,10 @@ function syncJoinedParticipant(
       psi_current: participant.psi ?? character.psi_current,
       outlaw_until: null,
     });
-    // v0.6: death costs a share of the common resources.
-    loseResourcesOnDeath(db, getCharacterPerkBonuses(db, perks).deathKeepRatio);
+    // v1.89: death drops the whole backpack; the weapon is lost on a 10% roll.
+    const drop = dropBagOnDeath(db, character.id, participant, items, rng);
+    rewards.lostBag = drop.lost;
+    rewards.weaponLost = drop.weaponLost;
   } else {
     // A joined enemy only loses when the player side won; when the player side
     // was defeated, that enemy was on the winning team and keeps their HP.
@@ -1457,15 +1490,15 @@ function syncAfterBattleInternal(
       if (state.context.expeditionRunId !== undefined) {
         failExpeditionRun(db, state.context.expeditionRunId);
       }
-      // v0.6: death costs a share of the common resources; Thrifty person
-      // keeps part of the loss.
-      const lostResources = loseResourcesOnDeath(db, perkBonuses.deathKeepRatio);
+      // v1.89: death drops the whole backpack (equipped slots are kept); the
+      // equipped weapon is lost on a 10% roll. Replaces the old 25% resource
+      // loss and the Thrifty-person keep ratio.
+      const deathDrop = dropBagOnDeath(db, current.id, player, items, rng);
+      rewards.lostBag = deathDrop.lost;
+      rewards.weaponLost = deathDrop.weaponLost;
       // v0.34: an advanced agent that killed the player takes a share of the
-      // lost resources as wealth (the player already lost the stacks above).
-      const lostValue = lostResources.reduce((sum, entry) => {
-        const item = items.find((candidate) => candidate.id === entry.itemId);
-        return sum + entry.qty * (item?.price ?? 0);
-      }, 0);
+      // lost goods as wealth (the player already lost the bag above).
+      const lostValue = deathDrop.lostValue;
       const markedKillers = new Set<number>();
       for (const participant of state.participants) {
         if (!participant.refId?.startsWith('agent_') || participant.hp <= 0) continue;
@@ -1486,12 +1519,15 @@ function syncAfterBattleInternal(
         }
         saveAgent(db, agent);
       }
-      if (lostResources.length > 0) {
+      if (deathDrop.lost.length > 0) {
         log(
-          t('battle.log.death_resources_lost', lang, {
-            items: lostResources.map((entry) => `${entry.itemId} ×${entry.qty}`).join(', '),
+          t('battle.log.death_bag_lost', lang, {
+            items: deathDrop.lost.map((entry) => `${entry.itemId} ×${entry.qty}`).join(', '),
           }),
         );
+      }
+      if (deathDrop.weaponLost) {
+        log(t('battle.log.death_weapon_lost', lang, {}));
       }
     } else {
       character = updateCharacter(db, {

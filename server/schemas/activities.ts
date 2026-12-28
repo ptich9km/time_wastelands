@@ -31,7 +31,11 @@ export const ActivityTemplateSchema = z
     // definitions are allowed here, so an activity cannot reference an asset
     // mob that was not meant to fight for the player.
     allyMobIds: z.array(IdSchema).max(2).default([]),
-    packSize: z.number().int().min(1).max(8).default(1),
+    packSize: z.number().int().min(1).max(16).default(1),
+    // v1.93: chance the "rescue" is a fake. A trapped activity joins with no
+    // allies and `trapExtraMobs` additional enemies instead.
+    trapChance: z.number().min(0).max(0.5).optional(),
+    trapExtraMobs: z.number().int().min(0).max(8).default(2),
     // v0.6 economy: a server event may restock and discount a city shop once
     // per restock window. The shop reads these values from the template.
     shopImport: ShopImportSchema.optional(),

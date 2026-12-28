@@ -5,6 +5,7 @@
 import type Database from 'better-sqlite3';
 import type { Character } from '../entities/character';
 import type { Location } from '../../schemas/world';
+import { rollEventPackSize } from './pack-size';
 
 export type PoiKind = 'cache' | 'ambush';
 export type PoiStatus = 'active' | 'searched';
@@ -149,8 +150,10 @@ function rollCache(danger: number, level: number, rng: () => number) {
   return loot;
 }
 
-function rollAmbush(location: Location, danger: number, rng: () => number) {
-  const count = 1 + (danger >= 25 ? 1 : 0) + (danger >= 50 ? 1 : 0);
+function rollAmbush(location: Location, rng: () => number) {
+  // v1.89: weighted random 1-16 (1-3 common, 16 rare) instead of 1-3 by
+  // danger. `danger` only shifts which mobs can be picked below.
+  const count = rollEventPackSize(rng);
   const mobIds: string[] = [];
   for (let i = 0; i < count; i += 1) {
     const mobId = weightedMob(location.spawnTable, rng);
@@ -232,7 +235,7 @@ export function ensureLocationPois(params: {
   for (let i = 0; i < missing; i += 1) {
     const siteKey = pool[Math.floor(rng() * pool.length)] ?? pool[0];
     const ambushChance = 0.35 + Math.min(0.25, danger / 300);
-    const ambushMobs = rollAmbush(location, danger, rng);
+    const ambushMobs = rollAmbush(location, rng);
     const wantAmbush = rng() < ambushChance && ambushMobs.length > 0;
     if (wantAmbush) {
       insertPoi(db, character.id, location, 'ambush', siteKey, [], ambushMobs, nowIso);

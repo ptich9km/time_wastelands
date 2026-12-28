@@ -226,6 +226,18 @@ function hashString(value) {
   return hash >>> 0;
 }
 
+/** Deterministic PRNG for decorative scene placement. */
+function mulberry32(seed) {
+  let state = seed >>> 0;
+  return function next() {
+    state += 0x6d2b79f5;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 // A portrait gets a single badge, in priority order: ready to turn in (`!`),
 // takeable offer (`?`), then any active quest (`•`).
 /**
@@ -1972,24 +1984,30 @@ export function renderLocation(root, locationId, options) {
     clearSceneActivities();
     const layer = document.createElement('div');
     layer.className = 'scene-activities';
-    // Between the title and the top-right info chip: the art is square now,
-    // so it must sit beside those overlays instead of covering them.
-    const slots = [[40, 56], [62, 56], [51, 38]];
+    // v1.93: each event picks a deterministic pseudo-random spot on the scene
+    // instead of fixed slots, so two same-kind events never stack on top of
+    // each other. Rejection sampling keeps placed entries apart.
+    const rand = mulberry32(hashString(`${loc.id}:scene-activities`));
     /** @type {{ x: number, y: number }[]} */
-    const used = [];
-    entries.forEach((entry, index) => {
+    const placed = [];
+    entries.forEach((entry) => {
       let point = null;
-      for (let step = 0; step < slots.length; step += 1) {
-        const slot = slots[(index + step) % slots.length];
-        if (used.every((other) => Math.abs(other.x - slot[0]) >= 18)) {
-          point = { x: slot[0], y: slot[1] };
-          break;
+      for (let attempt = 0; attempt < 12 && !point; attempt += 1) {
+        const candidate = { x: 16 + rand() * 68, y: 34 + rand() * 26 };
+        if (
+          placed.every(
+            (other) =>
+              Math.abs(other.x - candidate.x) >= 20 ||
+              Math.abs(other.y - candidate.y) >= 16,
+          )
+        ) {
+          point = candidate;
         }
       }
       if (!point) {
-        point = { x: 28 + ((index * 22) % 44), y: 40 + (index % 2) * 10 };
+        point = { x: 16 + (placed.length * 22) % 68, y: 36 + (placed.length % 2) * 14 };
       }
-      used.push(point);
+      placed.push(point);
 
       const button = document.createElement('button');
       button.type = 'button';

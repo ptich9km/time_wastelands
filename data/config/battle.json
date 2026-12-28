@@ -273,6 +273,10 @@
     "support": {
       "approach": true,
       "preferZone": "torso"
+    },
+    "guard": {
+      "approach": false,
+      "preferZone": "torso"
     }
   },
   "spawn": {

@@ -271,6 +271,9 @@ export const ParticipantSchema = z.object({
   side: z.enum(['player', 'enemy']).optional(),
   // v0.6-LAN: sequential player turns mark each participant as done.
   turnDone: z.boolean().optional(),
+  // v1.89: escape progress. Round-end turns spent inside the escape zone
+  // (leftmost column); reaching ESCAPE_ROUNDS ends the battle as 'fled'.
+  escapeProgress: z.number().int().min(0).optional(),
   // v0.6-LAN: set when the participant's last battle socket closes; cleared by
   // a reconnect. The host may skip this actor after a short timeout.
   disconnectedAt: z.string().optional(),

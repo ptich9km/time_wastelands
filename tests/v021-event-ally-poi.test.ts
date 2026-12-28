@@ -1,7 +1,7 @@
 // v0.21: the stalker ambush activity brings a friendly NPC, and ordinary
 // locations materialize searchable points of interest.
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import path from 'node:path';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type Database from 'better-sqlite3';
@@ -12,6 +12,7 @@ import { activityRoutes } from '../server/api/activities';
 import { poiRoutes } from '../server/api/poi';
 import { getActivity } from '../server/db/activity-repo';
 import { createActivityFromTemplate } from '../server/game/world/activities';
+import { getPatrolMob } from '../server/game/entities/faction';
 import { ensureLocationPois } from '../server/game/world/poi';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
@@ -49,28 +50,80 @@ describe('v0.21 event ally', () => {
   });
 
   it('puts a friendly stalker on the player side of the ambush activity', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.9);
+    try {
+      const template = gameData.activities!.templates.find(
+        (entry) => entry.id === 'solo_stalker_ambush',
+      )!;
+      const location = gameData.world.locations.find((entry) => entry.id === 'coal_pit')!;
+      const activity = createActivityFromTemplate(db, template, location);
+
+      const res = await app.inject({
+        method: 'POST',
+        url: `/api/activities/${activity.id}/join`,
+        payload: { lang: 'ru' },
+      });
+      expect(res.statusCode).toBe(200);
+      const battle = res.json().battle;
+      const ally = battle.participants.find(
+        (participant: { refId: string; side?: string }) =>
+          participant.refId === 'stalker_ally',
+      );
+      expect(ally).toBeTruthy();
+      expect(ally.side).toBe('player');
+      expect(ally.kind).toBe('mob');
+      expect(battle.turnOrder).toContain(ally.id);
+      expect(getActivity(db, activity.id)?.status).toBe('claimed');
+      // v1.93: not a trap roll — no trap line in the opening log.
+      expect(battle.log.some((entry: { text?: string }) => entry.text?.includes('ловушк'))).toBe(false);
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  it('v1.93: a trapped rescue has no ally, extra enemies and a trap log line', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.1);
+    try {
+      const template = gameData.activities!.templates.find(
+        (entry) => entry.id === 'solo_stalker_ambush',
+      )!;
+      const location = gameData.world.locations.find((entry) => entry.id === 'coal_pit')!;
+      const activity = createActivityFromTemplate(db, template, location);
+
+      const res = await app.inject({
+        method: 'POST',
+        url: `/api/activities/${activity.id}/join`,
+        payload: { lang: 'ru' },
+      });
+      expect(res.statusCode).toBe(200);
+      const battle = res.json().battle;
+      expect(
+        battle.participants.some(
+          (participant: { refId: string }) => participant.refId === 'stalker_ally',
+        ),
+      ).toBe(false);
+      // mock 0.1 also rolls the 1-16 pack at materialization → 1, trap adds
+      // trapExtraMobs 2 → 3 enemies, within the 1-16 event cap.
+      const enemies = battle.participants.filter(
+        (participant: { kind: string }) => participant.kind === 'mob',
+      );
+      expect(enemies.length).toBe(3);
+      expect(
+        battle.log.some((entry: { text?: string }) => entry.text?.includes('ловушк')),
+      ).toBe(true);
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  it('v1.93: the ally holds ground (guard profile never retreats or advances)', () => {
     const template = gameData.activities!.templates.find(
       (entry) => entry.id === 'solo_stalker_ambush',
     )!;
-    const location = gameData.world.locations.find((entry) => entry.id === 'coal_pit')!;
-    const activity = createActivityFromTemplate(db, template, location);
-
-    const res = await app.inject({
-      method: 'POST',
-      url: `/api/activities/${activity.id}/join`,
-      payload: { lang: 'ru' },
-    });
-    expect(res.statusCode).toBe(200);
-    const battle = res.json().battle;
-    const ally = battle.participants.find(
-      (participant: { refId: string; side?: string }) =>
-        participant.refId === 'stalker_ally',
-    );
-    expect(ally).toBeTruthy();
-    expect(ally.side).toBe('player');
-    expect(ally.kind).toBe('mob');
-    expect(battle.turnOrder).toContain(ally.id);
-    expect(getActivity(db, activity.id)?.status).toBe('claimed');
+    expect(template.allyMobIds).toContain('stalker_ally');
+    const stalker = getPatrolMob('stalker_ally');
+    expect(stalker?.ai).toBe('guard');
+    expect(gameData.battleConfig.ai.guard?.approach).toBe(false);
   });
 });
 

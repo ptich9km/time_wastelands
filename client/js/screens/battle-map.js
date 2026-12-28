@@ -111,6 +111,7 @@ import { statBuffed, statDebuffed } from '../item-stats.js';
  * @property {string} [side]
  * @property {boolean} [turnDone]
  * @property {string} [disconnectedAt]
+ * @property {number} [escapeProgress]
  * @property {number} [psi]
  * @property {number} [psiMax]
  * @property {Record<string, number>} [abilityCooldowns]
@@ -971,7 +972,6 @@ export async function renderBattleMap(container, battleId, options = {}) {
     reload: 'battle_reload',
     aim: 'battle_aim',
     tactical: 'battle_tactical',
-    flee: 'battle_flee',
     end_turn: 'battle_endturn',
   };
   const BUTTON_GROUPS = [
@@ -1148,7 +1148,6 @@ export async function renderBattleMap(container, battleId, options = {}) {
           </label>
           <div class="battle-character-actions">
             <button class="battle-mute-btn battle-card-tool battle-card-tactical" type="button" data-action="tactical" title="${t('ui.battle.button.tactical')}" aria-label="${t('ui.battle.button.tactical')}"><img class="battle-mute-icon" src="/assets/icons/ui/battle_tactical.png" alt=""></button>
-            <button class="battle-mute-btn battle-card-tool battle-card-flee" type="button" data-action="flee" title="${t('ui.battle.button.flee')}" aria-label="${t('ui.battle.button.flee')}"><img class="battle-mute-icon" src="/assets/icons/ui/battle_flee.png" alt=""></button>
             <button class="battle-mute-btn" type="button" title="${t('ui.battle.button.mute')}"><img class="battle-mute-icon" alt=""></button>
             <button class="btn btn-secondary battle-skip-btn" hidden><img class="ui-icon" src="/assets/icons/ui/skip_turn.png" alt="">${t('ui.battle.button.skip')}</button>
             <button class="btn btn-secondary battle-abandon-btn"><img class="ui-icon" src="/assets/icons/ui/leave_battle.png" alt="">${t('ui.battle.button.abandon')}</button>
@@ -2129,7 +2128,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         : state.status === 'defeat'
           ? 'battle.log.defeat'
           : state.status === 'fled'
-            ? 'battle.log.flee_success'
+            ? 'battle.log.escape_success'
             : null;
     if (bannerKey) {
       bannerEl.hidden = false;
@@ -2165,7 +2164,11 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
                 ? t('ui.battle.mode.ability')
                 : state.context?.missionStealth
                   ? t('ui.battle.stealth.hint')
-                  : '';
+                  : state.status === 'active' && player && player.hex?.q === 0
+                    ? t('ui.battle.escape.hint', {
+                        progress: String(player.escapeProgress ?? 0),
+                      })
+                    : '';
 
     const pendingTarget =
       ui.pendingTarget && state.participants.find((p) => p.id === ui.pendingTarget && p.hp > 0);
@@ -2249,7 +2252,6 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
             (player?.psi ?? 0) >= ability.costPsi &&
             (player?.abilityCooldowns?.[ability.id] ?? 0) === 0,
         ),
-      flee: active && player?.position === 'run',
       tactical: active,
       end_turn: active,
     };
@@ -2314,10 +2316,6 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
           ui.tactical ? 'ui.battle.button.tactical_off' : 'ui.battle.button.tactical',
         );
         btn.setAttribute('aria-pressed', String(ui.tactical));
-      } else if (action === 'flee') {
-        btn.title = btn.disabled
-          ? t('ui.battle.button.disabled')
-          : t('ui.battle.button.flee');
       } else if (action === 'shoot' && playerArmBroken) {
         btn.title = t('battle.error.arm_broken');
       } else if (action === 'flare') {
@@ -3065,8 +3063,6 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         return t('ui.battle.plan.aim');
       case 'setStance':
         return t(`ui.battle.position.${action.stance}`);
-      case 'flee':
-        return t('ui.battle.button.flee');
       default:
         return action.type;
     }
@@ -3159,10 +3155,11 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     if (action.type !== 'endTurn') disarmEndTurn();
     if (!ui.state || ui.state.status !== 'active') return false;
     // v0.17: tactical mode collects the whole plan locally and submits it in
-    // one batch. Flee stays immediate because it ends the battle.
+    // one batch. v1.89: there is no flee action any more — escape happens
+    // through endTurn inside the escape zone (server-side).
     if (ui.tactical) {
       if (action.type === 'endTurn') return executePlan(true);
-      if (action.type !== 'flee') return queuePlannedAction(action);
+      return queuePlannedAction(action);
     }
     // The enemy turn is resolved on the server before the update is broadcast;
     // this hint is visible only during that short round trip.
@@ -4055,7 +4052,6 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       if (btn.disabled) return;
       const action = btn.dataset.action;
       if (action === 'tactical') toggleTactical(btn);
-      else if (action === 'flee') void doAction({ type: 'flee' });
     });
   }
 
@@ -4121,9 +4117,6 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         break;
       case 'tactical':
         toggleTactical(/** @type {HTMLButtonElement} */ (btn));
-        break;
-      case 'flee':
-        doAction({ type: 'flee' });
         break;
       case 'end_turn':
         doAction({ type: 'endTurn' });

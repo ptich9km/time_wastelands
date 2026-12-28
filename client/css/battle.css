@@ -107,6 +107,14 @@ body:has(.battle-screen) .battle-map-svg {
   stroke-dasharray: 6 4;
 }
 
+/* v1.89: the escape zone (leftmost column). Stand here for two round-end
+   turns to leave the fight; the dashed green edge marks the safe exit. */
+.battle-map-svg .hex.escape-zone {
+  stroke: #5aa56a;
+  stroke-dasharray: 5 4;
+  stroke-width: 1.5;
+}
+
 /* A telegraphed enemy action marks the hexes it will hit next turn. */
 @keyframes ability-danger {
   0%, 100% { fill: #7a241c; fill-opacity: 0.38; stroke: #c84a32; stroke-width: 2; }

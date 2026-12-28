@@ -16,6 +16,7 @@ import {
   ensureWorldActivities,
 } from '../game/world/activities';
 import { startBattle, type StartBattleError } from '../game/battle/service';
+import { EVENT_PACK_MAX } from '../game/world/pack-size';
 import type { Lang } from '../i18n';
 import { isSafeZoneLocation } from '../game/world/safe-zone';
 
@@ -150,18 +151,28 @@ export async function activityRoutes(app: FastifyInstance): Promise<void> {
         return reply.status(409).send({ error: 'activity_claimed' });
       }
       const lang = resolveLang(req.body, req.query);
-      const mobIds = activityMobs(claimed.mobIds, claimed.packSize);
       const template = (app.gameData.activities?.templates ?? []).find(
         (entry) => entry.id === claimed.templateId,
       );
+      // v1.93: a "rescue" may be fake (template.trapChance). A trapped
+      // activity has no allies and a few extra enemies waiting in cover.
+      const trapChance = template?.trapChance ?? 0;
+      const trapped = trapChance > 0 && Math.random() < trapChance;
+      const packSize = trapped
+        ? Math.min(EVENT_PACK_MAX, claimed.packSize + (template?.trapExtraMobs ?? 2))
+        : claimed.packSize;
+      const mobIds = activityMobs(claimed.mobIds, packSize);
       const started = startBattle({
         db: app.db,
         gameData: app.gameData,
         character,
         mobIds,
-        allyIds: template?.allyMobIds ?? [],
+        allyIds: trapped ? [] : template?.allyMobIds ?? [],
+        openingLog: trapped
+          ? { key: 'battle.log.activity_trap' }
+          : undefined,
         lang,
-        maxMobs: 8,
+        maxMobs: EVENT_PACK_MAX,
         skipLevelCheck: true,
       });
       if (!started.ok) {

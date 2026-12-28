@@ -1474,6 +1474,9 @@ export function hexRender(container, params) {
     // Hex layer.
     for (const { hex, key, corners } of hexes) {
       const classes = ['hex'];
+      // v1.89: the leftmost column is the escape zone — stand there for two
+      // round-end turns to leave the fight.
+      if (hex.q === 0) classes.push('escape-zone');
       const obstacle = obstacleByKey.get(key);
       if (obstacle) classes.push(`obstacle-${obstacle.type}`);
       if (highlight.reachable?.has(key)) classes.push('reachable');

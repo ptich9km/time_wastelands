@@ -7199,26 +7199,6 @@ img.faction-card-icon {
   cursor: default;
 }
 
-.nearby-brief {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--border);
-}
-
-.nearby-brief-line {
-  margin: 0;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10.5px;
-  line-height: 1.35;
-  color: #b6aa9b;
-}
-
-.nearby-brief-event {
-  color: #d4a62a;
-}
-
 .nearby-dot {
   display: inline-block;
   width: 8px;
@@ -8678,6 +8658,12 @@ img.faction-card-icon {
 
 .battle-map-svg .participant.ally .player-sprite {
   filter: drop-shadow(0 0 3px rgba(90, 139, 90, 0.8));
+}
+
+/* v1.93: a green glow at the ally's feet so friend vs foe is obvious. */
+.battle-map-svg .participant.ally .token-shadow {
+  fill: rgba(96, 200, 96, 0.85);
+  filter: blur(1.6px) drop-shadow(0 0 5px rgba(96, 200, 96, 0.9));
 }
 
 .battle-participant.current-turn .battle-participant-text::before {
@@ -14467,45 +14453,6 @@ body .nearby-panel .nearby-help-icon {
   object-fit: contain;
   image-rendering: auto;
 }
-.nearby-opportunities {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  margin: 0;
-}
-.nearby-opportunity {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 1px 5px 1px 3px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.25);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  line-height: 1.35;
-  white-space: nowrap;
-  cursor: help;
-}
-.nearby-opportunity.opportunity-fight {
-  color: #ffab8d;
-  border-color: rgba(208, 106, 88, 0.45);
-}
-.nearby-opportunity.opportunity-trader {
-  color: #e8cb5c;
-  border-color: rgba(224, 195, 65, 0.4);
-}
-.nearby-opportunity.opportunity-miner {
-  color: #9cc7d8;
-  border-color: rgba(111, 168, 220, 0.4);
-}
-.nearby-opportunity-icon {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  object-fit: contain;
-  image-rendering: auto;
-}
 .nearby-confirm {
   gap: 4px;
   padding-top: 2px;
@@ -18253,3 +18200,75 @@ body .shop-screen .shop-table .shop-row .shop-lots-list {
 .inv-dismantle-qty {
   width: 62px;
 }
+
+/* v1.92: the docked local chat inside the "Окружение" rail panel —
+   a 340x250 block on top of the player list. The standalone chat screen
+   is gone; the topbar no longer carries a chat button. */
+.chat-tabs { display: flex; gap: 4px; }
+.chat-tab {
+  padding: 2px 8px;
+  border: 1px solid var(--border, #5a4a34);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.9em;
+}
+.chat-tab.active { background: #6b543a; color: #f2e4c8; }
+.nearby-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  height: 250px;
+  border: 1px solid var(--border, #5a4a34);
+  background: rgba(0, 0, 0, 0.25);
+  padding: 6px;
+}
+.nearby-chat-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nearby-chat-messages { display: flex; flex-direction: column; gap: 2px; }
+.nearby-chat-messages[hidden] { display: none; }
+.chat-row { padding: 1px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.chat-row-head { display: flex; justify-content: space-between; gap: 8px; }
+.chat-row-head strong { font-size: 0.9em; }
+.chat-row-time { opacity: 0.6; font-size: 0.8em; }
+.chat-row-body { margin: 1px 0 0; font-size: 0.9em; }
+.chat-bot .chat-row-body { color: #9fc39f; font-style: italic; }
+.chat-transit { opacity: 0.65; font-style: italic; }
+.chat-link {
+  border: none;
+  background: none;
+  color: #e8c87a;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  font: inherit;
+}
+.chat-form { display: flex; gap: 6px; }
+.chat-form .chat-input { flex: 1; min-width: 0; }
+/* v1.92: compact image send button instead of a text button. */
+.chat-form .chat-send {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.chat-form .chat-send .chat-send-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.chat-form .chat-send:active .chat-send-icon { transform: scale(0.92); }
+.chat-error { color: #e08a7a; margin: 0; font-size: 0.85em; }
+/* The row a chat link points at flashes briefly. */
+.nearby-row.chat-link-flash { outline: 2px solid #e8c87a; }

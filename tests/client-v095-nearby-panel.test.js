@@ -10,6 +10,8 @@ vi.mock('../client/js/api.js', () => ({
   getDictionary: vi.fn(),
   getFactionState: vi.fn(),
   getLocation: vi.fn(),
+  getChat: vi.fn(),
+  sendChat: vi.fn(),
   attackLocationActor: vi.fn(),
   attackWorldAgent: vi.fn(),
   joinBattle: vi.fn(),
@@ -169,6 +171,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   document.body.innerHTML = '<div id="root"></div>';
   api.getFactionState.mockResolvedValue({ status: 200, data: { factions: [] } });
+  api.getChat.mockResolvedValue({ status: 200, data: { messages: [] } });
 });
 
 afterEach(() => {
@@ -180,7 +183,7 @@ afterEach(() => {
 });
 
 describe('v0.95 compact nearby panel', () => {
-  it('polls more often and renders dense one-line role rows with opportunity chips', async () => {
+  it('polls more often and renders dense one-line role rows (chat replaced the chips)', async () => {
     expect(NEARBY_REFRESH_MS).toBe(3_000);
     const loc = baseLoc();
     await renderNearbyPanel(loc, { refreshMs: 0 });
@@ -199,24 +202,9 @@ describe('v0.95 compact nearby panel', () => {
     expect(roleTexts).toContain(t('ui.location.players.role.corsair'));
     expect(roleTexts).toContain(t('ui.location.players.role.raider'));
 
-    const opportunities = [...document.querySelectorAll('.nearby-opportunity')];
-    expect(opportunities.map((chip) => chip.dataset.opportunity)).toEqual([
-      'fight',
-      'trader',
-      'miner',
-    ]);
-    expect(opportunities[0].textContent).toBe(
-      t('ui.location.players.opportunity.fight', { n: 2 }),
-    );
-    expect(opportunities[0].getAttribute('title')).toBe(
-      t('ui.location.role_hint.raider'),
-    );
-    expect(opportunities[1].textContent).toBe(
-      t('ui.location.players.opportunity.trader', { n: 2 }),
-    );
-    expect(opportunities[2].textContent).toBe(
-      t('ui.location.players.opportunity.miner', { n: 2 }),
-    );
+    // v1.92: the chips are gone — the chat dock replaced them at the top.
+    expect(document.querySelectorAll('.nearby-opportunity')).toHaveLength(0);
+    expect(document.querySelector('.nearby-chat')).toBeTruthy();
 
     const traderRow = rows.find((row) =>
       row.textContent.includes(t('actor.name.1')),
@@ -238,7 +226,7 @@ describe('v0.95 compact nearby panel', () => {
     expect(CSS).toMatch(/\.nearby-list \{[\s\S]*?gap: 2px;[\s\S]*?max-height: min\(40vh, 320px\);/);
     expect(CSS).toMatch(/body \.nearby-panel \.nearby-row \{[\s\S]*?grid-template-columns: 20px minmax\(0, 1fr\) 18px auto;[\s\S]*?min-height: 24px;/);
     expect(CSS).toMatch(/\.nearby-role\.role-trader \{/);
-    expect(CSS).toMatch(/\.nearby-opportunity\.opportunity-fight \{/);
+    expect(CSS).toMatch(/\.nearby-chat \{[\s\S]*?width: 100%;[\s\S]*?height: 250px;/);
   });
 
   it('opens an actor trader trade modal and buys ammo/medicine', async () => {

@@ -33,6 +33,22 @@ const tradeUpdateListeners = [];
 /** @type {Array<(result: TradeResult) => void>} */
 const tradeResultListeners = [];
 
+/** @typedef {{ id: number|null, channel: 'local'|'faction', locationId?: string|null, factionId?: string|null, fromCharacterId: number|null, fromName?: string|null, fromNameKey?: string|null, body?: string|null, createdAt: string, bot?: { template: string, params: Record<string, string|number> } | null, link?: { characterId?: number, name?: string } | null }} ChatMessage */
+/** @type {Array<(message: ChatMessage) => void>} */
+const chatListeners = [];
+
+/**
+ * @param {(message: ChatMessage) => void} handler
+ * @returns {() => void} unsubscribe
+ */
+export function onChat(handler) {
+  chatListeners.push(handler);
+  return () => {
+    const index = chatListeners.indexOf(handler);
+    if (index >= 0) chatListeners.splice(index, 1);
+  };
+}
+
 /**
  * @param {(offer: InterludeOffer) => void} handler
  * @returns {() => void} unsubscribe
@@ -157,6 +173,9 @@ function connect() {
     }
     if (message?.type === 'trade:result' && message.result) {
       emitTradeResult(message.result);
+    }
+    if (message?.type === 'chat' && message.message) {
+      for (const handler of chatListeners) handler(message.message);
     }
   });
   ws.addEventListener('close', () => {

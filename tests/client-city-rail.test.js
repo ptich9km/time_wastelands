@@ -9,6 +9,8 @@ import path from 'node:path';
 vi.mock('../client/js/api.js', () => ({
   getDictionary: vi.fn(),
   getFactionState: vi.fn(),
+  getChat: vi.fn(),
+  sendChat: vi.fn(),
   setHomeCity: vi.fn(),
   patrolCity: vi.fn(),
 }));
@@ -76,6 +78,7 @@ beforeEach(() => {
     status: 200,
     data: { factions: [] },
   });
+  api.getChat.mockResolvedValue({ status: 200, data: { messages: [] } });
 });
 
 afterEach(() => {
@@ -84,7 +87,7 @@ afterEach(() => {
 });
 
 describe('v0.90 city rail card', () => {
-  it('pins the city card directly under the nearby characters panel', async () => {
+  it('pins the docked chat as the first block of the rail (city card left the rail)', async () => {
     await renderNearbyPanel(cityLoc(), { onBattle: vi.fn() });
     await settle();
 
@@ -92,18 +95,18 @@ describe('v0.90 city rail card', () => {
     expect(slot).toBeTruthy();
     const children = [...slot.children].map((child) => child.className);
     expect(children[0]).toContain('nearby-panel');
-    expect(children[1]).toContain('city-rail-panel');
-    expect(slot.querySelector('.nearby-panel + .city-rail-panel')).toBeTruthy();
+    // v1.92: the rail carries only the nearby panel — chat dock and players.
+    // The city prosperity card is no longer appended here.
+    expect(children).toHaveLength(1);
+    expect(slot.querySelector('.nearby-chat')).toBeTruthy();
+    expect(slot.querySelector('.city-rail-panel')).toBeNull();
     expect(document.querySelector('.location-actions .city-panel')).toBeNull();
-
-    expect(slot.querySelector('.city-meter-prosperity')?.textContent).toContain('55%');
-    expect(slot.querySelector('.city-meter-crime')?.textContent).toContain('20%');
-    expect(slot.querySelector('.city-good-chip')?.textContent).toContain(
-      t('item.resin.name'),
-    );
   });
 
   it('uses native-size art icons for city meters, goods and nearby rows', async () => {
+    document.body.append(
+      buildCityPanel(cityLoc({ actors: [] }), { onBattle: vi.fn() }),
+    );
     await renderNearbyPanel(
       cityLoc({
         actors: [
@@ -143,9 +146,9 @@ describe('v0.90 city rail card', () => {
     expect(css).toMatch(/\.nearby-attack-icon \{[\s\S]*?width: 24px;[\s\S]*?height: 24px;/);
   });
 
-  it('settles the home city in place without leaving the rail', async () => {
+  it('settles the home city in place from the city card (robot dialog context)', async () => {
     const loc = cityLoc();
-    await renderNearbyPanel(loc, { onBattle: vi.fn() });
+    document.body.append(buildCityPanel(loc, { onBattle: vi.fn() }));
     await settle();
     expect(api.setHomeCity).not.toHaveBeenCalled();
 
@@ -167,9 +170,9 @@ describe('v0.90 city rail card', () => {
     );
   });
 
-  it('starts a patrol from the pinned city card', async () => {
+  it('starts a patrol from the city card', async () => {
     const onBattle = vi.fn();
-    await renderNearbyPanel(cityLoc(), { onBattle });
+    document.body.append(buildCityPanel(cityLoc(), { onBattle }));
     await settle();
     api.patrolCity.mockResolvedValue({
       status: 201,
@@ -185,7 +188,7 @@ describe('v0.90 city rail card', () => {
   });
 
   it('shows patrol errors in the card when there is no crime', async () => {
-    await renderNearbyPanel(cityLoc(), { onBattle: vi.fn() });
+    document.body.append(buildCityPanel(cityLoc(), { onBattle: vi.fn() }));
     await settle();
     api.patrolCity.mockResolvedValue({ status: 400, data: { error: 'no_crime' } });
     document.querySelector('.city-patrol-btn').click();

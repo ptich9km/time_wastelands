@@ -290,10 +290,6 @@ function facingToward(from: HexCoord, to: HexCoord): number | null {
   return index >= 0 ? index : null;
 }
 
-function aliveMobs(state: BattleState): Participant[] {
-  return state.participants.filter((p) => p.kind === 'mob' && p.hp > 0 && sideOf(p) === 'enemy');
-}
-
 /** Sum of `payload.hitBonus` of all active aim effects. */
 export function aimBonusFor(effects: Effect[]): number {
   return effects
@@ -970,6 +966,19 @@ function checkBattleEnd(
   }
 }
 
+// v1.89: escape mechanic. The leftmost column of the battlefield is the
+// escape zone; a player-controlled participant who ends ESCAPE_ROUNDS turns
+// there leaves the fight as 'fled'.
+export const ESCAPE_ROUNDS = 2;
+
+function isPlayerControlled(p: Participant): boolean {
+  return p.kind === 'player';
+}
+
+export function inEscapeZone(hex: HexCoord): boolean {
+  return hex.q === 0;
+}
+
 export function applyAction(params: {
   state: BattleState;
   action: Action;
@@ -1049,6 +1058,10 @@ export function applyAction(params: {
       player.ap -= cost;
       player.hex = { ...action.to };
       if (facing !== null) player.facing = facing;
+      // v1.89: stepping out of the escape zone resets the escape counter.
+      if (isPlayerControlled(player) && !inEscapeZone(player.hex)) {
+        player.escapeProgress = 0;
+      }
       push('info', t('battle.log.move', lang, { q: action.to.q, r: action.to.r }));
       break;
     }
@@ -2801,22 +2814,33 @@ export function applyAction(params: {
     }
 
     case 'flee': {
-      if (player.position !== 'run') return { ok: false, error: 'cannot_flee' };
-      const maxMobAgi = aliveMobs(next).reduce((max, p) => Math.max(max, p.stats.agi), 0);
-      const chance = clamp(40 + (player.stats.agi - maxMobAgi) * 2, 10, 90);
-      if (rng() * 100 < chance) {
-        next.status = 'fled';
-        next.result = 'fled';
-        next.phase = 'finished';
-        push('flee', t('battle.log.flee_success', lang));
-      } else {
-        // The mobs' free attack is stage 5e; 5d only logs the failure.
-        push('info', t('battle.log.flee_fail', lang));
-      }
-      break;
+      // v1.89: the flee button is gone. Leaving the fight is earned by
+      // reaching the escape zone and waiting (see the endTurn case), so a
+      // direct flee action is always rejected.
+      return { ok: false, error: 'cannot_flee' };
     }
 
     case 'endTurn': {
+      // v1.89: escaping the fight means standing in the escape zone (the
+      // leftmost column) for ESCAPE_ROUNDS round-end turns. Each turn inside
+      // the zone advances the counter; leaving it resets the progress. The
+      // second consecutive turn inside the zone ends the battle as 'fled'.
+      if (isPlayerControlled(player)) {
+        if (inEscapeZone(player.hex)) {
+          const progress = (player.escapeProgress ?? 0) + 1;
+          player.escapeProgress = progress;
+          if (progress >= ESCAPE_ROUNDS) {
+            next.status = 'fled';
+            next.result = 'fled';
+            next.phase = 'finished';
+            push('flee', t('battle.log.escape_success', lang));
+            break;
+          }
+          push('info', t('battle.log.escape_wait', lang, { progress: String(progress) }));
+        } else {
+          player.escapeProgress = 0;
+        }
+      }
       // v0.6-LAN: players act sequentially. Only when every living player has
       // ended the round do the mobs get control.
       player.turnDone = true;

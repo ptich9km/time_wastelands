@@ -663,7 +663,9 @@ export function decideMobAction(params: {
     return losStep ? { type: 'move', to: losStep } : { type: 'wait' };
   }
 
-  // 4. Approach the player.
+  // 4. Approach the player. The guard profile never advances: it holds its
+  // ground and shoots whatever walks into range (v1.93, activity allies).
+  if (!profile.approach) return { type: 'wait' };
   if (mob.ap < moveCost) return { type: 'wait' };
   const reachable = reachableHexes({
     from: mob.hex,

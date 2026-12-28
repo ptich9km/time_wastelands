@@ -1117,6 +1117,26 @@ export async function getAchievements() {
   return { status: res.status, data };
 }
 
+// v1.90: player chat (local and faction channels).
+/** @param {string} channel @param {number} [limit] */
+export async function getChat(channel, limit = 50) {
+  const params = new URLSearchParams({ channel, limit: String(limit) });
+  const res = await fetch(`/api/chat?${params.toString()}`);
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/** @param {string} channel @param {string} body */
+export async function sendChat(channel, body) {
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ channel, body }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function getFeed() {
   const res = await fetch('/api/feed');
   const data = await res.json().catch(() => null);

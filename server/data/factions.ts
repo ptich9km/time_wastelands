@@ -217,6 +217,9 @@ export const PATROL_MOBS: Record<string, Mob> = {
     hp: 65,
     hpBonus: npcHpBonus(65, npcEndForLevel(4, 'normal')),
     level: 4,
+    // v1.93: holds its position (never retreats or advances) instead of
+    // kiting across the field like an aggressive ranged mob.
+    ai: 'guard',
     tags: ['human', 'faction_npc', 'ally'],
   },
   soviet_patrol: patrolMob(

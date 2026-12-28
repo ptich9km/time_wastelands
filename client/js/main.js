@@ -89,7 +89,8 @@ import {
  * @typedef {'auth' | 'select' | 'create' | 'character' | 'map' | 'location'
  *   | 'inventory' | 'shop' | 'bank' | 'contracts' | 'craft' | 'dungeon'
  *   | 'dungeon-result' | 'missions' | 'faction' | 'quests'
- *   | 'lobby' | 'battle-map' | 'feed' | 'expeditions' | 'leaderboard' | 'achievements'
+ *   | 'lobby' | 'battle-map' | 'feed' | 'expeditions' | 'leaderboard'
+ *   | 'achievements'
  *   | 'parental_control'} ScreenName
  */
 

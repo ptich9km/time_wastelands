@@ -110,6 +110,8 @@ export const ACTION_RATE_LIMITS = {
   craft: { limit: 30, windowMs: 10_000 },
   inventory: { limit: 40, windowMs: 10_000 },
   trade: { limit: 30, windowMs: 10_000 },
+  // v1.90: chat flooding guard — 10 messages per minute per session.
+  chat: { limit: 10, windowMs: 60_000 },
 } satisfies Record<string, ActionLimit>;
 
 export type ActionScope = keyof typeof ACTION_RATE_LIMITS;
@@ -129,6 +131,7 @@ export function actionScopeForPath(method: string, path: string): ActionScope | 
   if (path.startsWith('/api/craft')) return 'craft';
   if (path.startsWith('/api/inventory')) return 'inventory';
   if (/^\/api\/(agents|actors)\/[^/]+\/trade/.test(path)) return 'trade';
+  if (path === '/api/chat') return 'chat';
   return null;
 }
 

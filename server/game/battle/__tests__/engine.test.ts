@@ -791,33 +791,44 @@ describe('applyAction: endTurn', () => {
 
 // --- flee ---
 
-describe('applyAction: flee', () => {
-  it('из run побег может удаться → status fled', () => {
+describe('applyAction: flee (v1.89 escape zone)', () => {
+  it('прямое действие flee всегда отклонено — кнопки больше нет', () => {
     const s = state((st) => {
       player(st).position = 'run';
     });
-    const res = act(s, { type: 'flee' }, [0]);
-    expect(res.ok).toBe(true);
-    if (!res.ok) return;
-    expect(res.newState.status).toBe('fled');
-    expect(res.newState.result).toBe('fled');
-    expect(res.newState.phase).toBe('finished');
-    expect(res.logEntries[0].type).toBe('flee');
+    expect(act(s, { type: 'flee' })).toMatchObject({ ok: false, error: 'cannot_flee' });
   });
 
-  it('провал побега → бой продолжается', () => {
+  it('два конца хода в зоне отступления (q = 0) дают status fled', () => {
     const s = state((st) => {
-      player(st).position = 'run';
+      player(st).hex = { q: 0, r: 3 };
     });
-    const res = act(s, { type: 'flee' }, [0.99]);
-    expect(res.ok).toBe(true);
-    if (!res.ok) return;
-    expect(res.newState.status).toBe('active');
-    expect(res.logEntries[0].type).toBe('info');
+    const first = act(s, { type: 'endTurn' });
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    expect(first.newState.status).toBe('active');
+    expect(first.newState.participants[0].escapeProgress).toBe(1);
+
+    first.newState.phase = 'player_turn';
+    first.newState.currentActorId = 'player';
+    first.newState.participants[0].turnDone = false;
+    const second = act(first.newState, { type: 'endTurn' });
+    expect(second.ok).toBe(true);
+    if (!second.ok) return;
+    expect(second.newState.status).toBe('fled');
+    expect(second.newState.result).toBe('fled');
+    expect(second.newState.phase).toBe('finished');
   });
 
-  it('не в run → cannot_flee', () => {
-    expect(act(state(), { type: 'flee' })).toMatchObject({ ok: false, error: 'cannot_flee' });
+  it('выход из зоны сбрасывает прогресс побега', () => {
+    const s = state((st) => {
+      player(st).hex = { q: 0, r: 3 };
+      player(st).escapeProgress = 1;
+    });
+    const res = act(s, { type: 'move', to: { q: 1, r: 3 } });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.newState.participants[0].escapeProgress).toBe(0);
   });
 });
 

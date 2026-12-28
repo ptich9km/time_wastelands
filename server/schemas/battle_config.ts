@@ -224,6 +224,9 @@ export const AiConfigSchema = z.object({
   skirmisher: AiProfileConfigSchema,
   pack: AiProfileConfigSchema,
   support: AiProfileConfigSchema,
+  // v1.93: hold-ground profile (activity allies) — never retreats, never
+  // advances; it only shoots what is already in range.
+  guard: AiProfileConfigSchema,
 });
 
 // Stage 10a-fix: pack size scales with the location's upper level bound.

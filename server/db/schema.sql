@@ -872,3 +872,20 @@ CREATE TABLE IF NOT EXISTS parental_control_history (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_pc_history_account ON parental_control_history(account_id, id);
+
+-- v1.90: player chat. Human messages persist per channel with a global cap;
+-- AI-bot chatter is relayed live over /ws/player and never stored. The
+-- guild_id column is reserved (unused since the guild channel was cut).
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  channel TEXT NOT NULL CHECK (channel IN ('local', 'faction', 'guild')),
+  location_id TEXT NULL,
+  faction_id TEXT NULL,
+  guild_id TEXT NULL,
+  from_character_id INTEGER NULL,
+  from_name TEXT NULL,
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_chat_messages_scope
+  ON chat_messages(channel, location_id, faction_id, id);

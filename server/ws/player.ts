@@ -58,6 +58,24 @@ export interface TradeResultPush {
   reason?: string;
 }
 
+// v1.90: one chat line pushed to every connected recipient. `body` carries
+// human text as-is; bot lines carry a template id + params instead, so the
+// client renders them in the viewer's language.
+export interface ChatMessagePush {
+  id: number | null;
+  channel: 'local' | 'faction';
+  locationId?: string | null;
+  factionId?: string | null;
+  fromCharacterId: number | null;
+  fromName?: string | null;
+  fromNameKey?: string | null;
+  body?: string | null;
+  createdAt: string;
+  bot?: { template: string; params: Record<string, string | number> } | null;
+  /** Clickable `{player}` target for bot lines (help calls, threats). */
+  link?: { characterId?: number; name?: string } | null;
+}
+
 type OutgoingMessage =
   | { type: 'hello'; characterId: number }
   | { type: 'interlude'; offer: unknown }
@@ -65,6 +83,7 @@ type OutgoingMessage =
   | { type: 'lobby:invite'; invite: LobbyInvitePush }
   | { type: 'trade:update'; session: TradeSessionPush }
   | { type: 'trade:result'; result: TradeResultPush }
+  | { type: 'chat'; message: ChatMessagePush }
   | { type: 'pong' };
 
 /** How often a connected character is checked for a new card. */
