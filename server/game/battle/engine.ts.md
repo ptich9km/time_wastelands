@@ -1,0 +1,31 @@
+# engine.ts
+
+Stage 5d: the battle action engine — pure and immutable: `structuredClone` in,
+new state out, RNG injected, **never touches the DB**. All numbers (AP costs,
+config, skills, perks) arrive as arguments; `service.ts` is the only place that
+reads skills/perks/config and passes them in. AP costs come from battle.json
+`apCosts` copied into `BattleState.apCosts` — no local AP table.
+
+Exports:
+- `aimBonusFor(effects)` — flat bonus from aim effects.
+- `shootChance(params)` — full hit-chance pipeline for a shot (weapon, distance,
+  stance, zone, skills/perks passed in as `weaponSkillBonus` etc.).
+- `ESCAPE_ROUNDS = 2`, `inEscapeZone(hex)` — q=0 is the retreat zone; leaving
+  costs two round-end turns inside it; `flee` as an action always fails.
+- `applyAction(params): ActionResult` — one validated action for the current
+  actor (multi-player: `actorId`, defaults to the legacy host). Handles move,
+  shoot (targeted + ground), melee, stances, reload/ammo select, items, weapon
+  switch, abilities incl. telegraphs (damage/heal ×2; area telegraphs hit every
+  opposing-side participant, never the caster's side; NPC explosions DO hit
+  their own team), crates, forage, aim, endTurn/round advance. Side effects are
+  reported, not performed: `weaponCategoryHit`, `crateLoot`, `forageLoot` are
+  side channels the service turns into DB writes.
+- `runEnemyTurn(params)` — executes the AI's `decideMobAction` for all mobs,
+  rounds/phase transitions, movement trails recorded in `Participant.movePath`
+  with one `moveSeq` bump per moving turn (hex-render consumes each path once).
+- `battleVictoryXp(params)` — per-dead-enemy XP with elite/golden mults;
+  divided by `1 + missionScaleDelta` for overleveled mission repeats.
+- `battleHighlight(params)` — reachable/LOS hex sets for the client overlay.
+
+Defeat/loot settlement is NOT here: post-battle HP/XP/loot/ammo lives in
+`sync.ts` only.

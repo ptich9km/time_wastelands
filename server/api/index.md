@@ -1,0 +1,43 @@
+# server/api — companion docs
+
+Each entry documents the sibling `.ts` REST route module.
+
+- achievements.ts.md — achievements list with lazy unlock and reward payout.
+- abilities.ts.md — active-abilities API: unlocked list gated by level/profession/prerequisites, locked entries summarized.
+- actor.ts.md — attack generated location actors; nearby trader/miner trade.
+- activities.ts.md — scenario-master activities, GM token hook, join battle.
+- agents.ts.md — attack simulated world agents; advanced-agent trading; metrics.
+- auth.ts.md — register/login/logout, session guard, character context plumbing.
+- bank.ts.md — city bank deposit/withdraw preserving item instance state.
+- battle.ts.md — battle start (Arena), read, join/leave, PvP timeout, actions.
+- caravans.ts.md — intercept expiring high-tier shop offers as battles.
+- character.ts.md — legacy character payload, creation, stats, respec, rest/heal.
+- characters.ts.md — per-account character list, create, select, delete, portraits.
+- chat.ts.md — local/faction player chat send and history (push via /ws/player).
+- city.ts.md — city prosperity: home city, street patrol, mayor report.
+- contracts.ts.md — contract board: accept, claim rewards, abandon.
+- craft.ts.md — crafting list/action, timed job claim, workshop training.
+- dungeon.ts.md — classic dungeons and mine graphs: enter, move, retreat, exit.
+- expeditions.ts.md — procedural expedition board, room chain, 30-min cooldown.
+- faction.ts.md — membership, guilds, front tokens, blueprints, patrol attacks.
+- feed.ts.md — world chronicle and the lazy world heartbeat (ticks ride the poll).
+- garrison.ts.md — garrison assault and multi-room city sieges.
+- interludes.ts.md — interlude offers: current, choose (may start a battle), decline.
+- inventory.ts.md — inventory state, equip, drop, dismantle, repair, upgrades, plates, use.
+- lab.ts.md — Integral lab scroll shop bought with reputation and front tokens.
+- leaderboard.ts.md — server-wide leaderboard with AI-agent fallback.
+- library.ts.md — city library scroll shop for low-tier gear recipes.
+- lobby.ts.md — public lobby list, LAN invite URLs, player lobby invites.
+- missions.ts.md — enlistment-office operations, token store, office blueprints.
+- npc.ts.md — NPC dialogs/rumors, profession/guild enrichment, begging.
+- parental-control.ts.md — PIN-protected settings, challenge gating, passes.
+- perks.ts.md — perk tree state and taking perks.
+- poi.ts.md — search procedural points of interest: loot cache or ambush.
+- profession.ts.md — profession catalog, one-time choice and paid change.
+- quest.ts.md — quest list/start/abandon/claim with resolved objective targets.
+- shop.ts.md — shop catalog with live pricing, buy/sell, lots and buy orders.
+- skills.ts.md — read-only skill list with resolved bonuses.
+- teleports.ts.md — paid teleport network between graph-distant locations.
+- testing.ts.md — MCP-only test control routes (teleport, cooldowns, battles).
+- trade.ts.md — two-sided player trade window over /ws/player.
+- world.ts.md — world map, location screen and travel with arrival hazards.

@@ -1,0 +1,17 @@
+# map.js
+
+World map: open world rendering (every visible location drawn, travel still follows the road graph), place list with search/filter, BFS route preview, auto-walk that stops on battles/ambushes, zoom/pan, blockades and live markers.
+
+Exports:
+- `TYPE_ICONS`, `TRAVEL_TIME_MS` ({ road: 900, plain: 1500 — matches the server }), `FACTION_COLORS`, `MAP_FACTION_IDS`, `mapBaseSize(viewportHeight)` (field 980–2000 px, always larger than the viewport).
+- `travelWithProgress(progressEl, toId, name, baseTimeMs)` — animates the travel bar (forced reflow before the width transition), runs `travel()` and the delay concurrently, then on a battle result flashes a classified notice (blockade → ambush → golden → elite → generic) for 800 ms.
+- `renderMap(root, options)` — options: `onCharacter`, `onLocation` (required), `onQuests`, `onQuestsChanged`, `onTraveled(travelResult)`, `focusLocationId`, `initialState { filter, search }`, `onStateChange`.
+
+Rendering: terrain from `map-biomes`/`map-art` (deterministic decor), faction territory wash, illustrated art markers with faction flags, animated 4-frame pulse markers (160 ms per frame) for active services, plus static markers (battle/caravan/boss/teleport/event/quest). Zoom 1–16× multiplies the base size, keeping the world point under the cursor fixed; mouse drag pans and must not select. Sidebar: search + type/danger filter (persisted), detail panel, place list (type · levelRange · BFS distance or `no_route`), collapsible legend + always-visible legend bar.
+
+Travel: single step via context menu / panel button (`travelStep`, adjacency enforced client-side with `not_adjacent`); `startAutoRoute` walks the BFS path step by step, calling `onTraveled` and stopping when the server returns a battle/npcEncounter/ambush or the destination is reached. Right-click opens a context menu (travel / auto-route / close), clamped to the viewport.
+
+Gotchas:
+- `travelStep` errors: `active_dungeon_run` reuses the dungeon error key; others map to `ui.map.error.<code>`.
+- `traveling`/`autoRunning` flags gate all travel UI; markers re-render on every zoom/pan (HTML markers, not canvas).
+- `data.current` is updated from the travel reply (`toLocationId`), never assumed.

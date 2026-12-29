@@ -1,0 +1,35 @@
+# server/game/entities — companion docs
+
+- ability.ts.md — single gate for casting abilities: level/profession/psi/prerequisite locks.
+- armor-set.ts.md — set bonuses at 3/4/5 pieces, mixed-quality lowest-quality rule.
+- character-stats.ts.md — single loader for effective stats (gear + sets + food).
+- character.ts.md — creation rules, stat budget, portraits, derived stat recalc.
+- cooking.ts.md — cooking skill progression and auto-learning of rank-gated recipes.
+- craft.ts.md — crafting core: gates, instant/timed jobs, scroll consumption, batches.
+- derived-formulas.ts.md — canonical calcHpMax/calcApMax shared by players and NPCs.
+- dungeon.ts.md — dungeon/mine run lifecycle: enter, rooms, boss, completion, retreat.
+- faction-front.ts.md — front tokens wallet and faction heat with lazy per-game-day decay.
+- faction-support.ts.md — chance-based faction squad buff in open-world fights.
+- faction.ts.md — faction/guild data facade, patrol scaling, road encounters.
+- food-buffs.ts.md — single overwriting real-time food buff with lazy expiry.
+- lab-blueprints.ts.md — Integral lab one-use blueprints: tokens + circle rep purchase, id exclusion sets.
+- library-blueprints.ts.md — city library scrolls for tier 1-6 non-faction gear, army-tag price.
+- location-actor.ts.md — deterministic stub-player casts per location, respawn, actor-to-mob conversion.
+- military.ts.md — rank ladder derived from mission completions, idempotent perk grants.
+- mission-currency.ts.md — operation-token wallet: get/add/spend.
+- mission-store.ts.md — office supply store bought with operation tokens.
+- mission.ts.md — mission runs: acceptance, room progression, once-forever perk rewards.
+- npc-stats.ts.md — NPCs on the player stat system: END bands, hpBonus mapping, AP pool.
+- office-blueprints.ts.md — rotating office scrolls: combined money+token price, delete-on-restock.
+- outlaw.ts.md — murderer marking (1 h), attack-without-penalty rule, murder feed events.
+- perk.ts.md — perk availability/taking and full bonus aggregation.
+- portrait-image.ts.md — strict PNG data-URL portrait validation (128x128).
+- profession-rank.ts.md — points-derived profession rank ladder and grants.
+- profession.ts.md — profession lookup, bonuses, first choice and paid changes.
+- psi.ts.md — psi resource cap (15/21 per level) and clamping.
+- quest.ts.md — quest lifecycle, branch choices, progress hooks that never throw.
+- radiation.ts.md — radiation protection totals and per-minute damage (never kills).
+- regeneration.ts.md — online-only HP/psi regen tick with offline-time suppression.
+- respec.ts.md — paid stat/perk respec against creation baseline; auto perks stay.
+- skills.ts.md — skill pool, usage-driven growth curve, sheet view.
+- standing.ts.md — X4-style logarithmic faction standing, cap 40, progress mapping.

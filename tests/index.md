@@ -1,0 +1,273 @@
+# tests — index
+
+Companion docs for this directory:
+
+- `armor-angle.test.ts.md` — server battle: attacker facing, `getArmorAngle` classification and angle-scaled `armorAbsorb` (front/side/back multipliers).
+- `auth.test.ts.md` — REST/WS accounts and sessions: registration, throttling, six-character cap, per-character isolation, legacy mode, socket auth.
+- `burst.test.ts.md` — server battle: burst fire shot counts, accuracy penalty per shot, ammo/AP spending, early stop on death, mobs never burst.
+- `client-audio-weapons.test.js.md` — pure weapon/melee SFX mapping and on-disk melee sample assets.
+- `client-armor-totals.test.js.md` — paper-doll armor totals: summing layers, ignoring non-armor, parity with server `equipment.armorValue`.
+- `client-auth.test.js.md` — jsdom auth/character-select/creation screens with mocked API (login, select, six-cap, stat budget, gender portraits).
+- `client-auth-routing.test.js.md` — entry routing: session resume, Back-stack battle blocking, nav duplication, `?lobby=` deep links.
+- `client-battle-attack-ux.test.js.md` — jsdom suite for battle click/input UX: movement, shoot modes, abilities, hotkeys, zone picker, escape zone.
+- `client-battle-cursor.test.js.md` — v0.71 gathering cursor states, frame cycling, 32x32 PNG assets, CSS wiring.
+- `client-battle-effects.test.js.md` — procedural effect layers: props, fire/smoke areas, telegraphs, projectiles, stealth rings, classification and phantom-damage suppression from WS state diffs.
+- `client-battle-grade.test.js.md` — pure atmosphere preset mapping: explicit weather wins over terrain kind.
+- `client-battle-hex-click.test.js.md` — v1.47 clicks on token/prop children resolve up to the parent data-hex.
+- `client-battle-icons.test.js.md` — v0.53 HUD icon/aim-cursor asset contract (32x32 RGBA) and stylesheet hooks.
+- `client-boss-sprites.test.js.md` — boss atlas manifest, clip triggers from state, boss-over-human render branch, fallbacks and mirroring.
+- `client-c2b.test.js.md` — pure dungeon helpers: per-dungeon level filtering, catalog lookup, error codes.
+- `client-city-icons.test.js.md` — city action icon atlas keys, hover frame playback, reduced-motion/disabled gating.
+- `client-city-rail.test.js.md` — jsdom suite for the right-rail city card: order, city gating, settle/patrol actions, icon sources.
+- `client-combat-ui.test.js.md` — item tooltips: pellets, damage-family hints, physical/energy/radiation armor values, v1.59 icon rows.
+- `client-expeditions.test.js.md` — expedition board: offers, start/continue hand-off, cooldown countdowns with fake timers, dispose cleanup.
+- `client-faction.test.js.md` — faction panel membership lifecycle: join, leave, reload persistence, circle joining for army tags.
+- `client-gear-icons.test.js.md` — v0.39 96x96 gear canvas, slot sizes under canvas, `image-rendering: auto` contract.
+- `client-golden.test.js.md` — golden/elite sprite precedence in `mobIcon` and craft-screen item sprites.
+- `client-hex-parity.test.js.md` — exhaustive parity between client `hex.js` and server `hex.ts`/`los.ts` (math, LOS, projectile path, armor angle).
+- `client-hex-terrain.test.js.md` — terrain layer rendering, background URL selection, dungeon id handling, city interactive views, caravan truck.
+- `client-hotkeys.test.js.md` — pure hotkey decision: physical-key mapping, guards (typing/dialog/tab-lock/battle), editable targets, history keys.
+- `client-interlude.test.js.md` — interlude card: render, locked answers, choice posting, battle hand-off, decline, failure keeps card open.
+- `client-item-drag.test.js.md` — global drag/drop guard: no browser navigation on drop, move cursor for inventory drags.
+- `client-lan-invite.test.js.md` — LAN invite: URL/code parsing, `?lobby=` auto-join, loopback warning, nearby right-click room creation.
+- `client-location-hotspots.test.js.md` — city and dungeon hotspot manifests: frame bounds, real i18n keys/shop ids/dungeon targets.
+- `client-map.test.js.md` — world map: 360x360 field, markers/roads, zoom badges, auto-travel with encounter stop, right-click menu, mine clusters.
+- `client-missions.test.js.md` — enlistment office: office filtering, lock reasons, room progress with no-skill-growth warning, battle hand-off.
+- `client-mob-sprites.test.js.md` — one animation sprite per animated mob (no double icons), static fallback, route walking.
+- `client-music.test.js.md` — soundtrack: 15 OGG assets, weighted shuffle bag 20/10, persistence across reloads, toggle placement.
+- `client-nearby-invite.test.js.md` — right-click party invite on LAN players, AI/NPC rows excluded, trade option in the menu.
+- `client-perks-art.test.js.md` — perk board art: five backdrops, fifteen 64x64 tiles, dimmed/taken CSS states.
+- `client-player-sprites.test.js.md` — player animation atlases, armor tiers, faction skins for patrols only, movement tween start hex.
+- `client-player-trade.test.js.md` — shared trade window: live two-sided updates, side order, cancel, localized errors.
+- `client-portrait-crop.test.js.md` — pure crop math: viewport coverage, centering, offset clamping.
+- `client-portraits.test.js.md` — portrait agreement: client/server ids, 128x128 sprites, names in both dictionaries.
+- `client-profession-icons.test.js.md` — profession PNG assets, emoji fallbacks, textile icons for the last professions.
+- `client-quest-tracker.test.js.md` — right-rail tracker: chain resolution, story/profession ordering, click-through, empty state.
+- `client-quests-screen.test.js.md` — quest log: availability filter, start refresh, tracker focus, map shortcut, target lines, choices.
+- `client-robot-sprites.test.js.md` — robot animation frames, static fallback, idle render priority.
+- `client-screens.test.js.md` — the big DOM suite for shared screen flows: character, inventory, perks, shop, craft, workshop, arena, chronicle, mine map, bank, food crafting.
+- `client-terrain.test.js.md` — procedural terrain palettes and seed determinism.
+- `client-tooltip.test.js.md` — themed tooltip replaces/restores native titles.
+- `client-ui-textures.test.js.md` — texture files exist, referenced via border-image, loaded after base CSS.
+- `client-v073-art.test.js.md` — atlases 46-54 runtime frames, ability icons on disk, hook wiring.
+- `client-vfx-sprites.test.js.md` — projectile atlas: four frames per family, progress-based frame picking.
+- `client-v087-compact-windows.test.js.md` — compact contracts board: tabs, search, lock reasons, two-step abandon; v0.89 layout pins.
+- `client-v094-compact-ui.test.js.md` — compact quest log/contract board and the helper robot guide's dual entry points.
+- `client-v095-nearby-panel.test.js.md` — compact observation rows with role hints, trader/miner modals for actors and agents.
+- `client-v096-leaderboard.test.js.md` — leaderboard tabs/sort, AI fallback notice, PvP timer UI hooks.
+- `client-v097-compact-ui.test.js.md` — top-nav entries, compact faction/lobby windows, unified shop departments incl. Integral lab and city library.
+- `client-v119-feed-metrics.test.js.md` — chronicle AI-pressure metrics and bounty/buy events.
+- `client-v140-bound-gear.test.js.md` — bound gear owner display, v1.78 repair/drop allowed vs salvage locked, worn item out of backpack grid.
+- `client-v141-battle-result.test.js.md` — compact battle result: loot aggregation, scrolling details, visible return button.
+- `client-v149-progression-ui.test.js.md` — repair warning, bound junk retirement, quest abandon, paid respec buttons.
+- `client-v170-armor-upgrades.test.js.md` — armor plate workshop UI and inventory plate lines.
+- `client-v173-parental-gate.test.js.md` — gatedFetch 403 overlay, task solving, single-use `X-Parental-Pass` retry.
+- `client-v174-pc-settings.test.js.md` — parental settings behind a server-verified PIN on the account screen only.
+- `client-v175-word-pictures.test.js.md` — word-bank keys all have SVG pictures; gift-box fallback for unknown keys.
+- `client-v176-achievements.test.js.md` — achievements tabs, progress bars, newly-unlocked highlight, badge art hooks.
+- `client-v179-craft-recipe-readability.test.js.md` — expanded recipe have/need rows, large face, compact card body.
+- `client-v187-repair-material-icons.test.js.md` — repair requirements as icon chips with have/need, short stacks disable the button.
+- `client-v188-batch-craft.test.js.md` — batch crafting with "max" shortcut, one-output rule for timed recipes/scrolls, bulk salvage.
+- `client-v191-chat.test.js.md` — docked nearby chat: channel tabs, bot i18n rows, send loop, pinned 340x250 block, no standalone screen.
+- `client-weapon-effects.test.js.md` — pure weapon-family effect profiles, explosive flight time and blast flags.
+- `client-workshop-art.test.js.md` — workshop tab icons and 1920x1080 background, craft screen wiring.
+- `dodge-back.test.ts.md` — server battle: back shots disable dodge while injury/position penalties still apply.
+- `mcp-test-api.test.ts.md` — test-only REST helpers behind `MCP_TEST_API=1`: status, teleport, cooldowns, battle start, activity templating.
+- `stage-b1a-fix.test.ts.md` — persisting perk bonuses as effective stats: `recalcDerivedStats` computes and clamps hp/ap, `takePerk` saves derived stats.
+- `stage-b1a.test.ts.md` — perk system end to end: perks.json schema, rank chains, tier/level/previous-perk availability rules and bonus effects.
+- `stage-b1c-fix.test.ts.md` — flat perk bonuses in the pure battle engine (armor/initiative) plus a perk-build simulation harness.
+- `stage-b1c.test.ts.md` — perk data structure and playability of the perk trees: schema validity, acyclic chains, level-10+ ultimates per branch.
+- `stage-b2a.test.ts.md` — the profession system: data, bonuses, once-only choose/change and their application everywhere.
+- `stage-b3b4.test.ts.md` — the skills migration (idempotent table rebuild) and armor/medicine skill mechanics (increment curve, bonuses, weapon mapping).
+- `stage-c1a.test.ts.md` — the quest system: schema, lifecycle, progress hooks and REST API.
+- `stage-c1c.test.ts.md` — quest content volume and the previousQuest chain graph (53 quests, acyclic chains, gated institute storyline).
+- `stage-c2a.test.ts.md` — dungeons: schema, entry rules, run lifecycle and REST API.
+- `stage-c2b.test.ts.md` — dungeon run locking, strict battle-to-run identification by run id, and auto-advance in battle sync.
+- `stage-c2c.test.ts.md` — dungeon content data: seven dungeons, boss-room invariants, reference integrity and specific locations.
+- `stage-c3.test.ts.md` — world.json content: the 23-location map graph, city roles and i18n key coverage.
+- `stage-c4.test.ts.md` — mobs.json content additions (30 mobs incl. 10 new level 4-8) and spawn-table integrity with byte-stable legacy mobs.
+- `stage-c5.test.ts.md` — items.json, shop stock and mob loot for the C5 content wave (1304 items, valid categories/prices/stock).
+- `stage-c6a.test.ts.md` — crafting: recipe schema, canCraft rule ordering, the craft transaction and REST API.
+- `stage-c6c.test.ts.md` — recipe content: coverage, acyclicity, ammo recipes and obtainability of every level-1 recipe.
+- `stage1.test.ts.md` — boot-time data and i18n foundation: `loadGameData`/`crossValidate` and the i18n dictionary loader.
+- `stage10a-fix.test.ts.md` — the 10a-fix pass: pipe_rat rebalance and the battle.json spawn-config schema.
+- `stage10a.test.ts.md` — the v0.10a balance pass: PER-based accuracy, diminishing armor, heal limit and defeat settlement.
+- `stage10b.test.ts.md` — the army-tag loot log line, UI palette and README content.
+- `stage2.test.ts.md` — character creation basics: the character entity on :memory: SQLite and the `/api/character` REST routes.
+- `stage3.test.ts.md` — world travel: the travel rules layer, world-repo helpers and `/api/travel` + `/api/world` endpoints.
+- `stage4b.test.ts.md` — the starter kit and inventory repo/API semantics (stacks, equip exclusivity, requirement checks).
+- `stage5a.test.ts.md` — battle state persistence and the `/api/battle/start` API (validation, 409s, log language, equipped gear).
+- `stage5b.test.ts.md` — the pure battle formulas from battle.json: hit chance, damage, crit and armor absorption with injected RNG.
+- `stage5d-fix.test.ts.md` — the battle abandon endpoint: finalize, 400 on finished battles, 404 on unknown ids.
+- `stage6a.test.ts.md` — the battle WebSocket protocol and post-battle settlement (`syncAfterBattle`): rewards, HP/money buffers, ammo deduction.
+- `stage6b-fix.test.ts.md` — out-of-battle recovery endpoints: rest, hospital heal and consumable use with cooldowns and guards.
+- `stage7.test.ts.md` — spawn/encounter generation and its wiring into travel and battle start (chance gating, pack scaling, elites).
+- `stage8.test.ts.md` — the shop economy core: pricing, restock, buy/sell and the shop REST API.
+- `stage8fix.test.ts.md` — the army_tag currency item and its loot guarantees plus related NPC/i18n data.
+- `stage9.test.ts.md` — progression: level table, `applyLevelUp`, weapon skills and their API surface.
+- `v010-regeneration.test.ts.md` — online regeneration: HP/psi regen ticks driven by timestamps, not background jobs.
+- `v011-mines-radiation.test.ts.md` — v0.11 mines, radiation damage and road blockades (mine catalogs, radiation clamps, protection).
+- `v012-level22-content.test.ts.md` — the level 22 cap and high-level content: table-driven XP, mobs/zones up to level 25, tier spread.
+- `v016-active-abilities.test.ts.md` — active abilities and psi mechanics in the pure engine: gating, area/ally effects, burning ground, poison.
+- `v017-tactical-plan.test.ts.md` — the batched tactical plan endpoint: stepwise execution, rejection mid-plan, stop on invalid step.
+- `v021-ammo-select.test.ts.md` — explicit ammo selection between multiple loaded ammo items: start on best, switch changes the consumed pool.
+- `v021-bank-stack.test.ts.md` — bank deposit/withdrawal stack merging into existing rows, including loose ammo rounds.
+- `v021-event-ally-poi.test.ts.md` — activity ally participants (ambush stalker, trapped rescue variant) and location POI generation and search.
+- `v021-field-map.test.ts.md` — battlefield generation for field battles: large field map, cover clusters never fully blocking the path.
+- `v021-mob-animation.test.ts.md` — mob animation assets on disk: 15 frames per ordinary mob, idle frame as static icon.
+- `v021-stats-display.test.ts.md` — effective per-instance stats in display and battle payloads (upgraded range/condition, regen caps).
+- `v022-inventory-drop.test.ts.md` — the inventory drop endpoint: partial drops, whole-row drops, soulbound drop rules.
+- `v023-backpacks.test.ts.md` — backpack items, pocket/cell limits, weight and the textile crafting chain.
+- `v026-workshop.test.ts.md` — the v0.26 recipe economy: no free starters, quest-granted recipes, workshop training and branching quests.
+- `v027-content-sources.test.ts.md` — the content-source invariant: every recipe and item has an acquisition path.
+- `v028-level-stretch.test.ts.md` — tier/level gating across armor, weapons, recipes and shop stock (tier 1-8, gates 1-22).
+- `v029-gauss-energy.test.ts.md` — the Gauss/rocket/energy weapon families as content: tiers, gates, ammo types and icons.
+- `v030-mission-bands.test.ts.md` — mission level bands as pure data: non-empty bands to level 22, fitting mobs, monotonic ranks.
+- `v031-front-heat.test.ts.md` — front tokens, faction heat and heat-driven encounter scaling.
+- `v032-faction-blueprints.test.ts.md` — faction blueprint offers and their purchase gates (tokens, membership, reputation by tier).
+- `v033-agents.test.ts.md` — the AI agent cast, their economy and real battles against them (tiers, tick, producer supply).
+- `v034-market.test.ts.md` — the player lot market and buy contracts (cheapest lot first, escrow, refunds).
+- `v035-high-level-patrols.test.ts.md` — patrol scaling with zone level and stalker encounters in deep zones.
+- `v036-real-launchers.test.ts.md` — the real-model launcher roster as data: invented models removed, eight real models per faction, single-shot/reload.
+- `v037-audit-fixes.test.ts.md` — four audit fixes across the battle pipeline (hit-clamp, blast modifier inheritance, etc.).
+- `v038-armor-audit.test.ts.md` — armor skill scaling by character level and the tier-vs-gate absorption fix.
+- `v038-teleports.test.ts.md` — teleport pads: data placement near neutral cities and the jump API (fee, route validation).
+- `v039-map-and-backdrops.test.js.md` — client-side fs suite pinning seamless map biome tiles and location backdrops/thumbnails.
+- `v03-content.test.ts.md` — tiny data suite pinning the combat_stim consumable (3-round AP buff, office store stock).
+- `v03-craft-jobs.test.ts.md` — recipe learning and real-time craft jobs (trainer prices, idempotent starter flags, refusals).
+- `v03-heal-mult.test.ts.md` — the medic heal multiplier applied across every healing path.
+- `v03-lan-a1a.test.ts.md` — the LAN lobby websocket protocol end to end: lifecycle, rosters, host migration, listing privacy.
+- `v03-sim.test.ts.md` — the balance simulation harness itself (`npm run sim`): legal perk builds, real stat budgets, equipment.
+- `v040-armor-layers.test.ts.md` — torso armor layering (coat + vest): summed armor, slot icon and wear anchor.
+- `v040-quest-fetch.test.ts.md` — fetch objectives that count what is currently held, completing without progress hooks.
+- `v042-profession-armor.test.ts.md` — profession armor sets and their one-shot blueprints (42 sets, profession-locked crafting, set tiers).
+- `v044-admin-maintenance.test.ts.md` — admin maintenance operations against a temp-file DB: backups, economy wipe, recovery kit re-grant.
+- `v045-agent-p0.test.ts.md` — agent item gates (GM/faction/over-level gear rejected) and production/ambush safety.
+- `v046-strategy.test.ts.md` — the strategic world simulation: faction resources, control, diplomacy, expansion limits, migrations.
+- `v047-bubble-materialization.test.ts.md` — the link between the strategic layer and local location actors (representative materialization).
+- `v048-garrison.test.ts.md` — garrison squads and city/location assaults: squad reconstruction, siege battles, faction claim rules.
+- `v049-strategic-economy.test.ts.md` — the strategic layer's economic pressure on shops (supply shortage) and agent production draw.
+- `v04-assets.test.ts.md` — sprite/icon assets on disk for the whole game (mob sprites, backgrounds, portraits, item icons).
+- `v04-character-create.test.ts.md` — character creation: stat allocation, gender, portraits and persistence rules.
+- `v04-golden.test.ts.md` — the golden mob variant system end to end: config, chances and independence from elite rolls.
+- `v050-strategy-balance.test.ts.md` — strategic army/supply balance rules: default vs assault armies, defended city outcomes.
+- `v051-login-rate-limit.test.ts.md` — the login rate limiter in isolation: per IP+login blocking, TTL expiry, success reset.
+- `v051-poi-cleanup.test.ts.md` — character cleanup of the location POIs it materialized on delete.
+- `v051-sectors.test.ts.md` — world sectors: assignment, derived level ranges and safe-zone rules.
+- `v051-shield-reduction.test.ts.md` — the damageReduction battle effect (shields) applied to shots and explosions.
+- `v052-farm-coverage.test.ts.md` — endgame content coverage as data: farming places per level band 11-25, high-level dungeons.
+- `v054-mission-waves.test.ts.md` — mission wave semantics: assassinate, survive and rat-clearing missions cannot be won by passing turns.
+- `v057-armor-uniques.test.ts.md` — unique armor pricing against the same-gate set curve (0.3x-1.35x band).
+- `v05-abilities-api.test.ts.md` — the psi ability REST surface: nothing for non-psionik, unlock-level filtering.
+- `v05-actors.test.ts.md` — location actors (seeded local NPCs): seeding, gear, battle integration, ambush behavior.
+- `v05-ammo-rounds.test.ts.md` — the ammo-rounds model: pack/round conversions, magazine loading, battle settlement ordering invariant.
+- `v05-battle-depth.test.ts.md` — deeper battle mechanics in the pure engine: armor as full absorption, poison/bleed influence ticks.
+- `v05-faction-membership.test.ts.md` — faction membership lifecycle and its quest effects (join-once, oath quest, hidden foreign quests).
+- `v05-factions.test.ts.md` — faction standing, contracts and patrol battles: X4 curve, kill contracts, rewards.
+- `v05-firearm-content.test.ts.md` — firearm content data for the Soviet set, icons and balance anchors.
+- `v05-honest-ammo.test.ts.md` — honest magazine loading from inventory: loose rounds, reserve, backpack weapon ammo type.
+- `v05-human-npc-sprites.test.ts.md` — the isHuman flag on battle participants driving sprite selection.
+- `v05-item-condition.test.ts.md` — item condition and the repair/upgrade economy at data level, including permanent repair degradation.
+- `v05-new-game.test.ts.md` — the new-game experience chain: wake_up kit, faction starter pistols, workshop training flow.
+- `v05-player-gender.test.ts.md` — gender propagation into the battle participant sprite.
+- `v05-repair-upgrade.test.ts.md` — repair and upgrade REST endpoints: payloads, prices, permanent max durability loss.
+- `v05-resources.test.ts.md` — resource drops as data + roll logic (forced drop after dry streak, danger scaling, level bands).
+- `v05-special-weapons.test.ts.md` — special weapons (grenades, rockets, flares, energy) in the pure engine: blast shapes, reload, friendly fire.
+- `v05-test-seed.test.ts.md` — the test-world seed used by `start-test.sh`: six feature-named characters, idempotent refresh.
+- `v05-weapon-balance.test.ts.md` — non-Soviet weapon balance as data: no template errors, real rate-of-fire, spec corridors.
+- `v06-activities.test.ts.md` — the scenario-master activity generator and activities API: solo/events generation, expiry, GM templates.
+- `v06-armor-sets.test.ts.md` — armor sets: membership, quality scaling and set bonuses (78 sets, weakest-piece quality rule).
+- `v06-craft-arbitrage.test.ts.md` — the crafting anti-arbitrage guard: no recipe output worth more than its inputs.
+- `v06-economy-depth.test.ts.md` — shop supply dynamics and the military rank discount through the shared buy context.
+- `v06-feed.test.ts.md` — the world feed: repo ordering and the API mixing live events, mine bosses and the chronicle.
+- `v06-gm-director.test.ts.md` — the AI game-master event picker as pure selection logic (filters, party size, cooldowns).
+- `v06-mine-boss.test.ts.md` — dynamic mine boss persistence inside dungeon runs: spawn, GM event gating, loot paid once.
+- `v06-mines.test.ts.md` — mines: data schema, depth scaling, run graph, battlefield crates and API.
+- `v06-missions.test.ts.md` — the enlistment-office mission system: rules (bands, ranks, fees), runs and API.
+- `v06-perk-balance.test.ts.md` — perk integration and balance as data-level invariants: every effect type wired, no dead perks.
+- `v06-profession-contracts.test.ts.md` — contract boards: rank ladder, professional/guild contracts and repair jobs.
+- `v06-ranks-psi.test.ts.md` — the military rank ladder and psi awakening: rank perks, combat bonuses, API exposure.
+- `v06-shared-battle-api.test.ts.md` — the LAN shared (co-op) battle API: joining a local fight, alternating turns.
+- `v06-shared-battle-rewards.test.ts.md` — reward settlement for joined (co-op) participants: per-viewer rewards, host-context isolation.
+- `v06-shop-import.test.ts.md` — the shop import world event: one-time stock bonus and price discount per restock window.
+- `v06-shop-offers.test.ts.md` — the v1.51 resource-shop contract: resource-only NPC shelves, gear only as persistent player/AI lots.
+- `v06-world-economy.test.ts.md` — the world economy breadth: bank, contracts, caravans, events, repair and character deletion.
+- `v061-interludes.test.ts.md` — the interlude system: event-card selection rules and full resolution of every card type.
+- `v062-territory.test.ts.md` — territory capture trophies and watched-day rewards (paid once, claimed buckets).
+- `v063-expeditions.test.ts.md` — expeditions: offer windows, modifiers and the run lifecycle (fights, failure, safe-city refusal).
+- `v064-campaign-spine.test.ts.md` — the main-quest campaign chain as data: valid references and a continuous level-8 to level-22 chain.
+- `v065-content.test.ts.md` — v0.65 faction shops, missions, office blueprint rotation and radio follow-up data.
+- `v066-stealth-missions.test.ts.md` — stealth deployment distance and aggro rules for mission types.
+- `v067-melee-foley.test.ts.md` — melee attack log metadata (`meta.melee`) for sound effects on every melee path.
+- `v070-food-craft.test.ts.md` — the food/cooking subsystem: crafted dishes only, heal + stat buff, skill-gated recipes.
+- `v072-hostile-city-outlaw.test.ts.md` — hostile faction cities and the outlaw (murderer) marking from defeating people.
+- `v074-notebook-blueprints.test.ts.md` — notebook blueprint art assets: pen-sketch icons, scroll pages, wiring (fs-based).
+- `v075-upgrade-schematic.test.ts.md` — upgrade attachment art (96x96 icons per slot/quality) and workshop wiring (fs-based).
+- `v076-combat-decals.test.ts.md` — combat decal art: every 64x64 decal ships and every weapon family maps to a decal.
+- `v077-server-shutdown.test.ts.md` — graceful server shutdown with an open player websocket (the Ctrl+C hang regression).
+- `v078-melee-damage-upgrade.test.ts.md` — the melee damage upgrade slot: family validity and legacy accuracy-to-damage migration.
+- `v079-battle-layout.test.js.md` — client-side suite pinning battle viewport layout, height-fitted board and hover-stability rules.
+- `v07-server-config.test.ts.md` — server.conf parsing and its balance/spawn overrides (deep-merge objects, replace arrays).
+- `v082-dismantle-anywhere.test.ts.md` — dismantling outside cities: works on the road, whole-stack salvage clamped to stack size.
+- `v089-city-prosperity.test.ts.md` — home city, contribution and prosperity dynamics, including crime from patrols and supply buyouts.
+- `v08-mine-boss-tick.test.ts.md` — the mine boss spawn tick: single boss, spawn interval, no stacking.
+- `v08-profession-weight.test.ts.md` — profession bonuses rework and the weight penalty formula (kg capacity, AP penalties).
+- `v08-quest-targets.test.ts.md` — quest target metadata for explore quests and completion at the target location.
+- `v08-stats-bank.test.ts.md` — free stat spending, item stat bonuses and partial bank stacks.
+- `v090-city-robot.test.ts.md` — city helper robots: one NPC per city, prosperity view through the dialog.
+- `v091-city-action-art.test.ts.md` — city action art: static icons plus hover frames at 96x96, wired into rail/hover player (fs-based).
+- `v092-network-security.test.ts.md` — network locality and account-mode security: loopback helpers, fail-closed auth, throttling, admin commands.
+- `v093-map-art.test.js.md` — client-side fs suite pinning world map art atlases, location icons and terrain scatter.
+- `v094-guide-compact.test.ts.md` — helper-guide art and enriched quest/contract payloads with icons and tooltips.
+- `v095-nearby-encounters.test.ts.md` — nearby-actor roles, encounter modifiers, mass fights and nearby trade.
+- `v096-launcher.test.ts.md` — the start-game launcher script itself: bash parse, LF endings, sh re-exec (fs/spawn only).
+- `v096-pvp-timer-leaderboard.test.ts.md` — the PvP round timer (60s deadline, expiry handling) and leaderboard art.
+- `v098-lab-blueprints.test.ts.md` — Integral Institute lab blueprints: data pairing, removal from other sources, circle rep/token purchase.
+- `v099-audit-fixes.test.ts.md` — a batch of audit fixes: blueprint pricing, blueprint payload, no scroll drops, dismantle vendor value.
+- `v099-combat-classes.test.ts.md` — combat classes: damage types, armor resistances (DR/ER/RR) and weapon families in the engine.
+- `v100-guild-membership.test.ts.md` — interest-circle (guild) membership separate from factions: fee-based joining, contract gating.
+- `v100-world-layout.test.ts.md` — the world map layout as data: city hub counts, capitals at edges, ring positions preserved.
+- `v101-standing.test.ts.md` — the X4-style logarithmic standing curve and migration of inflated old saves.
+- `v103-balance-lan.test.ts.md` — v1.03 balance, new high-level mobs with sprites, rate limits and LAN lobby battles.
+- `v104-agent-market-cleanup.test.ts.md` — agent market pruning: only stale orders/lots expire, expired escrow refunded.
+- `v104-faction-armor-skins.test.ts.md` — mob animation atlases and faction armor skins on disk (fs + battle data).
+- `v105-high-level-mob-abilities.test.ts.md` — high-level mob abilities as data: telegraphs for level 9+, phase abilities for bosses.
+- `v106-agent-cast.test.ts.md` — the default AI agent cast: 125-bot seeding, legacy top-up, tick never deletes agents.
+- `v107-reserve-mobs.test.ts.md` — reserve mob species data and their runtime art, including the hive matriarch boss.
+- `v107-robot-lasers.test.ts.md` — robot laser abilities: data profiles and line-telegraph resolution in the engine.
+- `v119-agent-pressure.test.ts.md` — AI pressure systems: agent gear/medkits, death timers, miner crews, heat and bounties.
+- `v120-lan-invite.test.ts.md` — LAN invite helpers and invite-code joining (address classification, codes, prefixes).
+- `v121-quest-consume.test.ts.md` — hand-in fetch quests that consume the required items, with rollback on failed rewards.
+- `v122-party-invite.test.ts.md` — the LAN nearby party invite push over websockets, including offline targets.
+- `v123-player-trade.test.ts.md` — the shared player-to-player trade window: live updates, ammo merge, legacy stack folding.
+- `v124-unique-item-stack.test.ts.md` — unique (soulbound-family) equipment stacking: one row per instance, split adds, capacity.
+- `v128-single-character-presence.test.ts.md` — single-character LAN presence: implicit selection, session backfill on login/me.
+- `v136-mission-scaling.test.ts.md` — mission level scaling for overleveled characters: band overshoot scaling capped at level 22.
+- `v137-level-mission-variety.test.ts.md` — generated enlistment-office missions as data: three per level 1-22, stable rosters, target placement.
+- `v140-soulbound-gear-stats.test.ts.md` — soulbound gear binding rules and effective (gear-boosted) stats in requirements.
+- `v141-smart-mission-loot.test.ts.md` — MMO-style mission loot without a smart filter: authored items all drop, no dedupe.
+- `v142-smart-loot-overflow.test.ts.md` — loot overflow handling: repeated drops and mission rewards reserving backpack room.
+- `v143-contract-city-boards.test.ts.md` — city-local contract boards: per-city visibility, foreign contracts stay trackable.
+- `v144-contract-faction-loyalty.test.ts.md` — contract faction loyalty filtering: hostile cities/employers hidden per bloc, neutrals see all.
+- `v147-mob-variants-spawns.test.ts.md` — mob variant art (base/golden/elite sprites) and spawn coverage per location.
+- `v149-progression-audit.test.ts.md` — the v1.49 progression audit: reachability of items/spawns and XP curve behavior.
+- `v150-review-fixes.test.ts.md` — five review fixes: branching quest abandon, agent XP floors and related edge cases.
+- `v151-trade-basis.test.ts.md` — the v1.51 trade basis: exactly one canonical source for every recipe and item.
+- `v157-npc-stats.test.ts.md` — the unified NPC stat system: NPCs use player HP/AP formulas, END by level band, scaling consistency.
+- `v163-shop-lot-pricing.test.ts.md` — shop lot pricing display and AI markup: cheapest lot shown, tier totals, charged amounts.
+- `v166-mob-explosives.test.ts.md` — NPC explosives: munitions generation by level/role, AI throw timing and telegraph resolution.
+- `v170-upgrades-barrier-armor.test.ts.md` — weapon upgrade families, projectile paths, the holo barrier and torso armor plates.
+- `v171-agent-producer-xp.test.ts.md` — producer trade progression: XP gain, level-ups on ticks, sales bonuses.
+- `v172-agent-roles.test.ts.md` — seeded agent roles (faction minority, patrol groups, producer/killer blocks) and the ambush level rule.
+- `v172-interlude-chance.test.ts.md` — chance riders on interlude cards: conditional bandit/corsair fights behind probability rolls.
+- `v172-international-launchers.test.ts.md` — international launcher copies as data: neutral RPG-7/Javelin with recipes and blueprints.
+- `v173-parental-control.test.ts.md` — parental controls: PIN-protected settings, single-use pass challenge flow, legacy migration.
+- `v175-parental-number-snake.test.ts.md` — the parental-control minigame set: number snake, word-from-picture and rewards.
+- `v176-achievements.test.ts.md` — the achievement system: catalog, tiers and metrics sourced from player stats and activities.
+- `v177-pc-account-migration.test.ts.md` — parental-control account migration on old saves: explicit columns, per-character copy-up.
+- `v178-parental-atlas-order.test.ts.md` — the parental picture atlas order: sheet layout, difficulty coverage, WORD_ART wiring.
+- `v188-batch-craft.test.ts.md` — batch crafting: whole-pile crafting with clamping, timed recipes stay single, rollback on overflow.
+- `v189-escape.test.ts.md` — the escape zone mechanic (leftmost column, two endTurns) and event pack size distribution.
+- `v190-death-drop.test.ts.md` — death drops on defeat: the unequipped backpack is lost, the weapon survives or drops on the 10% roll.
+- `v191-chat.test.ts.md` — the chat system over the player websocket: send/read/listen, channel validation, rate limiting.
+- `v192-bot-chatter.test.ts.md` — AI bot ambient chatter: arrival announcements, periodic ambient lines, threat lines.

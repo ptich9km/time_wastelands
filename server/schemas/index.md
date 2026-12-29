@@ -1,0 +1,41 @@
+# server/schemas — companion docs
+
+- abilities.ts.md — active ability catalog (psi/profession), targeting, effects, terrain
+- achievements.ts.md — achievement catalog: groups, metrics, tiers, thresholds
+- activities.ts.md — scenario-master activity templates (solo battles, server events)
+- armor-sets.ts.md — armor sets: 5-piece sets, 3/4/5-tier bonuses, profession/faction locks
+- art.ts.md — declarative location art: sky/ground colors, silhouettes, weather
+- battle_config.ts.md — every tunable battle number in data/config/battle.json
+- battle_phrases.ts.md — battle log phrase categories and placeholder declarations
+- blockades.ts.md — fixed mob groups guarding locations until cleared
+- common.ts.md — shared Zod primitives (ids, i18n keys, stats, requirements, loot)
+- contracts.ts.md — contract-board kill/deliver/repair jobs and rewards
+- dungeons.ts.md — classic dungeons and generated mine cell graphs
+- expeditions.ts.md — procedural expedition runs with seeded modifiers
+- faction-blueprints.ts.md — faction one-use recipe scrolls for front tokens
+- gm-events.ts.md — AI game-master directives and battle-aware selection
+- i18n.ts.md — i18n dictionary schema (flat dotted-key record)
+- interludes.ts.md — situation cards: conditions, choices, recursive effects
+- items.ts.md — item discriminated union: weapons, armor, ammo, throwables, scrolls, backpacks
+- lab-blueprints.ts.md — Integral Institute blueprints for energy/plasma/gauss weapons
+- level_table.ts.md — per-level reference rows pinned to hp/ap formulas
+- library-blueprints.ts.md — city library scrolls for gate 1-6 non-faction gear
+- loader.ts.md — boot data pipeline: parsing, generation, crossValidate invariants
+- military-ranks.ts.md — enlistment office rank ladder with auto-granted perks
+- mines.ts.md — mine catalog, source of generated 100-cell mine graphs
+- mission-store.ts.md — operation-token store offers
+- missions.ts.md — enlistment-office mission chains with objectives and kits
+- mobs.ts.md — mob definitions: stats, attacks, abilities, munitions, elites
+- npcs.ts.md — named NPCs: dialogue, rumors, profession masters, guild contacts
+- perks.ts.md — perk tree: branches, tiers, rank chains, acyclic prerequisites
+- profession-ranks.ts.md — shared profession rank ladder and payout multiplier
+- professions.ts.md — profession definitions, effects and respec pricing
+- quests.ts.md — quest definitions, chains, choices, objectives, cycle detection
+- recipes.ts.md — crafting recipes and reference-aware validation
+- sectors.ts.md — map sectors, safe zones, capturability, location assignments
+- server-config.ts.md — INI server tuning, deep merge onto battle config
+- shops.ts.md — shop stock, multipliers, starter weapons
+- teleports.ts.md — paid teleport routes and fee schema
+- training.ts.md — workshop training catalog (non-gear recipes only)
+- world.ts.md — world location graph: coordinates, radiation, services, flags
+- world_events.ts.md — rotating world events with shop/danger effects

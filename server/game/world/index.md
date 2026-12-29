@@ -1,0 +1,34 @@
+# server/game/world — companion docs
+
+- achievements.ts.md — lazy achievement evaluation from persisted counters.
+- activities.ts.md — lazy scenario-master activity generator with solo cooldown.
+- agent-bounty.ts.md — Assassins' Guild bounty contracts triggered by host heat.
+- agent-heat.ts.md — persistent host heat meter with lazy decay and ambush/pack effects.
+- agent-metrics.ts.md — rolling 24 h pressure event counters for AI balancing.
+- agents.ts.md — simulated players: lifecycle, economy, combat materialization, tick.
+- blockades.ts.md — global blockade intel: seen/cleared states shared by all characters.
+- bot-chatter.ts.md — live-only ambient bot lines in the local chat channel.
+- chat-fanout.ts.md — channel-to-recipient resolution and WS push for chat lines.
+- city-prosperity.ts.md — city prosperity/crime with home city, contribution, shop stock effects.
+- control.ts.md — single bridge from strategic control to local reads.
+- encounter-modifiers.ts.md — outlaw/overweight double raider chance.
+- events.ts.md — deterministic rotating location events seeded by window.
+- expeditions.ts.md — deterministic per-window expedition offers and modifiers.
+- garrison.ts.md — aggregate garrison number materialized as a battle squad.
+- hostile-city.ts.md — hostile faction city entry ambush and defender pack.
+- interludes.ts.md — authored interlude cards: pure pickers vs DB-applied choices.
+- leaderboard.ts.md — server-wide experience/kills/economy board, bot-filled.
+- mass-fight.ts.md — escalation chances for bandit packs and owner patrols.
+- mine-boss-tick.ts.md — lazy world-wide mine boss spawn on a 90 min interval.
+- nearby-roles.ts.md — role classification for actors and agents in the nearby list.
+- nearby-trade.ts.md — actor trader/miner windows and resource sale pricing.
+- pack-size.ts.md — weighted 1-16 event pack roll with a common 1-3 band.
+- player-trade.ts.md — in-memory two-sided trade sessions with atomic swap.
+- poi.ts.md — per-character procedural points of interest with hidden outcomes.
+- safe-zone.ts.md — sector safe zones and city civil peace; siege opt-out.
+- sectors.ts.md — derived sector summaries for the map.
+- siege.ts.md — city siege room chain: garrison, population, captain.
+- spawn.ts.md — travel encounter rolls, packs, elite/golden mobs.
+- strategy.ts.md — aggregate strategic layer: factions, control, diplomacy, lazy ticks.
+- territory.ts.md — capture trophies and online-only daily territory income.
+- travel.ts.md — adjacency checks and travel timing options.

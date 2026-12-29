@@ -1,0 +1,27 @@
+# server/game/battle — companion index
+
+- access.ts.md — participant-only access check for battle reads and websocket subscription.
+- actions.ts.md — Zod action schemas, ActionError codes and ActionResult side channels.
+- ai.ts.md — pure mob AI decisions (archetypes, aim zones, move scoring, blast safety).
+- ammo-settlement.ts.md — post-battle ammo write-back from the ammoStart snapshot.
+- damage-types.ts.md — physical/energy/radiation damage components and plasma split.
+- engine.ts.md — the pure applyAction/runEnemyTurn engine; DB-free, numbers passed in.
+- food-loot.ts.md — ingredient and dish drops per defeated mob.
+- forage.ts.md — battlefield forage patch spawning (mushrooms, herbs, wood).
+- formulas.ts.md — hit chance, damage, armor, zones, XP and level-up math.
+- hex.ts.md — axial hex math (distance, neighbors, pixels); client port must stay in sync.
+- influences.ts.md — shared poison/bleed/burn/stun/blind defaults and tick semantics.
+- laser.ts.md — robot laser beam geometry and the Orange Pi mark multiplier.
+- los.ts.md — line of sight, projectile/melee paths, movement checks, BFS reachability.
+- mine.ts.md — mine encounter helpers: mob scaling, packs, crates, crate hexes.
+- mob-munitions.ts.md — NPC grenades/molotovs/rockets, launcher ladders, blast constants.
+- mission-random.ts.md — deterministic per-run randomized mission rosters.
+- mission-scale.ts.md — mission mob scaling for overleveled enlistment-office repeats.
+- pvp-timer.ts.md — PvP round deadlines and expiry checks.
+- resources.ts.md — wasteland resource drops, grade spreads and pity streaks.
+- service.ts.md — REST/WS battle flow; the DB boundary feeding the pure engine.
+- start.ts.md — initial BattleState construction for every battle kind.
+- state.ts.md — Zod schemas and types for the battle state wire format stored in battle_sessions and sent over WS.
+- stealth.ts.md — unaware mobs, aggro radii, noise-based alerting.
+- sync.ts.md — post-battle HP/XP/loot/ammo settlement and world hooks.
+- waves.ts.md — mission wave spawning and battlefield widening.

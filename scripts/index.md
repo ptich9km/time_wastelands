@@ -1,0 +1,62 @@
+# scripts/ — companion docs
+
+One companion `.md` per script. Data migrations and art tools; see
+`docs/CODEBASE.md` for the pipeline order.
+
+- add-faction-blueprints.py.md — faction weapon one-use blueprints: recipes, scrolls, i18n, token/rep offers.
+- add-gauss-energy-weapons.py.md — energy/gauss weapon families: items, tier 7-8 scroll recipes, shop stock, i18n.
+- add-interlude-reserve.py.md — promotes three reserve interlude landscapes into runtime cards + data entries.
+- add-international-launchers.py.md — neutral rpg_inter/javelin_inter copies, throw/launcher range normalization.
+- add-level-missions.mjs.md — 66 seeded randomized enlistment-office missions, 3 per level 1-22.
+- add-missing-level-mobs.py.md — five high-level mobs (lv 11-24) with loot, spawns and mine pools.
+- add-mob-abilities.py.md — telegraphed abilities for every high-level mob, plus howl/pounce i18n.
+- add-profession-armor.py.md — 42 profession armor sets: items, recipes, blueprints, mission rewards, i18n.
+- add-real-launchers.py.md — replaces fictional launchers with 32 real models on the heavy tier ladder.
+- add-recipe-icons.py.md — points recipe items at their scroll_<outputId> blueprint icons.
+- add-reserve-mob-species.py.md — five reserve mob species: data, spawns, procedural animation clips and icons.
+- add-robot-lasers.py.md — telegraphed laser + short-beam ability for all robot mobs, per-chassis profiles.
+- add-rocket-ammo.py.md — adds ammo_rocket, retags launchers, seeds shop stock, i18n.
+- add-v065-content.py.md — office contracts for levels 4-6, faction kill quests, radio follow-up quest.
+- balance-sprint.py.md — v1.03 weapon damage rebalance and out-of-range spawn pruning.
+- clean-faction-shops.py.md — removes foreign-faction weapons from faction base shops (--check mode).
+- complete-variant-sources.py.md — finishes folded tz_l variants: prices, recipes, scrolls, i18n (historical).
+- cut-achievements-art.py.md — cuts the achievements badge atlas into 96x96 icons; watermark slot skipped.
+- cut-compact-ui-art.py.md — cuts the compact-UI atlas into 15 32x32 icons.
+- cut-helper-art.py.md — cuts the helper-guide atlas into 96x96 guide icons; keeps helper_robot.png.
+- cut-interlude-cards.py.md — plain-crops the full-bleed interlude card sheet (no chroma key).
+- cut-leaderboard-art.py.md — cuts the leaderboard/timer atlas into 16 96x96 icons.
+- cut-location-backdrops.py.md — crops 13 backdrop squares to the 2048x820 battle-frame contract.
+- cut-map-art.py.md — cuts terrain stamps and location icons (192x192) from two world-map atlases.
+- cut-map-biomes.py.md — makes four seamless 512x512 biome tiles from the 2x2 ground sheet.
+- cut-parental-atlases.py.md — cuts parental mini-game word sheets with border flood-fill keying.
+- cut-perk-art.py.md — cuts perk branch backdrops and 64x64 perk icons.
+- cut-profession-armor-atlas.py.md — slot-row armor sheet cutter producing <set>_<slot> 96x96 icons.
+- cut-v073-atlases.py.md — cuts v0.73 atlases: VFX, stat/buff icons, food anims, map markers.
+- cut-vfx-atlas.py.md — cuts projectile animation frames (rocket/laser/plasma/railgun) from the VFX atlas.
+- extract-city-actions.py.md — extracts city action icons + hover frames with projection-based grid detection.
+- gen-achievements-art.py.md — procedural placeholder achievement badges (Pillow).
+- gen-armor-plate-art.py.md — procedural asbestos/titanium/lead plate icons.
+- gen-favicon.mjs.md — favicon set (SVG + PNG 32/180) from one vector geometry, Node built-ins only.
+- gen-hologram-barrier-art.py.md — procedural hologram barrier item/obstacle art and upgrade icons.
+- gen-map-relief.py.md — seamless 512x512 soft-light hillshade overlay for the world map.
+- gen-map-thumbs.py.md — 160x90 JPEG thumbnails of battle backgrounds (--check for staleness).
+- gen-melee-upgrade-art.py.md — temporary melee damage-upgrade icons, quality I-III.
+- gen-missing-level-mobs-art.py.md — procedural 48x48 sprites for the five high-level mobs.
+- gen-notebook-blueprints.py.md — notebook-page blueprint icons per recipe; iconImage update; pipeline step 2.
+- gen_music_ogg.py.md — WAV masters to loop-friendly OGG Vorbis via ffmpeg (--check).
+- gen_weapon_sfx.py.md — trims/normalizes CCO weapon SFX into small MP3s.
+- gen_forage_wood.py.md — procedural 64x64 wood-bundle forage prop.
+- gen_gather_cursors.py.md — animated gathering cursors (far/blocked/ready) from item icons.
+- gen_robot_assets.py.md — placeholder robot-race atlas + helper portrait into import/.
+- generate-high-level-content.py.md — v0.12 high-level content from TZ design.xml (historical pipeline).
+- generate-mine-data.py.md — v0.11 mine locations, catalog, dungeon/blockade i18n.
+- import-reborn-perks.mjs.md — parses the TimeZero Reborn perks.xml into structured JSON reference.
+- migrate-crafting-grades.py.md — v0.88 graded crafting materials migration.
+- migrate-npc-stats.py.md — recomputes mob END/hpBonus to the player stat formula.
+- normalize-variant-armor.py.md — rescales folded tz_l armor to base-tier values (historical).
+- recut-item-icons.py.md — rebuilds equipment icons at 96x96 (re-cut or upscale fallback).
+- remove-tz-content.py.md — removes the retired tz_* items/recipes/sets/icons.
+- retier-equipment.py.md — v0.28 tier vs character-gate split with per-class ladders.
+- setup-combat-classes.py.md — v0.99 class distinctness: pellets, rail ammo, ER armor, AP costs.
+- setup-lab-blueprints.py.md — Integral Lab as the exclusive energy/gauss blueprint source.
+- setup-trade-basis.py.md — signature economy pass: resource shops + four one-use recipe networks (pipeline step 1).
