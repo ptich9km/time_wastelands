@@ -87,7 +87,7 @@ afterEach(() => {
 });
 
 describe('v0.90 city rail card', () => {
-  it('pins the docked chat as the first block of the rail (city card left the rail)', async () => {
+  it('pins the docked chat as the first block and the city card right after it', async () => {
     await renderNearbyPanel(cityLoc(), { onBattle: vi.fn() });
     await settle();
 
@@ -95,12 +95,20 @@ describe('v0.90 city rail card', () => {
     expect(slot).toBeTruthy();
     const children = [...slot.children].map((child) => child.className);
     expect(children[0]).toContain('nearby-panel');
-    // v1.92: the rail carries only the nearby panel — chat dock and players.
-    // The city prosperity card is no longer appended here.
-    expect(children).toHaveLength(1);
+    // v1.94: the prosperity/crime card (with the patrol battle button) is back
+    // in the rail, right under the chat dock and the players list.
+    expect(children).toHaveLength(2);
     expect(slot.querySelector('.nearby-chat')).toBeTruthy();
-    expect(slot.querySelector('.city-rail-panel')).toBeNull();
+    expect(slot.querySelector('.city-rail-panel')).toBeTruthy();
     expect(document.querySelector('.location-actions .city-panel')).toBeNull();
+  });
+
+  it('leaves the city card out of the rail outside cities', async () => {
+    await renderNearbyPanel({ ...cityLoc(), type: 'forest', city: undefined }, { onBattle: vi.fn() });
+    await settle();
+
+    const slot = document.querySelector('.right-rail-nearby');
+    expect(slot.querySelector('.city-rail-panel')).toBeNull();
   });
 
   it('uses native-size art icons for city meters, goods and nearby rows', async () => {

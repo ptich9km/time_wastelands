@@ -108,11 +108,40 @@ body:has(.battle-screen) .battle-map-svg {
 }
 
 /* v1.89: the escape zone (leftmost column). Stand here for two round-end
-   turns to leave the fight; the dashed green edge marks the safe exit. */
+   turns to leave the fight; the dashed green edge marks the safe exit.
+   v1.94: the whole column also carries a soft pulsing green glow so the
+   player spots the exit before stepping into it. The glow is a dedicated
+   overlay polygon per hex (`.escape-zone-glow`), so it never hides the
+   terrain fill or the reachable/LOS highlights of the base hex. */
+@keyframes escape-zone-glow {
+  0%, 100% {
+    fill-opacity: 0.1;
+    filter: drop-shadow(0 0 2px rgba(90, 165, 106, 0.45));
+  }
+  50% {
+    fill-opacity: 0.24;
+    filter: drop-shadow(0 0 8px rgba(122, 214, 145, 0.9));
+  }
+}
 .battle-map-svg .hex.escape-zone {
   stroke: #5aa56a;
   stroke-dasharray: 5 4;
   stroke-width: 1.5;
+}
+.battle-map-svg .escape-zone-layer {
+  pointer-events: none;
+}
+.battle-map-svg .escape-zone-glow {
+  fill: #5aa56a;
+  stroke: none;
+  animation: escape-zone-glow 2.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-map-svg .escape-zone-glow {
+    animation: none;
+    fill-opacity: 0.16;
+    filter: drop-shadow(0 0 5px rgba(90, 165, 106, 0.75));
+  }
 }
 
 /* A telegraphed enemy action marks the hexes it will hit next turn. */

@@ -8663,6 +8663,7 @@
   "battle.log.death_bag_lost": "Death claimed your backpack: {items}.",
   "battle.log.death_weapon_lost": "Your weapon was lost in the defeat.",
   "ui.battle.escape.hint": "Zone edge: escape {progress}/2 — stay on the left edge.",
+  "ui.battle.escape.hover_hint": "Escape zone (left edge): hold here for 2 rounds to leave the fight.",
   "ui.chat.channel.local": "Local",
   "ui.chat.channel.faction": "Faction",
   "ui.chat.placeholder": "Message…",

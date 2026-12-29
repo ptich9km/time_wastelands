@@ -2425,6 +2425,12 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
             }
           }
           clearGatherCursor();
+          // v1.94: hovering the escape zone explains the exit before the
+          // player commits a move into the leftmost column.
+          if (ui.mode === 'idle' && hex.q === 0) {
+            hintEl.textContent = t('ui.battle.escape.hover_hint');
+            return;
+          }
           if (ui.mode === 'move' && ui.reachable) {
             const path = buildPath(player.hex, hex, ui.reachable);
             if (path && path.length > 0) {

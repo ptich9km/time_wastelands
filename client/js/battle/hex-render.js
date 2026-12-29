@@ -1472,6 +1472,14 @@ export function hexRender(container, params) {
     const hoverKey = highlight.hover ? hexKey(highlight.hover) : null;
 
     // Hex layer.
+    // v1.94: the leftmost column carries a soft green glow so the escape exit
+    // reads before the player steps into it. The glow lives in its own layer
+    // above the hex fills, so the terrain colour and the reachable/LOS
+    // highlights on the base hex stay untouched.
+    const escapeGlowLayer = svgEl('g', {
+      class: 'escape-zone-layer',
+      'pointer-events': 'none',
+    });
     for (const { hex, key, corners } of hexes) {
       const classes = ['hex'];
       // v1.89: the leftmost column is the escape zone — stand there for two
@@ -1538,6 +1546,14 @@ export function hexRender(container, params) {
       poly.style.setProperty('--hex-fill', colorForHex(palette, seed, hex.q, hex.r));
       polyByKey.set(key, poly);
       svg.append(poly);
+      if (hex.q === 0) {
+        escapeGlowLayer.append(
+          svgEl('polygon', {
+            points: corners.map((c) => `${c.x.toFixed(2)},${c.y.toFixed(2)}`).join(' '),
+            class: 'escape-zone-glow',
+          }),
+        );
+      }
     }
     // A light grain pass above the hex fills keeps the ground readable without
     // covering the tokens and obstacle sprites that are appended next.
@@ -1552,6 +1568,10 @@ export function hexRender(container, params) {
         opacity: 0.16,
       }),
     );
+    // v1.94: the escape glow sits above the hex fills but below obstacles,
+    // crates and tokens that are appended next.
+    if (escapeGlowLayer.childNodes.length > 0) svg.append(escapeGlowLayer);
+
     // restore the hover outline after a rebuild
     if (hoverKeyInternal) polyByKey.get(hoverKeyInternal)?.classList.add('hover');
 

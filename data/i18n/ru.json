@@ -8663,6 +8663,7 @@
   "battle.log.death_bag_lost": "Смерть забрала рюкзак: {items}.",
   "battle.log.death_weapon_lost": "Ваше оружие потеряно при поражении.",
   "ui.battle.escape.hint": "Край зоны: отступление {progress}/2 — просто не уходите с левого края.",
+  "ui.battle.escape.hover_hint": "Зона отступления (левый край): задержитесь здесь 2 хода, чтобы уйти из боя.",
   "ui.chat.channel.local": "Локальный",
   "ui.chat.channel.faction": "Фракция",
   "ui.chat.placeholder": "Сообщение…",

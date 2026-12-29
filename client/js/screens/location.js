@@ -226,7 +226,10 @@ function hashString(value) {
   return hash >>> 0;
 }
 
-/** Deterministic PRNG for decorative scene placement. */
+/**
+ * Deterministic PRNG for decorative scene placement.
+ * @param {number} seed
+ */
 function mulberry32(seed) {
   let state = seed >>> 0;
   return function next() {
@@ -1990,7 +1993,7 @@ export function renderLocation(root, locationId, options) {
     const rand = mulberry32(hashString(`${loc.id}:scene-activities`));
     /** @type {{ x: number, y: number }[]} */
     const placed = [];
-    entries.forEach((entry) => {
+    entries.forEach((entry, index) => {
       let point = null;
       for (let attempt = 0; attempt < 12 && !point; attempt += 1) {
         const candidate = { x: 16 + rand() * 68, y: 34 + rand() * 26 };

@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(__dirname, '..');
 
 const mocks = vi.hoisted(() => ({
   hex: null,
@@ -967,5 +971,45 @@ describe('battle attack UX', () => {
 
     expect(container.querySelector('.battle-participant[data-participant-id="mob_1"]')).toBeNull();
     expect(container.querySelectorAll('.battle-participant')).toHaveLength(1);
+  });
+
+  it('explains the escape zone when the leftmost column is hovered', async () => {
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+    mocks.initialState = makeState(21, 20);
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const hint = () => container.querySelector('.battle-hint')?.textContent ?? '';
+
+    // v1.94: hovering the leftmost column (q === 0) previews the escape rule.
+    mocks.hex.onHexHover({ q: 0, r: 2 });
+    expect(hint()).toBe('ui.battle.escape.hover_hint');
+
+    // Any hex outside the zone keeps the normal move-cost hint.
+    mocks.hex.onHexHover({ q: 1, r: 2 });
+    expect(hint()).toBe('ui.battle.move_cost');
+
+    // Leaving the field clears the hint instead of leaving it stuck.
+    mocks.hex.onHexHover(null);
+    expect(hint()).toBe('');
+  });
+
+  it('draws the escape-zone glow layer with a pulsing green overlay', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'client/css/battle.css'), 'utf8');
+    const render = fs.readFileSync(
+      path.join(ROOT, 'client/js/battle/hex-render.js'),
+      'utf8',
+    );
+    // The glow is a dedicated overlay so it never hides the terrain fill or
+    // the reachable/LOS highlights of the base hex.
+    expect(css).toContain('@keyframes escape-zone-glow');
+    expect(css).toContain('.battle-map-svg .escape-zone-glow');
+    expect(css).toContain('.battle-map-svg .escape-zone-layer');
+    expect(render).toContain("class: 'escape-zone-layer'");
+    expect(render).toContain("class: 'escape-zone-glow'");
+    expect(render).toContain('escapeGlowLayer.append');
   });
 });

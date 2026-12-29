@@ -19,6 +19,7 @@ import { getLang, t } from '../i18n.js';
 import { spriteIcon } from '../icons.js';
 import { professionIconElement } from '../profession-icons.js';
 import { ensureRightRail } from './right-rail.js';
+import { buildCityPanel } from './city-panel.js';
 import {
   disposeNearbyChat,
   ensureNearbyChat,
@@ -984,6 +985,12 @@ async function paintNearbyPanel(loc, options = {}) {
   paintRows();
   panel.append(title, list, more, errorEl);
   rail.nearby.replaceChildren(panel);
+  // v0.90: the city status card (prosperity/crime, home city, patrol battle)
+  // rides rigidly under the characters panel in the fixed rail. It was dropped
+  // in the v1.92 chat rework by mistake and is restored in v1.94.
+  if (loc.type === 'city' && loc.city) {
+    rail.nearby.append(buildCityPanel(loc, { onBattle: options.onBattle }));
+  }
   panelEl = panel;
 
   if (!panel.isConnected) return;
