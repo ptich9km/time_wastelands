@@ -7,8 +7,10 @@ Generated location actors ("stub players", v0.5): seeded once per character with
 - `ActorCountConfig`, `ActorArchetype` ('neutral' | 'faction' | 'corsair'), `LocationActor`, `ActorEquipment`.
 - `ensureLocationActors(db, world, config, rng)` — seeds/regenerates the cast (`reseed` wipes and rebuilds); dead actors respawn after the delay with a fresh identity (lazy, timestamp-based).
 - `getLocationActors`, `getActor`, `getAllActorRows`.
+- `progressLocationActors(db, items, now, random?)` — lazy minute tick: living actors of the active character gain simulated XP, level up to `ACTOR_LEVEL_CAP` (22), refresh HP and re-roll level-appropriate gear; returns the number leveled. Called from `ensureLocationActors()`.
 - `actorToMob(actor, items)` / `getActorMobs(db, items)` — converts an actor into a `Mob` for battle (HP via npc-stats, munitions derived).
 - `materializeLocationControl(db, ...)` — ties the actor cast to location control state.
 
 ## Gotchas
 - Rows are per owning character (`character_id` from AsyncLocalStorage context) — each player sees their own cast.
+- Progression is gated by meta key `location_actors_tick_at:<characterId>` (first call only initializes the clock); dead actors and respawned rows reset `xp`. `location_actors.xp` has an explicit ALTER migration for old saves.

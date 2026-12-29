@@ -77,6 +77,8 @@ function profileFor(item: Item): Weights {
   // Misc/resources/junk.
   if (item.id === 'plant_fiber') return { thread: 1 };
   if (item.id === 'rat_pelt') return { leather: 1 };
+  if (item.id === 'chemicals') return { sulfur: 2, polymer: 1 };
+  if (item.id === 'old_coin') return { scrap_metal: 1 };
   if (item.id === 'wood') return { resin: 1, coal: 1 };
   if (item.id === 'scrap_metal') return { scrap_metal: 1 };
   if (item.id === 'polymer') return { polymer: 1 };
@@ -184,9 +186,7 @@ export function canDismantleItem(
   if ((SALVAGE_MATERIAL_IDS as readonly string[]).includes(item.id) || item.id === 'rope') {
     return { ok: false, error: 'not_dismantlable' };
   }
-  // Partial/opened ammo packs would need round-proportional math; keep v1 simple.
-  if (item.type === 'ammo' && (row.rounds ?? 0) > 0) {
-    return { ok: false, error: 'not_dismantlable' };
-  }
+  // Partially spent ammo packs salvage the same as full ones; the row is
+  // consumed as packs and yields are already bounded by vendor value.
   return { ok: true };
 }

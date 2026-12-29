@@ -10,11 +10,15 @@ import { updateCharacter } from '../server/db/character-repo';
 import { loadGameData, type GameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 import {
+  ACTOR_LEVEL_CAP,
+  ACTOR_TICK_MS,
+  ACTOR_XP_PER_LEVEL,
   actorToMob,
   ensureLocationActors,
   getLocationActors,
   isFarmLocation,
   markActorsDeadForBattle,
+  progressLocationActors,
   refreshLocationActors,
   rollActorAmbush,
   actorAmbushGroup,
@@ -374,5 +378,60 @@ describe('v0.5 location actors', () => {
     const actor = getLocationActors(db, 'zarya')[0];
     markActorsDeadForBattle(db, 'victory', [`actor_${actor.id}`]);
     expect(getLocationActors(db, 'zarya').some((row) => row.id === actor.id)).toBe(false);
+  });
+
+  it('levels living location actors lazily with scaled gear and skips the dead', () => {
+    const first = getLocationActors(db, 'zarya')[0]!;
+    const dead = getLocationActors(db, 'zarya')[1]!;
+    const now = Date.UTC(2026, 11, 29, 12, 0, 0);
+    db.prepare("DELETE FROM meta WHERE key LIKE 'location_actors_tick_at:%'").run();
+    // The first call initializes the lazy tick clock without granting XP.
+    expect(progressLocationActors(db, gameData.items.items, now, () => 0)).toBe(0);
+    expect(getLocationActors(db, 'zarya').find((a) => a.id === first.id)?.xp).toBe(0);
+
+    markActorsDeadForBattle(db, 'victory', [`actor_${dead.id}`]);
+    const beforeDeadXp = (
+      db.prepare('SELECT xp FROM location_actors WHERE id = ?').get(dead.id) as { xp: number }
+    ).xp;
+
+    // Park the first actor just below its next level threshold so one tick levels it.
+    const threshold = ACTOR_XP_PER_LEVEL * first.level;
+    db.prepare('UPDATE location_actors SET xp = ? WHERE id = ?').run(threshold - 1, first.id);
+    const leveled = progressLocationActors(
+      db,
+      gameData.items.items,
+      now + ACTOR_TICK_MS,
+      () => 0,
+    );
+    expect(leveled).toBe(1);
+
+    const upgraded = getLocationActors(db, 'zarya').find((a) => a.id === first.id)!;
+    expect(upgraded.level).toBe(first.level + 1);
+    expect(upgraded.hp).toBe(40 + upgraded.level * 12);
+    expect(upgraded.hpMax).toBe(upgraded.hp);
+    expect(upgraded.equipment.weaponId ?? '').not.toBe('');
+    const weapon = gameData.items.items.find((item) => item.id === upgraded.equipment.weaponId);
+    if (weapon) {
+      expect(weapon.requirements.level ?? 1).toBeLessThanOrEqual(upgraded.level);
+    }
+    const deadRow = getLocationActors(db, 'zarya').find((a) => a.id === dead.id);
+    expect(deadRow).toBeUndefined();
+    expect(
+      (db.prepare('SELECT xp FROM location_actors WHERE id = ?').get(dead.id) as { xp: number }).xp,
+    ).toBe(beforeDeadXp);
+
+    // Same timestamp does not tick twice.
+    expect(progressLocationActors(db, gameData.items.items, now + ACTOR_TICK_MS, () => 0)).toBe(0);
+    // Cap stays at ACTOR_LEVEL_CAP.
+    db.prepare('UPDATE location_actors SET level = ? WHERE id = ?').run(
+      ACTOR_LEVEL_CAP,
+      first.id,
+    );
+    expect(
+      progressLocationActors(db, gameData.items.items, now + ACTOR_TICK_MS * 2, () => 0),
+    ).toBe(0);
+    expect(
+      getLocationActors(db, 'zarya').find((a) => a.id === first.id)?.level,
+    ).toBe(ACTOR_LEVEL_CAP);
   });
 });

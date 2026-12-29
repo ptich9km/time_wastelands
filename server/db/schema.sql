@@ -516,6 +516,8 @@ CREATE TABLE IF NOT EXISTS location_actors (
   archetype TEXT NOT NULL DEFAULT 'neutral',
   profession TEXT NULL,
   level INTEGER NOT NULL,
+  -- v1.95: lazy simulated progression for location actors.
+  xp INTEGER NOT NULL DEFAULT 0,
   hp INTEGER NOT NULL,
   hp_max INTEGER NOT NULL,
   weapon_id TEXT NULL,

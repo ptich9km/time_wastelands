@@ -8,7 +8,8 @@ real server. i18n uses the real RU dictionary so missing keys fail tests.
 - Shop screen incl. department flows; craft screen with real-time jobs;
   workshop training tab.
 - Location arena entry; travel encounter; world activity rail and chronicle
-  (incl. v0.72 outlaw chronicle and nearby markers).
+  (incl. v0.72 outlaw chronicle and nearby markers; the nearby outlaw row
+  flashes and keeps its tooltip without an inline Murderer label).
 - Mine map; bank partial stacks; v0.70 food crafting UI and the buff bar.
 
 Gotchas: huge `vi.hoisted` mock surface at the top — new API methods must be

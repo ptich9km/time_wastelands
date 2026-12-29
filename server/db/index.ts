@@ -471,6 +471,9 @@ export function openDb(dbFile: string): Database.Database {
   if (!actorColumns.has('respawn_at')) {
     db.exec('ALTER TABLE location_actors ADD COLUMN respawn_at TEXT NULL');
   }
+  if (!actorColumns.has('xp')) {
+    db.exec('ALTER TABLE location_actors ADD COLUMN xp INTEGER NOT NULL DEFAULT 0');
+  }
 
   const dungeonRunColumns = new Set(
     (db.prepare("PRAGMA table_info('dungeon_runs')").all() as { name: string }[]).map(

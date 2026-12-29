@@ -110,7 +110,6 @@ body[data-screen='create'] .screen {
   font-size: 12px;
 }
 
-#feed-toggle::before,
 #characters-toggle::before {
   content: '';
   display: inline-block;
@@ -121,10 +120,6 @@ body[data-screen='create'] .screen {
   background-position: center;
   background-repeat: no-repeat;
   background-size: contain;
-}
-
-#feed-toggle::before {
-  background-image: url('/assets/icons/ui/nav_feed.png');
 }
 
 #characters-toggle::before {
@@ -3552,13 +3547,13 @@ img.profession-card-icon {
 /* v0.2-C1b: active quest tracker widget (location / map). */
 .quest-tracker {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: 8px;
+  bottom: 8px;
   z-index: 50;
   width: 280px;
   max-height: min(42vh, 360px);
   overflow-y: auto;
-  padding: 10px 12px;
+  padding: 10px 8px;
   background: var(--panel);
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
@@ -7134,11 +7129,11 @@ img.faction-card-icon {
 /* v0.6: shared right rail — world activities above the quest tracker. */
 .right-rail {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: 8px;
+  bottom: 8px;
   z-index: 50;
   width: 300px;
-  max-height: calc(100vh - 40px);
+  max-height: calc(100vh - 16px);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -7163,7 +7158,7 @@ img.faction-card-icon {
 }
 
 .nearby-panel {
-  padding: 10px 12px;
+  padding: 10px 8px;
   background: var(--panel);
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
@@ -7463,7 +7458,7 @@ img.faction-card-icon {
 }
 
 .world-panel {
-  padding: 10px 12px;
+  padding: 10px 8px;
   background: var(--panel);
   border: 1px solid var(--border);
   border-left: 3px solid #8c6f3d;
@@ -9242,13 +9237,13 @@ img.faction-card-icon {
   background-image: url('/assets/icons/ui/nav_quests.png');
 }
 
-/* The rail is 300px wide + 20px right margin. Reserve that strip so it cannot
-   cover panels on 1280–1920 layouts. */
+/* The rail is 300px wide + 8px right margin + 8px left gap. Reserve that strip
+   so it cannot cover panels on 1280-1920 layouts. */
 @media (min-width: 1280px) {
   body:has(.right-rail) .screen {
-    max-width: min(1600px, calc(100vw - 360px));
+    max-width: min(1600px, calc(100vw - 304px));
     margin-left: auto;
-    margin-right: 340px;
+    margin-right: 296px;
   }
 }
 
@@ -11956,14 +11951,6 @@ body:has(.craft-screen) .screen {
   background: linear-gradient(90deg, rgba(28, 8, 12, 0.9), rgba(64, 16, 24, 0.55));
   animation: outlawFlash 1.15s ease-in-out infinite alternate;
 }
-.actor-outlaw-label {
-  color: #f0b8c2;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  text-shadow: 0 0 6px rgba(170, 40, 60, 0.7);
-}
 @keyframes outlawFlash {
   0% {
     background-color: rgba(12, 6, 8, 0.85);
@@ -12962,7 +12949,7 @@ body .city-report-close:hover {
   flex-direction: column;
   gap: 5px;
   margin: 0;
-  padding: 8px 10px 10px;
+  padding: 8px 8px 10px;
   border: 1px solid var(--border);
   border-top: 0;
   border-left: 3px solid var(--accent);
@@ -14395,8 +14382,7 @@ body .nearby-panel .nearby-meta {
 }
 .nearby-line .actor-you,
 .nearby-line .actor-lan,
-.nearby-line .actor-agent,
-.nearby-line .actor-outlaw-label {
+.nearby-line .actor-agent {
   flex: 0 0 auto;
   margin: 0;
   font-family: 'JetBrains Mono', monospace;
@@ -14854,9 +14840,9 @@ body:has(.shop-screen) #screen-root {
   body:has(.faction-screen) .screen,
   body:has(.lobby-screen) .screen,
   body:has(.shop-screen) .screen {
-    max-width: min(1600px, calc(100vw - 360px));
+    max-width: min(1600px, calc(100vw - 304px));
     margin-left: auto;
-    margin-right: 340px;
+    margin-right: 296px;
   }
 
   body:has(.quests-screen) .right-rail,
@@ -18206,11 +18192,11 @@ body .shop-screen .shop-table .shop-row .shop-lots-list {
    is gone; the topbar no longer carries a chat button. */
 .chat-tabs { display: flex; gap: 4px; }
 .chat-tab {
-  padding: 2px 8px;
+  padding: 2px 7px;
   border: 1px solid var(--border, #5a4a34);
   background: transparent;
   cursor: pointer;
-  font-size: 0.9em;
+  font-size: 11px;
 }
 .chat-tab.active { background: #6b543a; color: #f2e4c8; }
 .nearby-chat {
@@ -18222,6 +18208,7 @@ body .shop-screen .shop-table .shop-row .shop-lots-list {
   border: 1px solid var(--border, #5a4a34);
   background: rgba(0, 0, 0, 0.25);
   padding: 6px;
+  font-size: 11px;
 }
 .nearby-chat-log {
   flex: 1;
@@ -18235,9 +18222,9 @@ body .shop-screen .shop-table .shop-row .shop-lots-list {
 .nearby-chat-messages[hidden] { display: none; }
 .chat-row { padding: 1px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 .chat-row-head { display: flex; justify-content: space-between; gap: 8px; }
-.chat-row-head strong { font-size: 0.9em; }
-.chat-row-time { opacity: 0.6; font-size: 0.8em; }
-.chat-row-body { margin: 1px 0 0; font-size: 0.9em; }
+.chat-row-head strong { font-size: 11px; }
+.chat-row-time { opacity: 0.6; font-size: 10px; }
+.chat-row-body { margin: 1px 0 0; font-size: 11px; line-height: 1.3; }
 .chat-bot .chat-row-body { color: #9fc39f; font-style: italic; }
 .chat-transit { opacity: 0.65; font-style: italic; }
 .chat-link {
@@ -18250,25 +18237,32 @@ body .shop-screen .shop-table .shop-row .shop-lots-list {
   font: inherit;
 }
 .chat-form { display: flex; gap: 6px; }
-.chat-form .chat-input { flex: 1; min-width: 0; }
-/* v1.92: compact image send button instead of a text button. */
+.chat-form .chat-input { flex: 1; min-width: 0; font-size: 11px; }
+/* v1.92: compact send button; v1.95: flat inline SVG without art or frame. */
 .chat-form .chat-send {
   flex: 0 0 auto;
-  width: 34px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent);
+  cursor: pointer;
 }
+.chat-form .chat-send:hover { color: #e3c35a; }
+.chat-form .chat-send:active { transform: scale(0.9); }
+.chat-form .chat-send:disabled { opacity: 0.4; cursor: default; }
 .chat-form .chat-send .chat-send-icon {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   display: block;
-  object-fit: contain;
-  image-rendering: auto;
+  fill: currentColor;
 }
-.chat-form .chat-send:active .chat-send-icon { transform: scale(0.92); }
-.chat-error { color: #e08a7a; margin: 0; font-size: 0.85em; }
+.chat-error { color: #e08a7a; margin: 0; font-size: 10.5px; }
 /* The row a chat link points at flashes briefly. */
 .nearby-row.chat-link-flash { outline: 2px solid #e8c87a; }

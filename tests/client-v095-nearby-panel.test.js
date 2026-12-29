@@ -227,6 +227,9 @@ describe('v0.95 compact nearby panel', () => {
     expect(CSS).toMatch(/body \.nearby-panel \.nearby-row \{[\s\S]*?grid-template-columns: 20px minmax\(0, 1fr\) 18px auto;[\s\S]*?min-height: 24px;/);
     expect(CSS).toMatch(/\.nearby-role\.role-trader \{/);
     expect(CSS).toMatch(/\.nearby-chat \{[\s\S]*?width: 100%;[\s\S]*?height: 250px;/);
+    // v1.95: 2 mm rail edges and 2 mm side padding inside rail panels.
+    expect(CSS).toMatch(/\.right-rail \{[\s\S]*?right: 8px;[\s\S]*?bottom: 8px;/);
+    expect(CSS).toMatch(/\.nearby-panel \{[\s\S]*?padding: 10px 8px;/);
   });
 
   it('opens an actor trader trade modal and buys ammo/medicine', async () => {

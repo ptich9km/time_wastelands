@@ -40,6 +40,11 @@ export const ACTOR_FACTION_MIN = 1;
 export const ACTOR_FACTION_MAX = 3;
 export const ACTOR_RESPAWN_MIN_MINUTES = 10;
 export const ACTOR_RESPAWN_MAX_MINUTES = 30;
+// Simulated progression: living actors gain XP on a lazy minute tick, matching
+// the world-agent level cap and threshold curve.
+export const ACTOR_LEVEL_CAP = 22;
+export const ACTOR_TICK_MS = 60_000;
+export const ACTOR_XP_PER_LEVEL = 250;
 
 export type ActorArchetype = 'neutral' | 'faction' | 'corsair';
 
@@ -62,6 +67,7 @@ export interface LocationActor {
   archetype: ActorArchetype;
   profession: string | null;
   level: number;
+  xp: number;
   hp: number;
   hpMax: number;
   weaponId: string | null;
@@ -79,6 +85,7 @@ interface ActorRow {
   archetype: string | null;
   profession: string | null;
   level: number;
+  xp: number;
   hp: number;
   hp_max: number;
   weapon_id: string | null;
@@ -144,6 +151,7 @@ function toActor(row: ActorRow): LocationActor {
     archetype: normalizeArchetype(row.archetype, row.faction_id),
     profession: row.profession ?? null,
     level: row.level,
+    xp: row.xp ?? 0,
     hp: row.hp,
     hpMax: row.hp_max,
     weaponId: equipment.weaponId,
@@ -172,6 +180,17 @@ function seededRandom(seed: number): () => number {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+function metaGet(db: Database.Database, key: string): string | null {
+  const row = db.prepare('SELECT value FROM meta WHERE key = ?').get(key) as
+    | { value: string }
+    | undefined;
+  return row?.value ?? null;
+}
+
+function metaSet(db: Database.Database, key: string, value: string): void {
+  db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)').run(key, value);
 }
 
 function countForType(
@@ -391,7 +410,7 @@ export function materializeLocationControl(
   const update = db.prepare(
     `UPDATE location_actors
        SET name_key = ?, faction_id = ?, archetype = ?, profession = ?,
-           level = ?, hp = ?, hp_max = ?, weapon_id = ?, equipment_json = ?,
+           level = ?, xp = 0, hp = ?, hp_max = ?, weapon_id = ?, equipment_json = ?,
            status = 'alive', respawn_at = NULL
      WHERE id = ?`,
   );
@@ -433,6 +452,96 @@ export function materializeLocationControl(
     }
   });
   run();
+}
+
+/**
+ * Lazy simulated progression for location actors: once per minute every living
+ * actor of the active character gains XP and may level up. Level-ups refresh
+ * HP and, when item data is available, re-roll level-appropriate gear.
+ * Returns the number of actors that gained at least one level.
+ */
+export function progressLocationActors(
+  db: Database.Database,
+  items: Item[] = [],
+  now = Date.now(),
+  random?: () => number,
+): number {
+  const characterId = activeCharacterId(db);
+  if (!characterId) return 0;
+  const tickKey = `location_actors_tick_at:${characterId}`;
+  const stored = metaGet(db, tickKey);
+  const last = stored === null ? NaN : Number(stored);
+  if (!stored || !Number.isFinite(last)) {
+    metaSet(db, tickKey, String(now));
+    return 0;
+  }
+  if (now <= last || now - last < ACTOR_TICK_MS) return 0;
+  metaSet(db, tickKey, String(now));
+
+  const rows = db
+    .prepare(
+      `SELECT * FROM location_actors
+       WHERE character_id = ? AND status = 'alive'
+       ORDER BY id`,
+    )
+    .all(characterId) as ActorRow[];
+  if (rows.length === 0) return 0;
+
+  const update = db.prepare(
+    `UPDATE location_actors
+       SET level = ?, xp = ?, hp = ?, hp_max = ?, weapon_id = ?, equipment_json = ?
+     WHERE id = ?`,
+  );
+  let leveledActors = 0;
+  const run = db.transaction(() => {
+    for (const row of rows) {
+      const gainRng =
+        random ??
+        seededRandom(hashString(`actor-xp:${characterId}:${now}:${row.id}:${row.name_key}`));
+      const gained = 25 + row.level * 10 + Math.floor(gainRng() * 21);
+      let xp = (row.xp ?? 0) + gained;
+      let level = row.level;
+      let leveled = false;
+      while (level < ACTOR_LEVEL_CAP) {
+        const threshold = ACTOR_XP_PER_LEVEL * level;
+        if (xp < threshold) break;
+        xp -= threshold;
+        level += 1;
+        leveled = true;
+      }
+      if (leveled) leveledActors += 1;
+      if (level >= ACTOR_LEVEL_CAP) xp = 0;
+
+      let hp = row.hp;
+      let hpMax = row.hp_max;
+      let weaponId = row.weapon_id;
+      let equipmentJson = row.equipment_json;
+      if (leveled) {
+        hpMax = 40 + level * 12;
+        hp = hpMax;
+        if (items.length > 0) {
+          const gearRng = seededRandom(
+            hashString(`actor-levelup:${row.id}:${level}:${row.name_key}`),
+          );
+          const equipment = pickActorEquipment(
+            gearRng,
+            row.faction_id,
+            level,
+            items,
+          );
+          const faction = row.faction_id === 'neutral' ? null : getFaction(row.faction_id);
+          weaponId =
+            equipment.weaponId ??
+            (faction?.kind === 'territorial' ? faction.defaultWeaponId : null) ??
+            null;
+          equipmentJson = JSON.stringify(equipment);
+        }
+      }
+      update.run(level, xp, hp, hpMax, weaponId, equipmentJson, row.id);
+    }
+  });
+  run();
+  return leveledActors;
 }
 
 /** Creates the actor cast for this character once; later calls are no-ops. */
@@ -547,6 +656,7 @@ export function ensureLocationActors(
       run();
     }
     refreshLocationActors(db, world, items, random);
+    progressLocationActors(db, items);
     return;
   }
 
@@ -620,6 +730,7 @@ export function ensureLocationActors(
        ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
     ).run(seedKey, seedSignature);
   }
+  progressLocationActors(db, items);
 }
 
 export function getLocationActors(

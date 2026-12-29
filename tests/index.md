@@ -68,7 +68,7 @@ Companion docs for this directory:
 - `client-v179-craft-recipe-readability.test.js.md` — expanded recipe have/need rows, large face, compact card body.
 - `client-v187-repair-material-icons.test.js.md` — repair requirements as icon chips with have/need, short stacks disable the button.
 - `client-v188-batch-craft.test.js.md` — batch crafting with "max" shortcut, one-output rule for timed recipes/scrolls, bulk salvage.
-- `client-v191-chat.test.js.md` — docked nearby chat: channel tabs, bot i18n rows, send loop, pinned 340x250 block, no standalone screen.
+- `client-v191-chat.test.js.md` — docked nearby chat: channel tabs, bot i18n rows, latest-row log scroll, compact typography, send loop, pinned 340x250 block.
 - `client-weapon-effects.test.js.md` — pure weapon-family effect profiles, explosive flight time and blast flags.
 - `client-workshop-art.test.js.md` — workshop tab icons and 1920x1080 background, craft screen wiring.
 - `dodge-back.test.ts.md` — server battle: back shots disable dodge while injury/position penalties still apply.
@@ -208,7 +208,7 @@ Companion docs for this directory:
 - `v078-melee-damage-upgrade.test.ts.md` — the melee damage upgrade slot: family validity and legacy accuracy-to-damage migration.
 - `v079-battle-layout.test.js.md` — client-side suite pinning battle viewport layout, height-fitted board and hover-stability rules.
 - `v07-server-config.test.ts.md` — server.conf parsing and its balance/spawn overrides (deep-merge objects, replace arrays).
-- `v082-dismantle-anywhere.test.ts.md` — dismantling outside cities: works on the road, whole-stack salvage clamped to stack size.
+- `v082-dismantle-anywhere.test.ts.md` — dismantling outside cities: works on the road, whole-stack salvage clamped to stack size, misc supplies and all ammo (including partial packs) allowed.
 - `v089-city-prosperity.test.ts.md` — home city, contribution and prosperity dynamics, including crime from patrols and supply buyouts.
 - `v08-mine-boss-tick.test.ts.md` — the mine boss spawn tick: single boss, spawn interval, no stacking.
 - `v08-profession-weight.test.ts.md` — profession bonuses rework and the weight penalty formula (kg capacity, AP penalties).

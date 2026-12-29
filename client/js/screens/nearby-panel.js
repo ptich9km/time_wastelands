@@ -484,12 +484,6 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
     roleTag.title = t(roleHintKey(role));
     line.append(roleTag);
   }
-  if (actor.outlaw) {
-    const outlaw = document.createElement('span');
-    outlaw.className = 'actor-outlaw-label';
-    outlaw.textContent = t('ui.location.players.outlaw_short');
-    line.append(outlaw);
-  }
   if (actor.bounty) {
     const bounty = document.createElement('span');
     bounty.className = 'actor-bounty-label';

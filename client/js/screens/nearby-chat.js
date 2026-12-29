@@ -84,6 +84,14 @@ function clock(value) {
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
+/** @param {HTMLElement} list */
+function scrollLogToLatest(list) {
+  // The scroll container is the log, not the per-channel message list.
+  if (list !== lists.get(channel)) return;
+  const log = panelEl?.querySelector('.nearby-chat-log');
+  if (log instanceof HTMLElement) log.scrollTop = log.scrollHeight;
+}
+
 /**
  * @param {HTMLElement} list
  * @param {ChatMessage} message
@@ -133,7 +141,7 @@ function appendRow(list, message) {
   row.append(text);
   list.append(row);
   while (list.childElementCount > MAX_ROWS) list.firstElementChild?.remove();
-  list.scrollTop = list.scrollHeight;
+  scrollLogToLatest(list);
 }
 
 /** @param {string} key @returns {HTMLElement} */
@@ -199,7 +207,7 @@ export function ensureNearbyChat(locationId) {
     <form class="chat-form">
       <input class="chat-input" type="text" maxlength="200" autocomplete="off"
         placeholder="${t('ui.chat.placeholder')}" />
-      <button class="btn chat-send" type="submit" title="${t('ui.chat.send')}"><img class="chat-send-icon" src="/assets/icons/ui/chat_send.png" alt=""></button>
+      <button class="chat-send" type="submit" title="${t('ui.chat.send')}" aria-label="${t('ui.chat.send')}"><svg class="chat-send-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
     </form>
     <p class="chat-error" hidden></p>
   `;

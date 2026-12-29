@@ -28,7 +28,7 @@ difficulty_level, pc_pin_*), characters (account_id, rest/regen timestamps,
 outlaw_until, perk_points, stat_points, profession, psi_*, gender, faction_id,
 portrait, parental/difficulty), world_agents (outlaw_until, role), player_stats
 (boss_kills), inventory (durability, upgrades, rounds, quality, bound_to),
-bank_items, location_actors, dungeon_runs, shop_state/shop_lots,
+bank_items, location_actors (incl. xp for simulated leveling), dungeon_runs, shop_state/shop_lots,
 character_quests.choice_id, battle_sessions (synced_at, rewards_json),
 character_reputation.progress.
 

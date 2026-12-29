@@ -4754,7 +4754,8 @@ describe('v0.72 outlaw chronicle and nearby markers', () => {
     await renderNearbyPanel(loc, { refreshMs: 0 });
     const row = document.querySelector('.nearby-row.actor-outlaw');
     expect(row).toBeTruthy();
-    expect(row.textContent).toContain(t('ui.location.players.outlaw_short'));
+    expect(row.textContent).not.toContain(t('ui.location.players.outlaw_short'));
+    expect(row.querySelector('.actor-outlaw-label')).toBeNull();
     expect(row.dataset.tooltip).toContain(t('ui.location.players.outlaw'));
     disposeNearbyPanel();
   });

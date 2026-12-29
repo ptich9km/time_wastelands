@@ -412,6 +412,9 @@ describe('v0.97 top navigation and perks tab', () => {
     expect(HTML).toContain('data-icon="lobby"');
     expect(CSS).toMatch(/\.game-nav-icon\[data-icon='faction'\]/);
     expect(CSS).toMatch(/\.game-nav-icon\[data-icon='lobby'\]/);
+    // v1.95: the duplicate chronicle button is gone from the top bar.
+    expect(HTML).not.toContain('feed-toggle');
+    expect(CSS).not.toContain('#feed-toggle');
   });
 
   it('embeds the compact perks tree into the character tab', async () => {

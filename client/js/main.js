@@ -472,11 +472,9 @@ function handleTravelResult(result) {
 function refreshTopbar() {
   const chars = document.getElementById('characters-toggle');
   const exit = document.getElementById('logout-toggle');
-  const feed = document.getElementById('feed-toggle');
   const leaderboard = document.getElementById('leaderboard-toggle');
   if (chars) chars.hidden = !account;
   if (exit) exit.hidden = !account;
-  if (feed) feed.hidden = !account;
   if (leaderboard) leaderboard.hidden = !account && !character;
 }
 
@@ -1319,9 +1317,6 @@ async function init() {
       renderMusicButton();
     });
   }
-  document.getElementById('feed-toggle')?.addEventListener('click', () => {
-    if (account) go('feed');
-  });
   document.getElementById('leaderboard-toggle')?.addEventListener('click', () => {
     if (account || character) go('leaderboard');
   });

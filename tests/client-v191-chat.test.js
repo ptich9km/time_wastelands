@@ -156,6 +156,27 @@ describe('v1.92 docked nearby chat', () => {
     expect(rows[0].textContent).toContain(t('agent.2.name'));
   });
 
+  it('scrolls the log container to the latest message on live updates', async () => {
+    api.getChat.mockResolvedValue({ status: 200, data: { messages: [] } });
+    const dock = ensureNearbyChat('zarya');
+    dock.dataset.locationId = 'zarya';
+    document.body.append(dock);
+    await settle();
+
+    const log = /** @type {HTMLElement} */ (dock.querySelector('.nearby-chat-log'));
+    Object.defineProperty(log, 'scrollHeight', { value: 640, configurable: true });
+    mocks.chatHandler(human({ id: 12, body: 'Свежая строка' }));
+    expect(log.querySelectorAll('.chat-row')).toHaveLength(1);
+    expect(log.scrollTop).toBe(640);
+  });
+
+  it('pins the compact chat typography', () => {
+    expect(CSS).toMatch(/\.nearby-chat \{[\s\S]*?font-size: 11px;/);
+    expect(CSS).toMatch(/\.chat-row-body \{[^}]*font-size: 11px;/);
+    expect(CSS).toMatch(/\.chat-row-time \{[^}]*font-size: 10px;/);
+    expect(CSS).toMatch(/\.chat-form \.chat-input \{[^}]*font-size: 11px;/);
+  });
+
   it('sends through the REST API and appends the reply', async () => {
     api.getChat.mockResolvedValue({ status: 200, data: { messages: [] } });
     api.sendChat.mockResolvedValue({
@@ -165,6 +186,11 @@ describe('v1.92 docked nearby chat', () => {
     const dock = ensureNearbyChat('zarya');
     document.body.append(dock);
     await settle();
+
+    const send = dock.querySelector('.chat-send');
+    expect(send.classList.contains('btn')).toBe(false);
+    expect(send.querySelector('img')).toBeNull();
+    expect(send.querySelector('svg.chat-send-icon')).toBeTruthy();
 
     const input = /** @type {HTMLInputElement} */ (dock.querySelector('.chat-input'));
     input.value = 'Тест';
@@ -182,6 +208,7 @@ describe('v1.92 docked nearby chat', () => {
     // The rail is 300px wide: the dock must not be wider than its container.
     expect(CSS).toMatch(/\.nearby-chat \{[\s\S]*?width: 100%;[\s\S]*?height: 250px;/);
     expect(CSS).toMatch(/\.chat-send-icon \{/);
+    expect(CSS).toMatch(/\.chat-form \.chat-send \{[\s\S]*?border: 0;[\s\S]*?background: transparent;/);
     expect(CSS).toMatch(/\.chat-link \{/);
     expect(CSS).toMatch(/\.nearby-row\.chat-link-flash \{/);
     expect(CSS).not.toContain('.chat-screen');

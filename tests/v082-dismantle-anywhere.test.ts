@@ -139,4 +139,44 @@ describe('v0.82 dismantle anywhere', () => {
     expect(scrapRes.statusCode).toBe(400);
     expect(scrapRes.json().error).toBe('not_dismantlable');
   });
+
+  it('dismantles misc junk/supplies and every ammo type, including partial packs', async () => {
+    updateCharacter(app.db, { id: 1, location_id: 'ash_road' });
+    const targets = [
+      'chemicals',
+      'old_coin',
+      'energy_cell',
+      'rat_pelt',
+      'ammo_light',
+      'ammo_medium',
+      'ammo_heavy',
+      'ammo_rocket',
+      'ammo_energy',
+      'ammo_flare',
+      'ammo_ap',
+      'ammo_rail',
+      'ammo_incendiary',
+    ];
+    for (const itemId of targets) {
+      const row = addItem(app.db, itemId, 1);
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/inventory/dismantle',
+        payload: { inventoryId: row.id },
+      });
+      expect(res.statusCode, `${itemId}: ${res.body}`).toBe(200);
+      expect(res.json().yield.length, itemId).toBeGreaterThan(0);
+    }
+
+    const partial = addItem(app.db, 'ammo_medium', 2);
+    app.db.prepare('UPDATE inventory SET rounds = 12 WHERE id = ?').run(partial.id);
+    const partialRes = await app.inject({
+      method: 'POST',
+      url: '/api/inventory/dismantle',
+      payload: { inventoryId: partial.id, qty: 2 },
+    });
+    expect(partialRes.statusCode, partialRes.body).toBe(200);
+    expect(partialRes.json().dismantled).toEqual({ itemId: 'ammo_medium', qty: 2 });
+    expect(partialRes.json().yield.length).toBeGreaterThan(0);
+  });
 });

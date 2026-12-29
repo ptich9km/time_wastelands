@@ -35,3 +35,6 @@ chat, robot dialog). Docked into the right rail; hidden outside locations.
   the timer keeps polling and builds DOM in a detached tree.
 - Reputation trade restrictions must mirror the server logic — the client
   check is UX only; the server validates on its own.
+- Outlaw actors keep the flashing `.actor-outlaw` row and the tooltip line
+  (`ui.location.players.outlaw`); the inline `Murderer` text label was removed
+  because the chat row already blinks for player killers.
