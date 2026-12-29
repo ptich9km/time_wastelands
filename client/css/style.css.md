@@ -21,3 +21,6 @@ Main application stylesheet for all non-battle screens and shared chrome
   rail base and in the v0.95 block).
 - CSS pins in `tests/client-*.test.js` match exact declarations; update them
   alongside spacing/typography changes.
+
+v1.96: removed `.battle-abandon-btn` and `.battle-modal*` rules (the battle
+abandon button and its confirm modal were dropped).

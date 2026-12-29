@@ -20,7 +20,7 @@ import { createCharacter, getCharacter } from '../server/game/entities/character
 import { runWithCharacter } from '../server/db/context';
 import { resetActionRateLimits } from '../server/auth/rate-limit';
 import { emitAgentSaleChat } from '../server/game/world/agents';
-import { listChatMessages } from '../server/db/chat-repo';
+import { addChatMessage, listChatMessages } from '../server/db/chat-repo';
 import type { WebSocket as WsSocket } from 'ws';
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
@@ -186,5 +186,35 @@ describe('v1.90 chat', () => {
     expect(listChatMessages(app.db, 'local', { locationId: a.character.location_id }).every(
       (row) => row.fromCharacterId !== null,
     )).toBe(true);
+  });
+
+  it('v1.95: messages older than the age window are deleted and never listed', () => {
+    const a = makePlayer('chat_f', 'Дельта');
+    const locationId = a.character.location_id;
+    const fresh = listChatMessages(app.db, 'local', { locationId });
+    expect(fresh.length).toBeGreaterThan(0);
+    // Backdate one row past the 2-hour window, as if written this morning.
+    const stale = fresh[0]!;
+    app.db.prepare('UPDATE chat_messages SET created_at = ? WHERE id = ?').run(
+      new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
+      stale.id,
+    );
+    // Reads filter stale rows out.
+    expect(
+      listChatMessages(app.db, 'local', { locationId }).some((row) => row.id === stale.id),
+    ).toBe(false);
+    // The next send sweeps old rows from the table entirely.
+    app.db.prepare(
+      `INSERT INTO chat_messages (channel, location_id, faction_id, from_character_id, from_name, body, created_at)
+       VALUES ('local', ?, NULL, NULL, NULL, 'stale', ?)`,
+    ).run(locationId, new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString());
+    app.db.prepare(
+      `INSERT INTO chat_messages (channel, location_id, faction_id, from_character_id, from_name, body, created_at)
+       VALUES ('local', ?, NULL, NULL, NULL, 'fresh', ?)`,
+    ).run(locationId, new Date().toISOString());
+    addChatMessage(app.db, { channel: 'local', locationId, fromCharacterId: 1, fromName: 'x', body: 'ping' });
+    const bodies = listChatMessages(app.db, 'local', { locationId }).map((row) => row.body);
+    expect(bodies).not.toContain('stale');
+    expect(bodies).toContain('ping');
   });
 });

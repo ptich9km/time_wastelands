@@ -32,3 +32,6 @@ screen modules; server responses are stubbed.
   breaks imports here.
 - Timers/animations use vi fake timers; async renders need the `settle`
   pattern.
+
+v1.96: the abandon button is gone from the character card (exit runs through
+the battle result overlay).

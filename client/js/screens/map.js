@@ -103,8 +103,8 @@ import { panelIcon } from '../icons.js';
  * @property {() => void} [onQuestsChanged]
  * @property {(travelResult: any) => void} onTraveled
  * @property {string} [focusLocationId]
- * @property {{ filter?: string, search?: string }} [initialState]
- * @property {(patch: { filter?: string, search?: string }) => void} [onStateChange]
+ * @property {{ filter?: string, search?: string, selectedId?: string, scrollLeft?: number, scrollTop?: number }} [initialState]
+ * @property {(patch: { filter?: string, search?: string, selectedId?: string, scrollLeft?: number, scrollTop?: number }) => void} [onStateChange]
  */
 
 /**
@@ -680,10 +680,25 @@ export function renderMap(root, options) {
     let current = byId.get(data.current);
     let adjacent = new Set((current?.connections ?? []).map((conn) => conn.to));
     const focusId = options.focusLocationId;
-    let selectedId = focusId && byId.has(focusId) ? focusId : data.current;
+    const saved = options.initialState;
+    // v1.96: a full re-render (interlude close, language switch) must not yank
+    // the viewport away from the chosen destination — restore the saved
+    // selection and scroll; only a fresh map centers on the current location.
+    const savedSelected = saved?.selectedId;
+    let selectedId = focusId && byId.has(focusId)
+      ? focusId
+      : savedSelected && byId.has(savedSelected)
+        ? savedSelected
+        : data.current;
     let routePath = bfsPath(data.current, selectedId, byId) ?? [data.current];
     let traveling = false;
     let autoRunning = false;
+    const savedScroll = saved && Number.isFinite(saved.scrollLeft) && Number.isFinite(saved.scrollTop)
+      ? {
+          left: /** @type {number} */ (saved.scrollLeft),
+          top: /** @type {number} */ (saved.scrollTop),
+        }
+      : null;
 
     // Build the map defs: a warm terrain wash instead of a black rectangle.
     const defs = document.createElementNS(svgNS, 'defs');
@@ -1100,6 +1115,7 @@ export function renderMap(root, options) {
     /** @param {string} id */
     function setSelected(id) {
       selectedId = id;
+      options.onStateChange?.({ selectedId: id });
       const target = selectedLocation();
       routePath = bfsPath(data.current, target?.id ?? data.current, byId) ?? [data.current];
       drawRoute(routePath);
@@ -1328,12 +1344,7 @@ export function renderMap(root, options) {
       current = byId.get(data.current);
       adjacent = new Set((current?.connections ?? []).map((entry) => entry.to));
       if (stay) {
-        selectedId = targetId;
-        routePath = bfsPath(data.current, targetId, byId) ?? [data.current];
-        drawRoute(routePath);
-        redrawMarkers();
-        refreshList();
-        renderPanel();
+        setSelected(targetId);
       }
       return result;
     }
@@ -1861,7 +1872,27 @@ export function renderMap(root, options) {
     );
     setSelected(selectedId);
     redrawMarkers();
-    centerOnCurrent();
+    // Restore the saved viewport when re-rendering mid-route; a fresh map
+    // (no saved scroll) keeps the classic center-on-current behaviour.
+    const raf = typeof requestAnimationFrame === 'function'
+      ? requestAnimationFrame
+      : (/** @type {() => void} */ callback) => setTimeout(callback, 0);
+    if (savedScroll) {
+      raf(() => {
+        gridWrap.scrollLeft = savedScroll.left;
+        gridWrap.scrollTop = savedScroll.top;
+      });
+    } else {
+      centerOnCurrent();
+    }
+    // Persist the viewport so any full re-render puts the player back where
+    // they were looking (the selection itself is saved in setSelected).
+    gridWrap.addEventListener('scroll', () => {
+      options.onStateChange?.({
+        scrollLeft: gridWrap.scrollLeft,
+        scrollTop: gridWrap.scrollTop,
+      });
+    }, { passive: true });
     renderLegendBar();
   })();
 }

@@ -40,6 +40,13 @@ export interface NewChatMessage {
 /** Rolling window: keep at most this many rows across all channels. */
 export const CHAT_KEEP_ROWS = 2000;
 
+/**
+ * Messages older than this vanish: the chat mirrors the room's live
+ * conversation (bot lines are never stored), so a morning greeting must not
+ * resurface in the evening. Cleanup runs on every send; reads filter too.
+ */
+export const CHAT_MAX_AGE_MS = 2 * 60 * 60 * 1000;
+
 function toRow(row: ChatDbRow): ChatRow {
   return {
     id: row.id,
@@ -73,10 +80,14 @@ export function addChatMessage(
       message.body,
       createdAt,
     );
-  // The chat is a window into the conversation, not an archive.
+  // The chat is a window into the conversation, not an archive: drop rows
+  // past the row cap and rows older than the age window.
   db.prepare(
     'DELETE FROM chat_messages WHERE id <= (SELECT MAX(id) - ? FROM chat_messages)',
   ).run(CHAT_KEEP_ROWS);
+  db.prepare('DELETE FROM chat_messages WHERE created_at < ?').run(
+    new Date(Date.now() - CHAT_MAX_AGE_MS).toISOString(),
+  );
   return {
     id: Number(result.lastInsertRowid),
     channel: message.channel,
@@ -102,9 +113,14 @@ export function listChatMessages(
       `SELECT id, channel, location_id, faction_id,
               from_character_id, from_name, body, created_at
        FROM chat_messages
-       WHERE channel = ? AND ${column} = ?
+       WHERE channel = ? AND ${column} = ? AND created_at >= ?
        ORDER BY id DESC LIMIT ?`,
     )
-    .all(channel, value ?? '', Math.max(1, Math.min(200, limit))) as ChatDbRow[];
+    .all(
+      channel,
+      value ?? '',
+      new Date(Date.now() - CHAT_MAX_AGE_MS).toISOString(),
+      Math.max(1, Math.min(200, limit)),
+    ) as ChatDbRow[];
   return rows.reverse().map(toRow);
 }

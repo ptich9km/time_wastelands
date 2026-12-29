@@ -63,7 +63,10 @@ export function markStealthEnemies(
 }
 
 /**
- * A loud action wakes the direct target and everyone close enough to hear it.
+ * A loud action wakes the direct target and everyone close enough to hear it —
+ * from the shooter's position or from the victim's position. The second center
+ * matters at long range: guards standing around the victim hear the hit and
+ * the scream even when the shooter is far outside their perception.
  * Melee and gunfire use the same rule; psi/support actions stay silent.
  */
 export function alertStealthMobs(params: {
@@ -73,6 +76,11 @@ export function alertStealthMobs(params: {
   radius?: number;
 }): void {
   const radius = params.radius ?? STEALTH_NOISE_RADIUS;
+  const target = params.targetId
+    ? params.participants.find((participant) => participant.id === params.targetId)
+    : undefined;
+  const centers: HexCoord[] = [params.center];
+  if (target && target.hp > 0) centers.push(target.hex);
   for (const participant of params.participants) {
     if (participant.kind !== 'mob') continue;
     if ((participant.side ?? 'enemy') !== 'enemy') continue;
@@ -80,7 +88,7 @@ export function alertStealthMobs(params: {
     if (participant.aware === true) continue;
     if (
       participant.id === params.targetId ||
-      hexDistance(participant.hex, params.center) <= radius
+      centers.some((center) => hexDistance(participant.hex, center) <= radius)
     ) {
       participant.aware = true;
     }

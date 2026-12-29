@@ -207,6 +207,39 @@ describe('v0.66 stealth aggro', () => {
     expect(near.aware).toBe(true);
     expect(far.aware).toBe(false);
   });
+
+  it('v1.95: wakes guards around the victim even when the shooter is far away', () => {
+    const state = startStealthMission();
+    const mobs = enemyMobs(state);
+    const victim = mobs[0]!;
+    const guard = mobs[1]!;
+    // The guard stands right next to the victim but far from the shooter:
+    // before the fix only the victim woke, the guard slept on.
+    victim.hex = { q: 0, r: 0 };
+    guard.hex = { q: 2, r: 0 };
+    const shooter = { q: 14, r: 0 };
+    victim.aware = false;
+    guard.aware = false;
+    alertStealthMobs({
+      participants: state.participants,
+      center: shooter,
+      targetId: victim.id,
+    });
+    expect(victim.aware).toBe(true);
+    expect(guard.aware).toBe(true);
+    // A guard outside the victim's noise radius stays asleep.
+    const farGuard = mobs[2];
+    if (farGuard) {
+      farGuard.hex = { q: 8, r: 0 };
+      farGuard.aware = false;
+      alertStealthMobs({
+        participants: state.participants,
+        center: shooter,
+        targetId: victim.id,
+      });
+      expect(farGuard.aware).toBe(false);
+    }
+  });
 });
 
 describe('v0.66 stealth test prerequisites', () => {

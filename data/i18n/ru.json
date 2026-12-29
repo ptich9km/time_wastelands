@@ -6482,10 +6482,6 @@
   "ui.bank.section.inventory": "Инвентарь",
   "ui.bank.storage": "В хранилище",
   "ui.bank.title": "Городской банк",
-  "ui.battle.abandon.confirm_no": "Отмена",
-  "ui.battle.abandon.confirm_text": "Прогресс не сохранится. HP, опыт и лут не будут начислены.",
-  "ui.battle.abandon.confirm_title": "Покинуть бой?",
-  "ui.battle.abandon.confirm_yes": "Покинуть",
   "ui.battle.abilities.cooldown": "Откат: {n}",
   "ui.battle.abilities.cost": "{ap} ОД · {psi} пси",
   "ui.battle.abilities.empty": "Нет доступных способностей.",
@@ -6501,7 +6497,6 @@
   "ui.battle.angle.side": "Бок",
   "ui.battle.ap": "ОД: {cur}/{max}",
   "ui.battle.burst.preview": "Очередь: {burst}",
-  "ui.battle.button.abandon": "Покинуть бой",
   "ui.battle.button.ability": "Пси",
   "ui.battle.button.aim": "Прицел",
   "ui.battle.button.close": "Закрыть",
@@ -6511,7 +6506,6 @@
   "ui.battle.button.flare_hint": "Ракета: слабый урон в центре, −20 точности и оглушение врагов в радиусе 1 на ход.",
   "ui.battle.button.ground": "По земле",
   "ui.battle.button.item": "Аптечка",
-  "ui.battle.button.leave": "Покинуть бой",
   "ui.battle.button.move": "Движение",
   "ui.battle.button.mute": "Звук",
   "ui.battle.button.reload": "Перезарядка",
@@ -8684,5 +8678,8 @@
   "chat.bot.idle_raider": "{name}: свежие ороскоины на дороге были? Нет? Значит ещё придут.",
   "chat.bot.help_call": "{player}, слышишь меня? Они окружают склад — нужна любая помощь!",
   "chat.bot.threat": "{player}, вижу тебя. Много пожитков несёшь, а город далёко…",
-  "ui.chat.link_hint": "Выделить игрока в списке"
+  "ui.chat.link_hint": "Выделить игрока в списке",
+  "ui.faction.candidate": "Желает вступить",
+  "ui.faction.candidate_desc": "Ты идёшь по линейке вступления. Остальные фракции закрыты, пока ты не вступишь или не выйдешь.",
+  "ui.quest.error.other_chain": "Ты уже идёшь по линейке другой фракции"
 }

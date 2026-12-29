@@ -11,6 +11,7 @@ import { loadGameData, type GameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 import { factionRoutes } from '../server/api/faction';
 import { questRoutes } from '../server/api/quest';
+import { getFactionStates } from '../server/game/entities/faction';
 import {
   claimQuest,
   getAvailableQuests,
@@ -146,6 +147,52 @@ describe('v0.5 faction membership', () => {
       "SELECT status FROM character_quests WHERE quest_id = 'faction_oath_soviet'",
     ).get() as { status: string };
     expect(row.status).toBe('completed');
+  });
+
+  it('v1.96: taking one faction chain locks the others and marks the candidate', () => {
+    const quests = gameData.quests.quests;
+    const character = getCharacter(db)!;
+
+    // Neutral: all four intro chains are visible.
+    const before = getAvailableQuests(db, character, quests).map((entry) => entry.quest.id);
+    for (const id of ['faction_intro_soviet', 'faction_intro_usa', 'faction_intro_europe', 'faction_intro_china']) {
+      expect(before).toContain(id);
+    }
+
+    // Taking the soviet chain hides the other three and blocks their start.
+    expect(startQuest(db, character, 'faction_intro_soviet', quests).ok).toBe(true);
+    const after = getAvailableQuests(db, character, quests).map((entry) => entry.quest.id);
+    expect(after).toContain('faction_intro_soviet');
+    expect(after).not.toContain('faction_intro_usa');
+    expect(after).not.toContain('faction_intro_europe');
+    expect(after).not.toContain('faction_intro_china');
+    expect(startQuest(db, character, 'faction_intro_usa', quests)).toEqual({
+      ok: false,
+      error: 'other_chain',
+    });
+
+    // The faction menu shows "wants to join" for soviet only.
+    const states = getFactionStates(db);
+    expect(states.find((entry) => entry.id === 'soviet')?.candidate).toBe(true);
+    expect(states.find((entry) => entry.id === 'usa')?.candidate).toBe(false);
+  });
+
+  it('v1.96: leaving the faction re-opens every enlistment chain', async () => {
+    const quests = gameData.quests.quests;
+    readyToJoin();
+    await app.inject({
+      method: 'POST',
+      url: '/api/faction/join',
+      payload: { factionId: 'soviet' },
+    });
+    expect(getAvailableQuests(db, getCharacter(db)!, quests).map((entry) => entry.quest.id))
+      .not.toContain('faction_intro_usa');
+    await app.inject({ method: 'POST', url: '/api/faction/leave' });
+    const reopened = getAvailableQuests(db, getCharacter(db)!, quests).map((entry) => entry.quest.id);
+    expect(reopened).toContain('faction_intro_usa');
+    expect(reopened).toContain('faction_intro_europe');
+    expect(startQuest(db, getCharacter(db)!, 'faction_intro_usa', quests).ok).toBe(true);
+    expect(getFactionStates(db).find((entry) => entry.id === 'soviet')?.candidate).toBe(false);
   });
 
   it('gates faction quests by membership and leaves back to neutral', async () => {

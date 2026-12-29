@@ -17,9 +17,7 @@ import {
   getCharacter,
   getInventory,
   getWorld,
-  postBattleAbandon,
   postBattleActions,
-  postBattleLeave,
   postBattleSkip,
   postBattleTimeout,
 } from '../api.js';
@@ -1150,7 +1148,6 @@ export async function renderBattleMap(container, battleId, options = {}) {
             <button class="battle-mute-btn battle-card-tool battle-card-tactical" type="button" data-action="tactical" title="${t('ui.battle.button.tactical')}" aria-label="${t('ui.battle.button.tactical')}"><img class="battle-mute-icon" src="/assets/icons/ui/battle_tactical.png" alt=""></button>
             <button class="battle-mute-btn" type="button" title="${t('ui.battle.button.mute')}"><img class="battle-mute-icon" alt=""></button>
             <button class="btn btn-secondary battle-skip-btn" hidden><img class="ui-icon" src="/assets/icons/ui/skip_turn.png" alt="">${t('ui.battle.button.skip')}</button>
-            <button class="btn btn-secondary battle-abandon-btn"><img class="ui-icon" src="/assets/icons/ui/leave_battle.png" alt="">${t('ui.battle.button.abandon')}</button>
           </div>
         </div>
         <div class="panel battle-log-panel">
@@ -1183,16 +1180,6 @@ export async function renderBattleMap(container, battleId, options = {}) {
             <p class="battle-team-divider">${t('ui.battle.team.enemies')}</p>
             <div class="battle-participants" data-team="enemy"></div>
           </div>
-        </div>
-      </div>
-    </div>
-    <div class="battle-modal" hidden>
-      <div class="battle-modal-box panel">
-        <h3 class="battle-modal-title">${t('ui.battle.abandon.confirm_title')}</h3>
-        <p class="battle-modal-text">${t('ui.battle.abandon.confirm_text')}</p>
-        <div class="battle-modal-actions">
-          <button class="btn btn-secondary battle-abandon-no">${t('ui.battle.abandon.confirm_no')}</button>
-          <button class="btn btn-danger battle-abandon-yes">${t('ui.battle.abandon.confirm_yes')}</button>
         </div>
       </div>
     </div>
@@ -1245,11 +1232,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   const logFilterButtons = /** @type {HTMLButtonElement[]} */ ([
     ...el.querySelectorAll('.battle-log-filter'),
   ]);
-  const abandonBtn = /** @type {HTMLElement} */ (el.querySelector('.battle-abandon-btn'));
   const skipBtn = /** @type {HTMLElement} */ (el.querySelector('.battle-skip-btn'));
-  const modalEl = /** @type {HTMLElement} */ (el.querySelector('.battle-modal'));
-  const abandonYes = /** @type {HTMLElement} */ (el.querySelector('.battle-abandon-yes'));
-  const abandonNo = /** @type {HTMLElement} */ (el.querySelector('.battle-abandon-no'));
   const statusEl = /** @type {HTMLElement} */ (el.querySelector('.battle-ws-status'));
   const statusLabelEl = /** @type {HTMLElement} */ (el.querySelector('.battle-ws-label'));
   const muteBtn = /** @type {HTMLElement} */ (el.querySelector('.battle-mute-btn'));
@@ -2495,15 +2478,8 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       state.currentActorId,
     );
     renderLog(logEl, logButton, state.log, state.participants, ui.logView);
-    // A finished battle (victory/defeat/fled) still needs a way back to the
-    // location: the abandon endpoint only applies to active battles. Use an
-    // existing i18n key so the button works on a server started before the fix.
-    abandonBtn.hidden = false;
-    const mine = playerOf(ui.state);
-    abandonBtn.textContent = t(
-      isLocalHost(ui.state) ? 'ui.battle.button.abandon' : 'ui.battle.button.leave',
-    );
     const current = state.participants.find((p) => p.id === state.currentActorId);
+    const mine = playerOf(state);
     skipBtn.hidden = !(
       state.status === 'active' &&
       isLocalHost(state) &&
@@ -3875,50 +3851,6 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     showError(data?.error ?? 'skip_too_early');
   });
 
-  abandonBtn.addEventListener('click', () => {
-    if (!ui.state) return;
-    // Already resolved: nothing to abandon, just close the battle screen.
-    if (ui.state.status !== 'active') {
-      leaveBattle(ui.state.context?.locationId);
-      return;
-    }
-    modalEl.hidden = false;
-  });
-  abandonNo.addEventListener('click', () => {
-    modalEl.hidden = true;
-  });
-  abandonYes.addEventListener('click', async () => {
-    modalEl.hidden = true;
-    if (ui.busy) return;
-    ui.busy = true;
-    clearError();
-    const mine = playerOf(ui.state);
-    const isHost = isLocalHost(ui.state);
-    if (mine && !isHost) {
-      const { status, data } = await postBattleLeave(battleId, getLang());
-      ui.busy = false;
-      if (status === 200 && data?.state) {
-        leaveBattle(data.state.context?.locationId ?? ui.state?.context?.locationId);
-        return;
-      }
-      showError(data?.error ?? 'battle_finished');
-      return;
-    }
-    const { status, data } = await postBattleAbandon(battleId, getLang());
-    ui.busy = false;
-    if (status === 200 && data?.state) {
-      // Host left a co-op battle and an ally took over: this client only exits.
-      if (data.state.status === 'active') {
-        leaveBattle(data.state.context?.locationId ?? ui.state?.context?.locationId);
-        return;
-      }
-      // Stage 6b: abandoning shows the fled result; the return button exits.
-      handleStateMessage(data.state, false);
-      showFullResult(data.state, data.rewards);
-      return;
-    }
-    showError(data?.error ?? 'battle_finished');
-  });
   logButton.addEventListener('click', () => {
     logEl.scrollTop = logEl.scrollHeight;
     ui.logView.dirty = false;
@@ -4268,10 +4200,6 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       return;
     }
     if (event.key === 'Escape') {
-      if (!modalEl.hidden) {
-        modalEl.hidden = true;
-        return;
-      }
       if (ui.mode !== 'idle' || !itemsEl.hidden || !zonesEl.hidden) {
         clearMode();
         redraw();

@@ -16,3 +16,7 @@ with markers and roads from connections — no 20x20 cell grid.
 
 Gotchas: heavy `vi.hoisted` API mocks, async screen boot must settle; the
 "once" contract on `onTraveled` guards double-fire regressions.
+
+v1.96: the chosen destination (`selectedId`) and viewport scroll persist in the
+screen state; a re-render restores them instead of snapping back to the
+current location.

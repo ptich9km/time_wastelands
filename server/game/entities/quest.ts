@@ -22,6 +22,7 @@ import type {
   QuestObjectiveType,
   QuestRewards,
 } from '../../schemas/quests';
+import { FACTIONS } from '../../data/factions';
 
 export type QuestStatus = 'active' | 'completed' | 'turned_in';
 export type QuestAvailabilityStatus = 'available' | 'active' | 'completed' | 'turned_in';
@@ -61,7 +62,8 @@ export type StartQuestError =
   | 'faction'
   | 'unavailable'
   | 'choice_required'
-  | 'invalid_choice';
+  | 'invalid_choice'
+  | 'other_chain';
 export type StartQuestResult = { ok: true } | { ok: false; error: StartQuestError };
 
 export interface StartQuestOptions {
@@ -228,6 +230,32 @@ function questRequiresMembership(quest: Quest): boolean {
   return Boolean(quest.factionId);
 }
 
+/** The faction whose enlistment chain (intro or oath) this quest belongs to. */
+function joinChainFactionOf(questId: string): string | null {
+  for (const faction of FACTIONS) {
+    if (questId === faction.joinQuestId || questId === `faction_oath_${faction.id}`) {
+      return faction.id;
+    }
+  }
+  return null;
+}
+
+/**
+ * v1.96: the faction the character is currently committed to — their
+ * membership, or the faction whose enlistment chain they have taken (the row
+ * is active/completed, not yet turned in). Turning the intro in and joining
+ * keeps the lock through membership; leaving the faction re-opens every chain.
+ */
+function lockedFactionId(db: Database.Database, character: Character): string | null {
+  if (character.faction_id) return character.faction_id;
+  for (const row of getCharacterQuests(db)) {
+    if (row.status !== 'active' && row.status !== 'completed') continue;
+    const faction = joinChainFactionOf(row.questId);
+    if (faction) return faction;
+  }
+  return null;
+}
+
 function meetsRequirements(character: Character, quest: Quest): boolean {
   const req = quest.requirements;
   if (req.level !== undefined && character.level < req.level) return false;
@@ -333,9 +361,16 @@ export function getAvailableQuests(
   // v0.8: a faction member must not see open quests of other factions. Keep
   // already taken / completed rows visible so an old quest cannot silently
   // disappear from the journal; only untaken offers are hidden.
+  // v1.96: one enlistment chain at a time — while the character is heading
+  // for a faction, the other factions' intro/oath quests stay hidden.
+  const lockedFaction = lockedFactionId(db, character);
   const visibleQuests = quests.filter((quest) => {
     // v1.49: interlude-only quests never appear in the NPC journal unless taken.
     if (quest.interludeOnly && !rows.has(quest.id)) return false;
+    if (!rows.has(quest.id)) {
+      const chainFaction = joinChainFactionOf(quest.id);
+      if (chainFaction && lockedFaction && chainFaction !== lockedFaction) return false;
+    }
     if (!character.faction_id) return true;
     if (rows.has(quest.id)) return true;
     const questFaction = quest.factionId ?? quest.reputationFactionId ?? null;
@@ -386,6 +421,13 @@ export function startQuest(
   const quest = getQuest(questId, quests);
   if (!quest) return { ok: false, error: 'not_found' };
   if (getCharacterQuest(db, questId)) return { ok: false, error: 'already_taken' };
+  // v1.96: taking one faction's enlistment chain hides the others until the
+  // character leaves the faction (or finishes and abandons the path).
+  const chainFaction = joinChainFactionOf(questId);
+  if (chainFaction) {
+    const locked = lockedFactionId(db, character);
+    if (locked && locked !== chainFaction) return { ok: false, error: 'other_chain' };
+  }
   if (quest.interludeOnly && !options.fromInterlude) {
     return { ok: false, error: 'unavailable' };
   }

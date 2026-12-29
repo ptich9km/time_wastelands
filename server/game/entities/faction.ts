@@ -13,6 +13,7 @@ import {
   addReputation,
   getContract,
   getGuildMembershipIds,
+  getMembership,
   getReputationMap,
   setContract,
 } from '../../db/faction-repo';
@@ -136,6 +137,8 @@ export interface FactionState {
   reputation: number;
   contract: (FactionContract & { progress: number; completed: number }) | null;
   member: boolean;
+  /** v1.96: the character is not a member yet but is running this faction's enlistment chain. */
+  candidate: boolean;
 }
 
 export function getFaction(id: string): FactionDef | null {
@@ -167,6 +170,24 @@ export function factionIdOfTags(tags: readonly string[] | undefined): string | n
 export function getFactionStates(db: Database.Database): FactionState[] {
   const reputation = getReputationMap(db);
   const guildMemberships = new Set(getGuildMembershipIds(db));
+  // v1.96: candidate = the enlistment chain (intro/oath) is taken but the
+  // character has not joined the faction yet.
+  const membership = getMembership(db);
+  const chainRows = db
+    .prepare(
+      `SELECT quest_id, status FROM character_quests
+       WHERE character_id = ? AND status IN ('active', 'completed')`,
+    )
+    .all(activeCharacterId(db) ?? -1) as Array<{ quest_id: string; status: string }>;
+  const chainFactions = new Set<string>();
+  for (const faction of FACTIONS) {
+    const inChain = chainRows.some(
+      (row) =>
+        (row.quest_id === faction.joinQuestId || row.quest_id === `faction_oath_${faction.id}`) &&
+        (row.status === 'active' || row.status === 'completed'),
+    );
+    if (inChain) chainFactions.add(faction.id);
+  }
   return ALL_FACTIONS.map((faction) => {
     if (faction.kind === 'guild') {
       return {
@@ -183,6 +204,7 @@ export function getFactionStates(db: Database.Database): FactionState[] {
         reputation: reputation[faction.id] ?? 0,
         contract: null,
         member: guildMemberships.has(faction.id),
+        candidate: false,
       };
     }
     const contract = getContract(db, faction.id);
@@ -203,7 +225,8 @@ export function getFactionStates(db: Database.Database): FactionState[] {
         progress: contract.progress,
         completed: contract.completed,
       },
-      member: false,
+      member: membership === faction.id,
+      candidate: membership === null && chainFactions.has(faction.id),
     };
   });
 }

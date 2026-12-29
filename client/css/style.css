@@ -2341,12 +2341,6 @@ body[data-screen='create'] .screen {
 .battle-log-heal { color: #6a8f5f; }
 .battle-log-flee { color: var(--accent); }
 
-/* Stage 5d-fix: abandon button, delta log and confirmation modal */
-.battle-abandon-btn {
-  padding: 6px 12px;
-  font-size: 12.5px;
-}
-
 .battle-log-wrap {
   position: relative;
 }
@@ -2367,43 +2361,6 @@ body[data-screen='create'] .screen {
 
 .battle-log-new:hover {
   background: #ddb63a;
-}
-
-.battle-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.6);
-}
-
-.battle-modal[hidden] {
-  display: none;
-}
-
-.battle-modal-box {
-  width: min(420px, 90vw);
-  padding: 20px 22px;
-}
-
-.battle-modal-title {
-  margin: 0 0 10px;
-  font-size: 16px;
-  color: var(--accent);
-}
-
-.battle-modal-text {
-  margin: 0 0 18px;
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-
-.battle-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
 }
 
 /* Stage 8: shop screen */
@@ -10751,7 +10708,6 @@ img.faction-card-icon {
   cursor: pointer;
 }
 
-.battle-character-actions .battle-abandon-btn,
 .battle-character-actions .battle-skip-btn {
   flex: 1 1 auto;
 }

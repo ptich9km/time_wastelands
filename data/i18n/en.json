@@ -6482,10 +6482,6 @@
   "ui.bank.section.inventory": "Inventory",
   "ui.bank.storage": "Storage",
   "ui.bank.title": "City bank",
-  "ui.battle.abandon.confirm_no": "Cancel",
-  "ui.battle.abandon.confirm_text": "Progress will not be saved. HP, XP and loot will not be awarded.",
-  "ui.battle.abandon.confirm_title": "Abandon the battle?",
-  "ui.battle.abandon.confirm_yes": "Abandon",
   "ui.battle.abilities.cooldown": "Cooldown: {n}",
   "ui.battle.abilities.cost": "{ap} AP · {psi} psi",
   "ui.battle.abilities.empty": "No abilities available.",
@@ -6501,7 +6497,6 @@
   "ui.battle.angle.side": "Side",
   "ui.battle.ap": "AP: {cur}/{max}",
   "ui.battle.burst.preview": "Burst: {burst}",
-  "ui.battle.button.abandon": "Abandon battle",
   "ui.battle.button.ability": "Psi",
   "ui.battle.button.aim": "Aim",
   "ui.battle.button.close": "Close",
@@ -6511,7 +6506,6 @@
   "ui.battle.button.flare_hint": "Flare: light centre damage, -20 accuracy and a stun for enemies within radius 1 for one turn.",
   "ui.battle.button.ground": "Shoot ground",
   "ui.battle.button.item": "Medkit",
-  "ui.battle.button.leave": "Leave battle",
   "ui.battle.button.move": "Move",
   "ui.battle.button.mute": "Sound",
   "ui.battle.button.reload": "Reload",
@@ -8684,5 +8678,8 @@
   "chat.bot.idle_raider": "{name}: fresh loot on the road earlier? No? Then more are coming.",
   "chat.bot.help_call": "{player}, can you hear me? They are surrounding the depot — any help needed!",
   "chat.bot.threat": "{player}, I see you. That is a lot of gear for someone far from the city…",
-  "ui.chat.link_hint": "Highlight the player in the list"
+  "ui.chat.link_hint": "Highlight the player in the list",
+  "ui.faction.candidate": "Wants to join",
+  "ui.faction.candidate_desc": "You are running an enlistment chain. The other factions stay locked until you join or walk away.",
+  "ui.quest.error.other_chain": "You are already running another faction's enlistment chain"
 }

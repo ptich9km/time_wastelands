@@ -20,6 +20,7 @@ import { spriteIcon } from '../icons.js';
  * @property {string} [kind]
  * @property {number} [reputation]
  * @property {boolean} [member]
+ * @property {boolean} [candidate]
  * @property {{ progress: number, count: number, repReward: number }} [contract]
  */
 
@@ -109,17 +110,25 @@ export function renderFaction(root, options = {}) {
     const memberFaction = member
       ? state.available.find((faction) => faction.id === member)
       : null;
+    // v1.96: running an enlistment chain shows "wants to join" instead of the
+    // plain neutral header and locks the other factions' join buttons.
+    const candidateFaction = member
+      ? null
+      : state.factions.find((entry) => entry.candidate) ?? null;
     if (member) {
       neutralTitle.textContent = `${t('ui.faction.member')}: ${
         memberFaction ? t(memberFaction.nameKey) : member
       }`;
       neutralDesc.textContent = t('ui.faction.member_desc');
+    } else if (candidateFaction) {
+      neutralTitle.textContent = `${t('ui.faction.candidate')}: ${t(candidateFaction.nameKey)}`;
+      neutralDesc.textContent = t('ui.faction.candidate_desc');
     } else {
       neutralTitle.textContent = t('ui.faction.neutral');
       neutralDesc.textContent = t('ui.faction.neutral_desc');
     }
     neutralDesc.title = neutralDesc.textContent;
-    neutral.classList.toggle('active', Boolean(member));
+    neutral.classList.toggle('active', Boolean(member || candidateFaction));
     if (member) {
       const leave = document.createElement('button');
       leave.className = 'btn btn-secondary faction-leave-btn';
@@ -214,7 +223,13 @@ export function renderFaction(root, options = {}) {
         badge.className = 'faction-card-member';
         badge.textContent = `${t('ui.faction.member')}: ${t(faction.nameKey)}`;
         card.append(badge);
-      } else if (!member) {
+      } else if (stats?.candidate) {
+        // v1.96: the enlistment chain is taken; joining happens at the base.
+        const badge = document.createElement('p');
+        badge.className = 'faction-card-member faction-card-candidate';
+        badge.textContent = t('ui.faction.candidate');
+        card.append(badge);
+      } else if (!member && !candidateFaction) {
         const join = document.createElement('button');
         join.className = 'btn';
         join.textContent = t('ui.faction.join');

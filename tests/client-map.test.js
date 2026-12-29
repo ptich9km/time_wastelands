@@ -171,6 +171,32 @@ describe('world map 360×360', () => {
     expect(root.querySelectorAll('.map-place')).toHaveLength(1);
   });
 
+  it('v1.96: keeps the chosen destination and viewport across a re-render', async () => {
+    const root = document.getElementById('root');
+    const onStateChange = vi.fn();
+    renderMap(root, {
+      onCharacter: vi.fn(),
+      onLocation: vi.fn(),
+      onTraveled: vi.fn(),
+      initialState: { selectedId: 'ash_road', scrollLeft: 120, scrollTop: 80 },
+      onStateChange,
+    });
+    await settle();
+    // The saved destination stays selected (not snapped back to the current
+    // location) after an interlude close re-renders the screen.
+    expect(root.querySelector('[data-location-id="ash_road"]').classList.contains('selected'))
+      .toBe(true);
+    expect(root.querySelector('[data-location-id="zarya"]').classList.contains('selected'))
+      .toBe(false);
+    // The saved viewport is restored instead of centering on the current spot.
+    const wrap = root.querySelector('.map-grid-wrap');
+    expect(wrap.scrollLeft).toBe(120);
+    expect(wrap.scrollTop).toBe(80);
+    // The initial restore persists the saved choice.
+    const selection = onStateChange.mock.calls.map(([patch]) => patch.selectedId);
+    expect(selection).toContain('ash_road');
+  });
+
   it('opens the current location without a travel request', async () => {
     const onLocation = vi.fn();
     const root = document.getElementById('root');

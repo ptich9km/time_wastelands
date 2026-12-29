@@ -8,7 +8,10 @@ source of truth for battle UI state.
 
 - `renderBattleMap(container, battleId, options)` — screen entry point
   (routed from `main.js`): subscribes to the battle WS, builds the DOM,
-  runs the update loop.
+  runs the update loop. The "Abandon battle" button was removed in v1.96:
+  leaving an active battle happens via the escape zone, and a resolved
+  battle exits through the result overlay's return button
+  (`battle-result.js`); the server `/abandon` and `/leave` endpoints stay.
 - `detectEffects(previous, next, options)` — diffs two states; returns
   animations/sounds. **Rule: no HP/log delta means no effect**; explosions
   come from `meta.blast`, never from matching translated log text.

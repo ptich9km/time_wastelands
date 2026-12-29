@@ -506,9 +506,10 @@ describe('battle attack UX', () => {
     expect(container.querySelector('.battle-card-tool[data-action="flee"]')).toBeNull();
     expect(container.querySelectorAll('.battle-btn-cost').length).toBeGreaterThan(0);
 
-    // Mute and abandon live in the character card, not in a header strip.
+    // Mute lives in the character card, not in a header strip; the abandon
+    // button was removed in v1.96 — exit runs through the battle result overlay.
     expect(container.querySelector('.battle-character-card .battle-mute-btn')).toBeTruthy();
-    expect(container.querySelector('.battle-character-card .battle-abandon-btn')).toBeTruthy();
+    expect(container.querySelector('.battle-character-card .battle-abandon-btn')).toBeNull();
 
     // Participants are a tab of the right panel, split into two teams, with the
     // round/turn line in the tab header.

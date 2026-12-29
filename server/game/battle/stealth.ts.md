@@ -13,8 +13,10 @@ numbers live here so start, waves and client overlay share one contract.
 - `markStealthEnemies(participants, mobs)` — initializes every enemy-side mob;
   ally NPCs are skipped.
 - `alertStealthMobs({participants, center, targetId?, radius?})` — a loud action
-  wakes the direct target and everyone in radius (psi/support stay silent);
-  dead and already-aware mobs are skipped.
+  wakes the direct target and everyone in radius of the actor **or** of the
+  target's hex (psi/support stay silent); dead and already-aware mobs are
+  skipped. The second center (v1.95) stops distant guards around the victim
+  from sleeping through a long-range shot.
 
 Mutates `Participant.aware`; `waves.ts` re-applies `markMobUnaware` per wave so
 each room's guards start unalarmed.
