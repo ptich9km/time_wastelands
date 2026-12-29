@@ -37,3 +37,7 @@ battle.
   (pinned by `tests/client-city-rail.test.js`).
 - Quest badges depend on `/api` fields — adding fields requires new i18n
   keys in both languages.
+
+v1.96.1: a pad location shows a clickable teleport pad sprite
+(`/assets/poi/teleport_pad.png`, `buildTeleportPad`) on the scene; clicking it
+opens the same destination modal as the actions button.

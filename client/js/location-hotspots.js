@@ -34,8 +34,10 @@ export const LOCATION_HOTSPOTS = {
     { kind: 'craft', target: null, x: 0.77, y: 0.25, w: 0.19, h: 0.40, labelKey: 'ui.craft.button.open' },
   ],
   caravan_stop: [
-    { kind: 'shop', target: 'caravan_shop', x: 0.47, y: 0.12, w: 0.33, h: 0.50, labelKey: 'ui.location.button.shop' },
-    { kind: 'rest', target: null, x: 0.03, y: 0.55, w: 0.16, h: 0.22, labelKey: 'ui.location.button.rest' },
+    // v1.96.1: Dragon Port techno-city backdrop. The trade awnings sit
+    // left-of-center, the glowing barracks doorway is on the right wall.
+    { kind: 'shop', target: 'caravan_shop', x: 0.06, y: 0.50, w: 0.36, h: 0.42, labelKey: 'ui.location.button.shop' },
+    { kind: 'rest', target: null, x: 0.70, y: 0.58, w: 0.14, h: 0.34, labelKey: 'ui.location.button.rest' },
   ],
 };
 

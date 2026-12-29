@@ -20,3 +20,7 @@ Gotchas: heavy `vi.hoisted` API mocks, async screen boot must settle; the
 v1.96: the chosen destination (`selectedId`) and viewport scroll persist in the
 screen state; a re-render restores them instead of snapping back to the
 current location.
+
+v1.96.1: the route to a teleport-only outpost carries a teleport fee badge and
+auto-travel walks to the pad, then pays the hop via the teleport API;
+above-level steps get danger markers.

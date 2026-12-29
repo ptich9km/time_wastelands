@@ -8360,6 +8360,27 @@ img.faction-card-icon {
   pointer-events: none;
 }
 
+/* v1.96.1: teleport hops and above-level route steps on the map. */
+.map-route-dot-teleport {
+  fill: #6ad0e0;
+  stroke: #0e2c30;
+}
+
+.map-route-dot-danger {
+  fill: #e0523a;
+  stroke: #2b0f0a;
+}
+
+.map-route-teleport {
+  color: #6ad0e0;
+  font-weight: 600;
+}
+
+.map-route-danger {
+  color: #e0523a;
+  font-weight: 700;
+}
+
 .map-panel {
   margin-top: 10px;
   padding: 10px 12px;
@@ -9957,6 +9978,35 @@ img.faction-card-icon {
 .scene-poi:disabled {
   opacity: 0.55;
   cursor: default;
+}
+
+/* v1.96.1: clickable teleport pad prop on a pad location's scene. */
+.scene-teleport-pad {
+  position: absolute;
+  left: 22%;
+  top: 58%;
+  width: clamp(120px, 24%, 240px);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 4;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6));
+}
+
+.scene-teleport-pad:hover,
+.scene-teleport-pad:focus-visible {
+  border-color: #6ad0e0;
+  background: rgba(106, 208, 224, 0.12);
+}
+
+.scene-teleport-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
 }
 
 .scene-poi-img {

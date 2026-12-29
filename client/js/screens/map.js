@@ -2,7 +2,7 @@
 // still follows the road graph. v0.14 adds a place list, selection, BFS route
 // preview and an auto-walk that stops on battles/patrols.
 
-import { getWorld, travel } from '../api.js';
+import { getWorld, teleport as teleportApi, travel } from '../api.js';
 import { loadDungeons } from '../dungeon-catalog.js';
 import { getLang, t } from '../i18n.js';
 import { BIOME_TILES } from '../map-biomes.js';
@@ -88,11 +88,22 @@ import { panelIcon } from '../icons.js';
  */
 
 /**
+ * @typedef {object} WorldTeleportRoute
+ * @property {string} id
+ * @property {string} from
+ * @property {string} to
+ * @property {number} fee
+ * @property {string} [factionId]
+ */
+
+/**
  * @typedef {object} WorldData
  * @property {MapLocation[]} locations
  * @property {MapSector[]} [sectors]
  * @property {string} current
  * @property {{ minX: number, minY: number, maxX: number, maxY: number }} bounds
+ * @property {WorldTeleportRoute[]} [teleports]
+ * @property {number} [characterLevel]
  */
 
 /**
@@ -281,9 +292,10 @@ export async function travelWithProgress(progressEl, toId, name, baseTimeMs) {
  * @param {string} fromId
  * @param {string} toId
  * @param {Map<string, MapLocation>} byId
+ * @param {WorldTeleportRoute[]} [teleports]
  * @returns {string[] | null}
  */
-function bfsPath(fromId, toId, byId) {
+function bfsPath(fromId, toId, byId, teleports = []) {
   if (fromId === toId) return [fromId];
   /** @type {string[][]} */
   const queue = [[fromId]];
@@ -293,11 +305,17 @@ function bfsPath(fromId, toId, byId) {
     if (!path) break;
     const current = path[path.length - 1];
     const loc = byId.get(current);
-    for (const connection of loc?.connections ?? []) {
-      if (seen.has(connection.to)) continue;
-      const next = [...path, connection.to];
-      if (connection.to === toId) return next;
-      seen.add(connection.to);
+    // Walking edges plus paid teleport routes: both connect two locations,
+    // but only teleports can bridge otherwise disconnected faction zones.
+    const neighbors = (loc?.connections ?? []).map((conn) => conn.to);
+    for (const route of teleports) {
+      if (route.from === current) neighbors.push(route.to);
+    }
+    for (const neighborId of neighbors) {
+      if (seen.has(neighborId)) continue;
+      const next = [...path, neighborId];
+      if (neighborId === toId) return next;
+      seen.add(neighborId);
       queue.push(next);
     }
   }
@@ -677,6 +695,10 @@ export function renderMap(root, options) {
       if (current) centerOnPoint(current.coords);
     };
     const byId = new Map(data.locations.map((loc) => [loc.id, loc]));
+    // v1.96.1: paid teleport routes and the character level for route danger.
+    /** @type {WorldTeleportRoute[]} */
+    const teleportRoutes = data.teleports ?? [];
+    const characterLevel = data.characterLevel ?? 0;
     let current = byId.get(data.current);
     let adjacent = new Set((current?.connections ?? []).map((conn) => conn.to));
     const focusId = options.focusLocationId;
@@ -690,7 +712,17 @@ export function renderMap(root, options) {
       : savedSelected && byId.has(savedSelected)
         ? savedSelected
         : data.current;
-    let routePath = bfsPath(data.current, selectedId, byId) ?? [data.current];
+    let routePath = bfsPath(data.current, selectedId, byId, teleportRoutes) ?? [data.current];
+
+    /**
+     * v1.96.1: the teleport route for step `i` of the path (path[i-1] →
+     * path[i]), or null when the step is a plain walk.
+     * @param {string[]} path
+     * @param {number} i
+     * @returns {WorldTeleportRoute | null}
+     */
+    const teleportStepAt = (path, i) =>
+      teleportRoutes.find((route) => route.from === path[i - 1] && route.to === path[i]) ?? null;
     let traveling = false;
     let autoRunning = false;
     const savedScroll = saved && Number.isFinite(saved.scrollLeft) && Number.isFinite(saved.scrollTop)
@@ -1059,13 +1091,28 @@ export function renderMap(root, options) {
     const routeDistances = () => routeDistanceMap(data.current, byId, data.locations);
 
     /**
+     * v1.96.1: path rendered step by step — teleport hops carry a fee badge,
+     * steps whose level range starts above the character's level get a danger
+     * marker.
      * @param {string[]} path
      * @returns {string}
      */
     function routeNames(path) {
-      return path
-        .map((id) => t(byId.get(id)?.nameKey ?? `location.${id}.name`))
-        .join(' → ');
+      const parts = [t(byId.get(path[0])?.nameKey ?? `location.${path[0]}.name`)];
+      for (let i = 1; i < path.length; i += 1) {
+        const loc = byId.get(path[i]);
+        const name = t(loc?.nameKey ?? `location.${path[i]}.name`);
+        const teleport = teleportStepAt(path, i);
+        const aboveLevel = !teleport && characterLevel > 0
+          && (loc?.levelRange?.[0] ?? 0) > characterLevel;
+        const badge = teleport
+          ? `<span class="map-route-teleport" title="${t('ui.map.panel.teleport_fee', { n: teleport.fee })}"> ⇄ ${t('ui.map.panel.teleport', { n: teleport.fee })}</span>`
+          : aboveLevel
+            ? `<span class="map-route-danger" title="${t('ui.map.panel.danger_level', { min: loc?.levelRange?.[0] ?? 0 })}"> ☠</span>`
+            : '';
+        parts.push(` → ${name}${badge}`);
+      }
+      return parts.join('');
     }
 
     /** @param {string[] | null} path */
@@ -1096,14 +1143,22 @@ export function renderMap(root, options) {
       line.setAttribute('d', d);
       line.setAttribute('class', 'map-route-line');
       routeLayer.append(halo, line);
-      for (const id of path) {
-        const loc = byId.get(id);
+      for (let i = 0; i < path.length; i += 1) {
+        const loc = byId.get(path[i]);
         if (!loc) continue;
         const dot = document.createElementNS(svgNS, 'circle');
         dot.setAttribute('cx', String(loc.coords.x));
         dot.setAttribute('cy', String(loc.coords.y));
         dot.setAttribute('r', '2.6');
-        dot.setAttribute('class', 'map-route-dot');
+        // v1.96.1: teleport hops and above-level steps get distinct markers.
+        const teleport = i > 0 ? teleportStepAt(path, i) : null;
+        const aboveLevel = !teleport && i > 0 && characterLevel > 0
+          && (loc.levelRange?.[0] ?? 0) > characterLevel;
+        dot.setAttribute('class', teleport
+          ? 'map-route-dot map-route-dot-teleport'
+          : aboveLevel
+            ? 'map-route-dot map-route-dot-danger'
+            : 'map-route-dot');
         routeLayer.append(dot);
       }
     }
@@ -1117,7 +1172,7 @@ export function renderMap(root, options) {
       selectedId = id;
       options.onStateChange?.({ selectedId: id });
       const target = selectedLocation();
-      routePath = bfsPath(data.current, target?.id ?? data.current, byId) ?? [data.current];
+      routePath = bfsPath(data.current, target?.id ?? data.current, byId, teleportRoutes) ?? [data.current];
       drawRoute(routePath);
       redrawMarkers();
       refreshList();
@@ -1351,16 +1406,36 @@ export function renderMap(root, options) {
 
     async function startAutoRoute() {
       const targetId = selectedId;
-      const path = bfsPath(data.current, targetId, byId);
+      const path = bfsPath(data.current, targetId, byId, teleportRoutes);
       if (!path || path.length < 2) return;
       autoRunning = true;
       errorEl.textContent = '';
       renderPanel();
       for (let i = 1; i < path.length; i += 1) {
         const next = path[i];
-        const result = await travelStep(next, next !== targetId);
-        if (!result) break;
-        if (result.status !== 200) break;
+        // v1.96.1: a teleport hop is not a walk — pay the pad route instead.
+        const hop = teleportStepAt(path, i);
+        let result;
+        if (hop) {
+          traveling = true;
+          result = await teleportApi(hop.id);
+          traveling = false;
+          if (result.status !== 200) {
+            const code = result.data?.error ?? 'unknown_location';
+            errorEl.textContent =
+              code === 'not_enough_money'
+                ? t('ui.teleport.not_enough_money')
+                : t(`ui.map.error.${code}`);
+            break;
+          }
+          data.current = result.data.toLocationId ?? next;
+          current = byId.get(data.current);
+          adjacent = new Set((current?.connections ?? []).map((entry) => entry.to));
+        } else {
+          result = await travelStep(next, next !== targetId);
+          if (!result) break;
+          if (result.status !== 200) break;
+        }
         const dataResult = result.data;
         if (dataResult?.battle || dataResult?.npcEncounter || dataResult?.ambush) {
           options.onTraveled(dataResult);

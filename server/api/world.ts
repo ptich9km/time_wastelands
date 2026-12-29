@@ -276,6 +276,16 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       ),
       visible: [...visible],
       current: character.location_id,
+      // v1.96.1: route planning needs the teleport graph and the character
+      // level (to flag route steps above the character's tier).
+      teleports: (app.gameData.teleports?.routes ?? []).map((route) => ({
+        id: route.id,
+        from: route.from,
+        to: route.to,
+        fee: route.fee,
+        factionId: route.factionId,
+      })),
+      characterLevel: character.level,
       strategy: getStrategySnapshot(app.db, app.gameData, visible),
     };
   });

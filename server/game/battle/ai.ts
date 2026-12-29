@@ -2,7 +2,7 @@
 // The engine applies the decisions inside runEnemyTurn.
 
 import { hexDistance, hexKey, hexNeighbors, type HexCoord } from './hex';
-import { hasLineOfSight, hasProjectilePath, reachableHexes } from './los';
+import { hasLineOfSight, hasProjectilePath, inBounds, reachableHexes } from './los';
 import { pendingAbilitiesOf, sideOf, type BattleState, type Obstacle, type Participant } from './state';
 import type { Zone } from './actions';
 import { effectMinMultiplier, effectMultiplier } from './formulas';
@@ -224,7 +224,10 @@ export function findBestMoveHex(params: {
   return best ? best.hex : null;
 }
 
-// One adjacent step along the shortest path toward `goal`.
+// One step along the BFS-shortest walkable path from `from` to `goal`.
+// A greedy nearest-neighbor step gets stuck at concave obstacles: when every
+// forward neighbor is blocked or fails to reduce the distance, the mob idles
+// or oscillates between two hexes. Searching the whole free graph cannot.
 function firstStepToward(params: {
   from: HexCoord;
   goal: HexCoord;
@@ -234,23 +237,45 @@ function firstStepToward(params: {
   mapHeight: number;
 }): HexCoord | null {
   const { from, goal, obstacles, occupiedHexes, mapWidth, mapHeight } = params;
-  const occupied = new Set(occupiedHexes.map((h) => hexKey(h)));
-  let best: HexCoord | null = null;
-  let bestDistance = Number.POSITIVE_INFINITY;
-  let bestKey = '';
-  for (const nb of hexNeighbors(from)) {
-    if (nb.q < 0 || nb.q >= mapWidth || nb.r < 0 || nb.r >= mapHeight) continue;
-    if (obstacles.some((o) => o.blocksMove && o.hex.q === nb.q && o.hex.r === nb.r)) continue;
-    const key = hexKey(nb);
-    if (occupied.has(key)) continue;
-    const distance = hexDistance(nb, goal);
-    if (distance < bestDistance || (distance === bestDistance && key < bestKey)) {
-      best = nb;
-      bestDistance = distance;
-      bestKey = key;
-    }
+  const blocked = new Set(occupiedHexes.map((h) => hexKey(h)));
+  for (const o of obstacles) {
+    if (o.blocksMove) blocked.add(hexKey(o.hex));
   }
-  return best;
+  const startKey = hexKey(from);
+  const goalKey = hexKey(goal);
+  if (startKey === goalKey) return null;
+  // Parent map: hex key -> the key of the hex it was first reached from.
+  // Sorted expansion keeps the chosen path deterministic.
+  const parents = new Map<string, string | null>([[startKey, null]]);
+  let frontier: HexCoord[] = [from];
+  while (frontier.length > 0 && !parents.has(goalKey)) {
+    const next: HexCoord[] = [];
+    for (const hex of frontier.sort((a, b) => (hexKey(a) < hexKey(b) ? -1 : 1))) {
+      const nbs = hexNeighbors(hex)
+        .filter(
+          (nb) =>
+            inBounds(nb, mapWidth, mapHeight) && !blocked.has(hexKey(nb)),
+        )
+        .sort((a, b) => (hexKey(a) < hexKey(b) ? -1 : 1));
+      for (const nb of nbs) {
+        const key = hexKey(nb);
+        if (parents.has(key)) continue;
+        parents.set(key, hexKey(hex));
+        next.push(nb);
+      }
+    }
+    frontier = next;
+  }
+  if (!parents.has(goalKey)) return null;
+  // Walk back from the goal to the neighbor of `from`; that neighbor is the step.
+  let key = goalKey;
+  while (parents.get(key) !== startKey) {
+    const parent = parents.get(key);
+    if (parent === null || parent === undefined) return null;
+    key = parent;
+  }
+  const [q, r] = key.split(',').map(Number);
+  return { q, r };
 }
 
 /**

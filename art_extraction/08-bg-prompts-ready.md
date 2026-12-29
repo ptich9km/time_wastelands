@@ -429,3 +429,23 @@ PROMPT: Wide panoramic 2.5:1 painted game background, same style, palette and re
 - `seedream-5-0-flash` на симметричной композиции рисует шов-трещину по центру; лечится строкой `Asymmetric composition, no vertical symmetry, no mirror axis` (уже вписана в `STYLE_TAIL` скрипта).
 - Длинный блок 12A для генерации не годится: слова «hex battlefield» и «character tokens» модель понимает буквально и рисует гексы и рамки. Для генератора используйте короткие промты из раздела выше.
 - `gemini-2.5-flash-image` даёт чистый кадр без шва, но заметно более «глянцевый» стиль и в 2 раза дороже ($0.039); `flux-3-image-klein` ($0.014) игнорирует запреты и рисует лавки/двери где угодно.
+
+## v1.96.1: `caravan_stop` (Dragon Port techno re-theme)
+
+Generated via the Qwen chat (square 1:1), then cropped to a 2.5:1 band
+(top=150 of 583 px source) and brightened 1.22. Working prompt: fortified
+techno-trade city of the Red Dragon clan — wall skyline with dragon banners
+and a teal Tesla-coil pylon along the top of the middle band, both market
+awnings and the glowing barracks doorway inside the band (40-65% height),
+top 30% only hazy sky, bottom 35% empty packed dirt. Palette anchors as in
+the original prompts plus teal glow #6ad0e0. Composition constraint matters:
+with a square source and 2.5:1 crop, every landmark must be requested inside
+the middle band or the crop will cut it.
+
+## v1.96.1: teleport pad sprite
+
+Single object on flat #FF00FF, round rusted platform with a teal energy ring,
+four thick pylons and a generator box, orange stripes, no purple glow (only
+cyan-teal), ~70% of frame. Cut with a plain magenta distance key (do NOT use
+sprite_tools.sheet_alpha unmix on light-background screenshots — it darkens
+and tints the prop).

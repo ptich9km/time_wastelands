@@ -9,12 +9,14 @@ const mocks = vi.hoisted(() => ({
   getWorld: vi.fn(),
   getDungeons: vi.fn(),
   travel: vi.fn(),
+  teleport: vi.fn(),
 }));
 
 vi.mock('../client/js/api.js', () => ({
   getWorld: mocks.getWorld,
   getDungeons: mocks.getDungeons,
   travel: mocks.travel,
+  teleport: mocks.teleport,
 }));
 vi.mock('../client/js/i18n.js', () => ({
   t: (key) => key,
@@ -50,6 +52,7 @@ beforeEach(() => {
   document.body.innerHTML = '<section id="root"></section>';
   resetDungeonCatalog();
   mocks.travel.mockReset();
+  mocks.teleport.mockReset();
   mocks.getDungeons.mockResolvedValue({ status: 200, data: { dungeons: [] } });
   mocks.getWorld.mockResolvedValue({
     status: 200,
@@ -325,6 +328,99 @@ describe('world map 360×360', () => {
     expect(onTraveled).toHaveBeenCalledTimes(1);
     expect(onTraveled.mock.calls[0][0].toLocationId).toBe('old_crossing');
     TRAVEL_TIME_MS.road = oldRoad;
+  });
+
+  it('v1.96.1: routes through paid teleports and flags above-level steps', async () => {
+    mocks.getWorld.mockResolvedValue({
+      status: 200,
+      data: {
+        size: { width: 360, height: 360 },
+        bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
+        current: 'zarya',
+        characterLevel: 4,
+        teleports: [
+          { id: 'neutral_china', from: 'ash_fields', to: 'rotten_hollow', fee: 20 },
+        ],
+        visible: ['zarya', 'ash_fields', 'rotten_hollow', 'deep_pit'],
+        locations: [
+          location('zarya', -100, -100, [
+            { to: 'ash_fields', type: 'road' },
+            { to: 'deep_pit', type: 'road' },
+          ], { type: 'city' }),
+          location('ash_fields', 0, 0, [{ to: 'zarya', type: 'road' }]),
+          // The faction outpost: only reachable through the teleport pad.
+          location('rotten_hollow', 100, 100, [], { levelRange: [3, 6] }),
+          // A walkable location above the character's level, parked far from
+          // the other markers so decluttering cannot drop it.
+          location('deep_pit', -179, 179, [{ to: 'zarya', type: 'road' }], {
+            levelRange: [7, 12],
+          }),
+        ],
+      },
+    });
+    const root = document.getElementById('root');
+    renderMap(root, { onCharacter: vi.fn(), onLocation: vi.fn(), onTraveled: vi.fn() });
+    await settle();
+
+    // The route to the outpost includes a teleport hop, shown with its fee.
+    root.querySelector('[data-location-id="rotten_hollow"]').click();
+    const path = root.querySelector('.map-panel-path').textContent;
+    expect(path).toContain('location.rotten_hollow.name');
+    expect(path).toContain('ui.map.panel.teleport');
+    // A walkable step above the character's level carries a danger marker.
+    root.querySelector('[data-location-id="deep_pit"]').click();
+    expect(root.querySelector('.map-panel-path').innerHTML)
+      .toContain('map-route-danger');
+    // The map line marks the teleport hop and the dangerous dot distinctly.
+    root.querySelector('[data-location-id="rotten_hollow"]').click();
+    expect(root.querySelector('.map-route-dot-teleport')).not.toBeNull();
+    root.querySelector('[data-location-id="deep_pit"]').click();
+    expect(root.querySelector('.map-route-dot-danger')).not.toBeNull();
+  });
+
+  it('v1.96.1: auto-travel pays a teleport hop instead of walking', async () => {
+    TRAVEL_TIME_MS.road = 0;
+    mocks.travel.mockImplementation(async (to) => ({
+      status: 200,
+      data: { toLocationId: to, character: { location_id: to } },
+    }));
+    mocks.teleport.mockImplementation(async () => ({
+      status: 200,
+      data: { toLocationId: 'rotten_hollow', character: { location_id: 'rotten_hollow' } },
+    }));
+    mocks.getWorld.mockResolvedValue({
+      status: 200,
+      data: {
+        size: { width: 360, height: 360 },
+        bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
+        current: 'zarya',
+        teleports: [
+          { id: 'neutral_china', from: 'ash_fields', to: 'rotten_hollow', fee: 20 },
+        ],
+        visible: ['zarya', 'ash_fields', 'rotten_hollow'],
+        locations: [
+          location('zarya', -100, -100, [{ to: 'ash_fields', type: 'road' }], { type: 'city' }),
+          location('ash_fields', 0, 0, [{ to: 'zarya', type: 'road' }]),
+          location('rotten_hollow', 100, 100, []),
+        ],
+      },
+    });
+    const onTraveled = vi.fn();
+    const root = document.getElementById('root');
+    renderMap(root, { onCharacter: vi.fn(), onLocation: vi.fn(), onTraveled });
+    await settle();
+    root.querySelector('[data-location-id="rotten_hollow"]').click();
+    root.querySelector('.map-auto-btn').click();
+    for (let i = 0; i < 40 && !mocks.teleport.mock.calls.length; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    await settle();
+
+    // One walking step to the pad, then the paid hop — no extra travel call.
+    expect(mocks.travel.mock.calls.map((call) => call[0])).toEqual(['ash_fields']);
+    expect(mocks.teleport.mock.calls.map((call) => call[0])).toEqual(['neutral_china']);
+    expect(onTraveled).toHaveBeenCalledTimes(1);
+    TRAVEL_TIME_MS.road = 900;
   });
 
   it('stops auto-travel on an encounter instead of walking past it', async () => {

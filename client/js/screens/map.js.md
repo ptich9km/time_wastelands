@@ -15,3 +15,13 @@ Gotchas:
 - `travelStep` errors: `active_dungeon_run` reuses the dungeon error key; others map to `ui.map.error.<code>`.
 - `traveling`/`autoRunning` flags gate all travel UI; markers re-render on every zoom/pan (HTML markers, not canvas).
 - `data.current` is updated from the travel reply (`toLocationId`), never assumed.
+
+v1.96.1: route planning includes the paid teleport network. `/api/world` now
+returns `teleports` (id/from/to/fee) and `characterLevel`; `bfsPath` treats
+teleport routes as edges, so a faction outpost reachable only by teleport gets
+a short route instead of an 18-step overland path through endgame content.
+Teleport steps render with a teal fee badge (`map-route-teleport`) and steps
+whose `levelRange` starts above `characterLevel` with a red skull
+(`map-route-danger`); dots repeat the classes on the map line. `startAutoRoute`
+pays a hop via the `teleport` API instead of `travel` when the step is a
+teleport edge.

@@ -753,6 +753,8 @@ export function renderLocation(root, locationId, options) {
   let dungeonCatalog = [];
   /** @type {TeleportRouteView[]} */
   let teleportRoutes = [];
+  /** @type {HTMLElement | null} */
+  let teleportPadEl = null;
   let busy = false;
   let canTravelFrom = false;
   /** @type {HTMLElement | null} */
@@ -1885,6 +1887,37 @@ export function renderLocation(root, locationId, options) {
     if (sceneEl && currentLoc) buildScenePois(sceneEl, currentLoc);
   }
 
+  // v1.96.1: clickable teleport pad art on the scene. Shown only where the
+  // character stands on a pad location (data-driven routes); clicking it opens
+  // the destination menu, same as the actions button.
+  function buildTeleportPad(
+    /** @type {HTMLElement} */ scene,
+    /** @type {{ isCurrent?: boolean }} */ loc,
+  ) {
+    teleportPadEl?.remove();
+    teleportPadEl = null;
+    if (!loc.isCurrent || teleportRoutes.length === 0) return;
+    const pad = document.createElement('button');
+    pad.type = 'button';
+    pad.className = 'scene-teleport-pad';
+    const hint = t('ui.teleport.title');
+    pad.dataset.tooltip = hint;
+    pad.title = hint;
+    pad.setAttribute('aria-label', hint);
+    const image = document.createElement('img');
+    image.className = 'scene-teleport-img';
+    image.src = '/assets/poi/teleport_pad.png';
+    image.alt = '';
+    image.draggable = false;
+    pad.append(image);
+    pad.addEventListener('click', () => {
+      if (busy) return;
+      openTeleportModal();
+    });
+    scene.append(pad);
+    teleportPadEl = pad;
+  }
+
   /** @param {CaravanView} caravan */
   async function startCaravanBattle(caravan) {
     if (busy) return;
@@ -2181,6 +2214,9 @@ export function renderLocation(root, locationId, options) {
     if (sceneEl) {
       buildSceneOverlays(sceneEl, loc, worldRes.status === 200 ? worldRes.data : null, questBadges);
       buildScenePois(sceneEl, loc);
+      // v1.96.1: the teleport pad is a clickable scene prop; clicking it opens
+      // the same destination menu as the actions button.
+      buildTeleportPad(sceneEl, loc);
       // Activities are decorative: fetch them after the screen is already on
       // screen so a slow/failing /api/activities can never blank the Location
       // tab or hold up shops, quests, travel and services.

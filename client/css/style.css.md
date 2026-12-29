@@ -24,3 +24,7 @@ Main application stylesheet for all non-battle screens and shared chrome
 
 v1.96: removed `.battle-abandon-btn` and `.battle-modal*` rules (the battle
 abandon button and its confirm modal were dropped).
+
+v1.96.1: `.scene-teleport-pad`/`.scene-teleport-img` (clickable pad prop) and
+map route marker classes `map-route-dot-teleport`, `map-route-dot-danger`,
+`map-route-teleport`, `map-route-danger`.

@@ -31,7 +31,8 @@ Companion docs for this directory:
 - `client-item-drag.test.js.md` — global drag/drop guard: no browser navigation on drop, move cursor for inventory drags.
 - `client-lan-invite.test.js.md` — LAN invite: URL/code parsing, `?lobby=` auto-join, loopback warning, nearby right-click room creation.
 - `client-location-hotspots.test.js.md` — city and dungeon hotspot manifests: frame bounds, real i18n keys/shop ids/dungeon targets.
-- `client-map.test.js.md` — world map: 360x360 field, markers/roads, zoom badges, auto-travel with encounter stop, right-click menu, mine clusters.
+- `client-map.test.js.md` — world map: 360x360 field, markers/roads, zoom badges, auto-travel with encounter stop, right-click menu, mine clusters, teleport-route badges (v1.96.1).
+- `v1961-mob-pathing.test.ts.md` — server battle AI: melee mob routes around obstacles via BFS step; pins the old greedy oscillation regression.
 - `client-missions.test.js.md` — enlistment office: office filtering, lock reasons, room progress with no-skill-growth warning, battle hand-off.
 - `client-mob-sprites.test.js.md` — one animation sprite per animated mob (no double icons), static fallback, route walking.
 - `client-music.test.js.md` — soundtrack: 15 OGG assets, weighted shuffle bag 20/10, persistence across reloads, toggle placement.

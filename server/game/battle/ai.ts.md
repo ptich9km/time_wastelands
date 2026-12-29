@@ -19,5 +19,12 @@ touches the DB.
   including their own team, so the AI refuses a landing area that would catch a
   living teammate.
 
+v1.96.1: `firstStepToward` is a BFS path step, not a greedy nearest-neighbor
+step. The greedy version idled or oscillated in front of concave obstacles
+(all forward neighbors blocked or non-improving → sideways-then-back ping-pong,
+pinned by `tests/v1961-mob-pathing.test.ts`). It now BFS-walks the whole free
+graph and returns the first hex of the shortest path; used by both normal
+approach and `findPackFlankStep`. Deterministic via sorted expansion.
+
 Decisions are then executed by `runEnemyTurn` (engine.ts) with the same
 config/items/mobs arguments.

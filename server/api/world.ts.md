@@ -21,3 +21,6 @@ World map, location screen and travel REST API (Stage 3) — travel is where mos
 ## Gotchas
 - Map bounds are the explicit TZ rectangle `min -179 / max 180` (an even 360-grid starts at -179, not -180); blockade intel is global per server.
 - Forced contract encounters and safe zones suppress encounters/ambushes; the character is moved to the target before the arrival battle is built.
+
+v1.96.1: the payload includes `teleports` (full route list for client-side
+route planning) and `characterLevel` (route danger markers on the map).
