@@ -90,6 +90,7 @@ import { shouldShowStartOnboarding } from './onboarding.js';
  * @typedef {object} TeleportRouteView
  * @property {string} id
  * @property {string} nameKey
+ * @property {string | null} [factionId]
  * @property {number} fee
  * @property {boolean} canAfford
  */
@@ -915,11 +916,22 @@ export function renderLocation(root, locationId, options) {
     for (const route of teleportRoutes) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'btn btn-secondary teleport-route';
-      button.textContent = t('ui.teleport.route', {
-        name: t(route.nameKey),
+      // v1.96.1: compact destination picker in the body-zone picker style:
+      // destination name on top, faction territory and fee underneath.
+      button.className = 'teleport-route';
+      const name = document.createElement('span');
+      name.className = 'teleport-route-name';
+      name.textContent = t(route.nameKey);
+      const sub = document.createElement('span');
+      sub.className = 'teleport-route-sub';
+      const factionName = route.factionId
+        ? t(`faction.${route.factionId}.name`)
+        : '';
+      sub.textContent = t('ui.teleport.territory_fee', {
+        faction: factionName,
         fee: route.fee,
       });
+      button.append(name, sub);
       button.disabled = busy || !route.canAfford;
       if (!route.canAfford) {
         button.title = t('ui.teleport.not_enough_money');
@@ -2206,6 +2218,12 @@ export function renderLocation(root, locationId, options) {
     );
 
     currentLoc = loc;
+    // Must be known before the scene is built: the teleport pad prop is only
+    // shown where the character stands on a location with teleport routes.
+    teleportRoutes =
+      teleportRes.status === 200 && Array.isArray(teleportRes.data?.routes)
+        ? teleportRes.data.routes
+        : [];
     wrap.classList.toggle('is-city', loc.type === 'city');
     buildLocationLore(loc);
     const locationBg = locationBackgroundUrl(loc.id);
@@ -2254,10 +2272,6 @@ export function renderLocation(root, locationId, options) {
         ? dungeonRes.data.run
         : null;
     dungeonCatalog = catalog;
-    teleportRoutes =
-      teleportRes.status === 200 && Array.isArray(teleportRes.data?.routes)
-        ? teleportRes.data.routes
-        : [];
 
     title.textContent = `${t(loc.nameKey)}${loc.isCurrent ? ` — ${t('ui.location.current')}` : ''}`;
     routeBtn.hidden = loc.isCurrent;

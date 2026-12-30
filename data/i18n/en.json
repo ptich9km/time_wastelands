@@ -3809,10 +3809,10 @@
   "location.ancient_mine.ambient.2": "The air is bitter with dust and radiation.",
   "location.ancient_mine.desc": "New Moscow. The rot has grown through the supports; the air is sweet and heavy. An abandoned working for level 5+.",
   "location.ancient_mine.name": "Ancient Mine",
-  "location.ash_fields.ambient.1": "Ash crunches under your boots like snow.",
-  "location.ash_fields.ambient.2": "A pack of feral dogs wanders in the distance.",
-  "location.ash_fields.desc": "Grey fields to the horizon, covered with ash a finger deep. The wind lifts it into the air, and the ground seems to breathe.",
-  "location.ash_fields.name": "Ash Fields",
+  "location.ash_fields.ambient.1": "The reactor hum never stops — not even now, decades later.",
+  "location.ash_fields.ambient.2": "Ash settles on the institute steps like the first snow.",
+  "location.ash_fields.desc": "A pre-war reactor research complex in the middle of ash fields: a concrete reactor dome, a cooling tower and walled-in dead courtyards. The teleport platform stands here — the only fast way to the faction lands.",
+  "location.ash_fields.name": "Institute of Reactor Materials",
   "location.ash_road.ambient.1": "Wind drives grey dust along the cracks in the asphalt.",
   "location.ash_road.ambient.2": "Somewhere far away a torn door slams — then silence again.",
   "location.ash_road.desc": "Broken asphalt, rusted car bodies along the shoulders. The Rot hasn't reached here yet, but breathing is hard.",
@@ -8304,7 +8304,6 @@
   "ui.teleport.hint": "Paid jump to a faction zone. You arrive 3–5 steps from the city, not in the square.",
   "ui.teleport.not_at_teleport": "There is no teleport here.",
   "ui.teleport.not_enough_money": "Not enough tags for the teleport.",
-  "ui.teleport.route": "{name} · {fee} tags",
   "ui.teleport.title": "Teleport",
   "ui.time.minutes": "{n} min",
   "ui.title": "Wasteland: Rusted Frontier",
@@ -8684,5 +8683,6 @@
   "ui.quest.error.other_chain": "You are already running another faction's enlistment chain",
   "ui.map.panel.teleport": "Teleport, {n} coins",
   "ui.map.panel.teleport_fee": "Paid teleport: {n} coins",
-  "ui.map.panel.danger_level": "Location above your level (from {min})"
+  "ui.map.panel.danger_level": "Location above your level (from {min})",
+  "ui.teleport.territory_fee": "{faction} · {fee} tags"
 }

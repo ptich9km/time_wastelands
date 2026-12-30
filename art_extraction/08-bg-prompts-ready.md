@@ -449,3 +449,18 @@ four thick pylons and a generator box, orange stripes, no purple glow (only
 cyan-teal), ~70% of frame. Cut with a plain magenta distance key (do NOT use
 sprite_tools.sheet_alpha unmix on light-background screenshots — it darkens
 and tints the prop).
+
+## v1.96.1: `ash_fields` (Institute of Reactor Materials re-theme)
+
+Square source via the Qwen chat: fortified pre-war reactor research institute
+— concrete dome with cooling tower, teal glow in vents, walls with sandbags,
+watchtower, cargo crane, empty courtyard center (reserved for the teleport
+pad). Crop 2.5:1 with top=90 of the 583px square (top=150 clips the dome),
+brightness 1.22, color 1.06. Original in `import/institute_square_raw.png`.
+
+GUI automation update: the desktop is 1.25x scaled — `gui_ctl` click/move
+coordinates are LOGICAL (physical screenshot px / 1.25). Clicking physical
+coords silently misses. The chat input focus needs an explicit click at
+logical (720, 750) in the current window layout; Enter only sends after that
+click focused the editor. If a terminal overlaps Firefox, alt+tab first — a
+`send` typed into the terminal lands in the agent TUI prompt.

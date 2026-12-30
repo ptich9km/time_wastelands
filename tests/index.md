@@ -46,7 +46,7 @@ Companion docs for this directory:
 - `client-quest-tracker.test.js.md` — right-rail tracker: chain resolution, story/profession ordering, click-through, empty state.
 - `client-quests-screen.test.js.md` — quest log: availability filter, start refresh, tracker focus, map shortcut, target lines, choices.
 - `client-robot-sprites.test.js.md` — robot animation frames, static fallback, idle render priority.
-- `client-screens.test.js.md` — the big DOM suite for shared screen flows: character, inventory, perks, shop, craft, workshop, arena, chronicle, mine map, bank, food crafting.
+- `client-screens.test.js.md` — the big DOM suite for shared screen flows: character, inventory, perks, shop, craft, workshop, arena, chronicle, mine map, bank, food crafting, compact teleport destination picker.
 - `client-terrain.test.js.md` — procedural terrain palettes and seed determinism.
 - `client-tooltip.test.js.md` — themed tooltip replaces/restores native titles.
 - `client-ui-textures.test.js.md` — texture files exist, referenced via border-image, loaded after base CSS.

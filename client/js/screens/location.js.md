@@ -41,3 +41,15 @@ battle.
 v1.96.1: a pad location shows a clickable teleport pad sprite
 (`/assets/poi/teleport_pad.png`, `buildTeleportPad`) on the scene; clicking it
 opens the same destination modal as the actions button.
+
+Gotcha (v1.96.1 fix): `teleportRoutes` must be assigned from `teleportRes`
+BEFORE `buildLocationScene`/`buildTeleportPad` run — the pad prop is skipped
+when the route list is still empty. The assignment used to sit after the
+scene build, so the pad never appeared on a fresh page load.
+
+v1.96.1 (Institute re-theme): the teleport dialog is a compact destination
+picker styled like the battle body-zone picker — `.teleport-route` rows with
+the destination name and a `faction.<id>.name` territory + fee sub-line
+(`ui.teleport.territory_fee`). The old `.btn btn-secondary` route buttons and
+the `ui.teleport.route` key are gone. `TeleportRouteView` gained optional
+`factionId`.

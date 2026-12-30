@@ -3632,18 +3632,64 @@ img.profession-card-icon {
   gap: 10px;
 }
 
-/* v0.38: teleport route picker. */
+/* v0.38: teleport route picker. v1.96.1: compact panel in the body-zone
+   picker style — thin gold border, small flat rows, no full-width buttons. */
+.teleport-dialog {
+  min-width: 0;
+  max-width: min(380px, 92vw);
+  padding: 14px 16px;
+}
+
 .teleport-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 10px 0;
+  gap: 5px;
+  margin: 10px 0 8px;
 }
 
 .teleport-route {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
   width: 100%;
-  justify-content: flex-start;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-image: none;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.34);
+  color: var(--text);
+  cursor: pointer;
   text-align: left;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.teleport-route:hover:not(:disabled),
+.teleport-route:focus-visible {
+  border-color: var(--accent);
+  background: rgba(201, 162, 39, 0.16);
+}
+
+.teleport-route:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.teleport-route-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.teleport-route-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #6ad0e0;
+}
+
+.teleport-dialog .npc-dialog-actions {
+  margin-top: 4px;
 }
 
 .char-quests-counter {
@@ -9980,11 +10026,12 @@ img.faction-card-icon {
   cursor: default;
 }
 
-/* v1.96.1: clickable teleport pad prop on a pad location's scene. */
+/* v1.96.1: clickable teleport pad prop on a pad location's scene. Centered
+   per design — the pad is the location's centerpiece. */
 .scene-teleport-pad {
   position: absolute;
-  left: 22%;
-  top: 58%;
+  left: 50%;
+  top: 55%;
   width: clamp(120px, 24%, 240px);
   padding: 0;
   border: 1px solid transparent;

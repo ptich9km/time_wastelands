@@ -4022,10 +4022,10 @@ describe('location arena entry', () => {
     button.click();
     const route = document.querySelector('.teleport-route');
     expect(route).toBeTruthy();
-    expect(route.textContent).toContain(t('ui.teleport.route', {
-      name: t('location.quiet_domes.name'),
-      fee: 20,
-    }));
+    // v1.96.1: destination name plus a faction territory and fee sub-line.
+    expect(route.textContent).toContain(t('location.quiet_domes.name'));
+    expect(route.textContent).toContain(t('faction.soviet.name'));
+    expect(route.textContent).toContain('20');
     route.click();
     await settle();
     expect(api.teleport).toHaveBeenCalledWith('neutral_soviet');

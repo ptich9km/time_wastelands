@@ -16,3 +16,7 @@ Gotchas: huge `vi.hoisted` mock surface at the top — new API methods must be
 added there; async renders must settle before assertions; keep new screen
 behavior in its own focused suite when possible, this file is for shared
 screen-wide flows.
+
+v1.96.1: the teleport route row is the compact destination picker — name plus
+faction territory and fee sub-line (`ui.teleport.territory_fee`), not the old
+single-line `ui.teleport.route` format.

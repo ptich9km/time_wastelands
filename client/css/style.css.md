@@ -28,3 +28,7 @@ abandon button and its confirm modal were dropped).
 v1.96.1: `.scene-teleport-pad`/`.scene-teleport-img` (clickable pad prop) and
 map route marker classes `map-route-dot-teleport`, `map-route-dot-danger`,
 `map-route-teleport`, `map-route-danger`.
+
+v1.96.1 (Institute re-theme): `.teleport-dialog` compact panel (max 380px),
+`.teleport-route`/`.teleport-route-name`/`.teleport-route-sub` flat rows with
+gold hover; `.scene-teleport-pad` centered (left 50%, top 55%).
