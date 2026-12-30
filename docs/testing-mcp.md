@@ -24,7 +24,8 @@
       "playwright": {
         "type": "local",
         "command": [
-          "npx", "-y", "@playwright/mcp@0.0.86",
+          "/home/alexey/.local/bin/node",
+          "/home/alexey/.local/share/node22/lib/node_modules/@playwright/mcp/cli.js",
           "--browser=chromium",
           "--headless",
           "--viewport-size=1440x900",
@@ -39,6 +40,16 @@
 ```
 
 Версия Playwright MCP закреплена намеренно: обновление `latest` может изменить имена инструментов и формат snapshots.
+
+Абсолютные пути — не стилистика, а рабочее требование. OpenCode стоит из
+snap, а у snap-процесса PATH не содержит `~/.local/bin` (там живёт node 22):
+голый `npx` не находится (`NotFound: ChildProcess.spawn`), а даже абсолютный
+`npx` падает с кодом 127: shebang `#!/usr/bin/env node` — `env`
+внутри snap-PATH node не находит. Поэтому пакет установлен глобально
+(`npm i -g @playwright/mcp@0.0.86`) и запускается напрямую: `node …/@playwright/mcp/cli.js`.
+Если переустанавливается или обновляется `~/.local/share/node22`, путь в
+конфиге нужно поправить; при обновлении пакета — закрепить новую версию и в
+конфиге.
 
 ## 2. Запуск
 

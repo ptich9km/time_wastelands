@@ -5,9 +5,8 @@
       "playwright": {
         "type": "local",
         "command": [
-          "npx",
-          "-y",
-          "@playwright/mcp@0.0.86",
+          "/home/alexey/.local/bin/node",
+          "/home/alexey/.local/share/node22/lib/node_modules/@playwright/mcp/cli.js",
           "--browser=chromium",
           "--headless",
           "--viewport-size=1440x900",
