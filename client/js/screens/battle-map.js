@@ -2547,24 +2547,69 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       Boolean(current.disconnectedAt)
     );
     positionZonePicker();
+    // v1.97.6: the state on screen now matches this fingerprint.
+    lastDrawnFingerprint = stateFingerprint(state);
+  }
+
+  /** @param {BattleStateData} state */
+  // v1.97.6: fingerprint of everything a redraw renders from the state. Two
+  // states with equal fingerprints produce identical maps, so the second
+  // applyState (WS echo of an action the HTTP response already drew) skips
+  // the full SVG rebuild — on the v1.97 full-bleed board that rebuild is a
+  // ~80 ms main-thread task and a full repaint of a 3800x1100 px canvas.
+  /** @param {BattleStateData} state */
+  function stateFingerprint(state) {
+    const parts = [
+      state.status,
+      state.round,
+      state.currentActorId ?? '',
+      state.log.length,
+      state.log.at(-1)?.createdAt ?? '',
+      state.map.obstacles.length,
+    ];
+    for (const p of state.participants) {
+      parts.push(
+        p.id,
+        p.hex.q,
+        p.hex.r,
+        p.ap ?? 0,
+        p.hp,
+        p.hpMax,
+        p.position ?? '',
+        p.moveSeq ?? 0,
+        p.escapeProgress ?? -1,
+      );
+    }
+    return parts.join('|');
+  }
+
+  let lastDrawnFingerprint = '';
+
+  // v1.97.6: a direct redraw only when the drawn state actually differs —
+  // mode/highlight changes redraw unconditionally, state echoes are skipped.
+  function redrawIfChanged() {
+    if (!ui.state || stateFingerprint(ui.state) !== lastDrawnFingerprint) redraw();
   }
 
   /** @param {BattleStateData} state */
   function applyState(state) {
     const previousStatus = ui.state?.status;
     const previousWidth = ui.state?.map.width ?? 0;
+    const sameAsDrawn = stateFingerprint(state) === lastDrawnFingerprint;
     trackCorpses(state);
     ui.state = state;
-    syncPvpTimer(state);
-    if (ui.pendingTarget) {
-      const target = state.participants.find(
-        (p) => p.id === ui.pendingTarget && p.hp > 0,
-      );
-      // A dead target ends the attack mode completely; leaving ui.mode in
-      // 'shoot' with a hidden zone picker blocked idle movement.
-      if (!target) clearMode();
+    if (!sameAsDrawn) {
+      syncPvpTimer(state);
+      if (ui.pendingTarget) {
+        const target = state.participants.find(
+          (p) => p.id === ui.pendingTarget && p.hp > 0,
+        );
+        // A dead target ends the attack mode completely; leaving ui.mode in
+        // 'shoot' with a hidden zone picker blocked idle movement.
+        if (!target) clearMode();
+      }
+      redraw();
     }
-    redraw();
     if (state.map.width > previousWidth) {
       const waveMob = [...state.participants]
         .reverse()
@@ -3251,7 +3296,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       return true;
     }
     showError(result.error ?? 'invalid_action');
-    redraw();
+    redrawIfChanged();
     return false;
   }
 
@@ -3408,7 +3453,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       ui.mapView?.resetPlayerClip();
     } finally {
       ui.busy = false;
-      redraw();
+      redrawIfChanged();
     }
   }
 

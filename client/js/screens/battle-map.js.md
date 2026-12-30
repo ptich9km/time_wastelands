@@ -73,3 +73,16 @@ or the availability updater disables it — `availability['']` is undefined).
 v1.97.1: tactical moved back to the character card only (no dock slot);
 psi bar (`.psi-bar`) added under the hp bar for participants exposing
 psi/psiMax; slot cubes grew 49→56 px (+15%).
+
+v1.97.6: WS-driven full-map rebuilds are deduplicated. `stateFingerprint()`
+hashes the gameplay-visible state (status, round, current actor, log length +
+last entry createdAt, obstacle count, per-participant hex/ap/hp/hpMax/
+position/moveSeq/escapeProgress). `applyState()` skips the redraw when the
+incoming broadcast equals the state already on screen (`lastDrawnFingerprint`
+is stamped at the end of `redraw()`); `redrawIfChanged()` guards the
+post-move `finally` redraw and the invalid-action redraw in `performAction`.
+Direct `redraw()` calls stay for real UI changes (mode/highlights). One
+player move step now costs one rebuild instead of two (~80 ms long task +
+full-board repaint each on the v1.97 full-bleed board). Note: rAF-based
+coalescing was tried and dropped — jsdom's rAF stub never fires, breaking
+tests.
