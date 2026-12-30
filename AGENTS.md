@@ -147,6 +147,17 @@ decision. Full reasoning per version: `docs/AGENTS-archive.md`.
   forbid thin elements (chains, wires, thin barrels). Chroma-key trap: never
   full `--despill` on violet/purple interiors, use `--despill-fringe`. Prompt
   docs and cut commands: `art_extraction/0*.md` … `5*.md`.
+  - **Cutting rule (mandatory, never improvise)**: every cut of generated art
+    into runtime sprites goes through `art_extraction/tools/sprite_tools.py`
+    (`cut_grid` for N×M atlases, `cut_sheet` for a single strip, `cut_rows`
+    for misaligned grids). Never write ad-hoc PIL resize scripts — a naive
+    cell→canvas resize keeps the cell's empty background and yields
+    half-invisible sprites (broke 30.12 with the battle props sheet: content
+    14–31 px of a 48 px frame instead of 28–42). Before cutting, read
+    `art_extraction/01-pipeline.md` (canvas/figure contract per art type) and
+    `art_extraction/04-toolbox.md`. After cutting, verify: opaque-content
+    bounding box matches the figure contract (not a sliver at the frame
+    bottom), zero magenta-ish spill pixels, visual contact sheet.
 
 ## Subsystem invariants (gotchas that broke before)
 
