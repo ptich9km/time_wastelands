@@ -13,3 +13,8 @@ Gotchas:
 - Overview is built as an HTML template string: all interpolated attributes go through `escapeAttr`; tooltips use the shared game tooltip (`data-tooltip`/`data-tooltip-html` + `scheduleGameTooltip`).
 - Buff countdowns tick on a local timer (`buffTimer`); skill bars show share of `level × 10` cap, so the percent drops after a level-up until retrained.
 - `xpNext === null` means max level; fallback formula 600×level only fills an absent value.
+
+v1.96.2: each filled doll slot shows a compact condition strip
+(`.doll-cond-bar`, green >= 60% / yellow 30-60% / red < 30%) with a tooltip
+stating the penalty band (`ui.doll.cond.*`). Colors mirror the server bands in
+battle.json.

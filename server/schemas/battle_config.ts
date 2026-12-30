@@ -154,6 +154,13 @@ export const ItemConditionConfigSchema = z.object({
   armorWearPerHit: z.number().int().min(0),
   criticalRatio: z.number().min(0).max(1),
   criticalDamageMult: z.number().min(0).max(1),
+  // v1.96.2: three-band armor condition on the paper doll. Green (>= worn
+  // ratio) has no penalty; yellow is a light armor penalty; red is a heavy
+  // one. The weapon jam stays on `criticalRatio` (the red band edge).
+  armorWornRatio: z.number().min(0).max(1).default(0.6),
+  armorWornMult: z.number().min(0).max(1).default(0.9),
+  armorDamagedRatio: z.number().min(0).max(1).default(0.3),
+  armorDamagedMult: z.number().min(0).max(1).default(0.5),
   criticalSpreadMult: z.number().min(0).max(1),
   criticalRangePenalty: z.number().int().min(0),
   criticalJamChance: z.number().min(0).max(1),

@@ -23,3 +23,15 @@ plugins → static client → listen → admin console.
   module-wide contract (declared via module augmentation).
 - LAN bind without any account logs a warning: the API stays localhost-only
   until the first account exists.
+
+v1.97.4a: fastifyStatic serves with `Cache-Control: no-cache` (setHeaders).
+Firefox does not revalidate max-age=0 static resources from its memory cache
+on normal navigations, so client edits reached the browser only via
+Ctrl+Shift+R. no-cache forces an ETag revalidation every load (304 when
+unchanged, no transfer cost).
+
+v1.97.4a: fastifyStatic serves with `Cache-Control: no-cache` (setHeaders).
+Firefox does not revalidate max-age=0 static resources from its memory cache
+on normal navigations, so client edits reached the browser only via
+Ctrl+Shift+R. no-cache forces an ETag revalidation every load (304 when
+unchanged, no transfer cost).

@@ -407,10 +407,19 @@ function renderParticipants(listEl, participants, currentActorId = null) {
       label.className = 'bar-label';
       bar.append(fill, label);
 
+      // v1.97.1: a thin psi bar under the hp bar; hidden when the participant
+      // carries no psi value.
+      const psiBar = document.createElement('div');
+      psiBar.className = 'hp-bar psi-bar';
+      psiBar.hidden = true;
+      const psiFill = document.createElement('div');
+      psiFill.className = 'hp-bar-fill';
+      psiBar.append(psiFill);
+
       const effects = document.createElement('span');
       effects.className = 'battle-participant-effects';
 
-      row.append(name, bar, effects);
+      row.append(name, bar, psiBar, effects);
       listEl.append(row);
     }
 
@@ -445,6 +454,17 @@ function renderParticipants(listEl, participants, currentActorId = null) {
     /** @type {HTMLElement} */ (
       bar.querySelector('.bar-label')
     ).textContent = `${p.hp} / ${p.hpMax}`;
+
+    // v1.97.1: psi bar for participants that expose a psi pool.
+    const psiBar = /** @type {HTMLElement} */ (row.querySelector('.psi-bar'));
+    const psiValue = typeof p.psi === 'number' ? p.psi : null;
+    const psiMaxValue = typeof p.psiMax === 'number' ? p.psiMax : 0;
+    psiBar.hidden = psiValue === null || psiMaxValue <= 0;
+    if (psiValue !== null && !psiBar.hidden) {
+      /** @type {HTMLElement} */ (
+        psiBar.querySelector('.hp-bar-fill')
+      ).style.width = `${Math.round((psiValue / psiMaxValue) * 100)}%`;
+    }
 
     const effectsEl = /** @type {HTMLElement} */ (
       row.querySelector('.battle-participant-effects')
@@ -943,6 +963,12 @@ function renderLog(logEl, logButton, log, participants, view) {
     logEl.firstElementChild?.remove();
   }
   logButton.hidden = !view.dirty;
+  // v1.97: mark the log toggle while unread entries exist and the dropdown
+  // is closed.
+  logEl.closest('.battle-screen')?.querySelector('[data-log-toggle]')?.classList.toggle(
+    'has-new',
+    view.dirty,
+  );
 }
 
 /**
@@ -972,36 +998,36 @@ export async function renderBattleMap(container, battleId, options = {}) {
     tactical: 'battle_tactical',
     end_turn: 'battle_endturn',
   };
-  const BUTTON_GROUPS = [
-    {
-      label: 'ui.battle.group.stance',
-      items: [
-        ['stance_stand', 'stance_stand'],
-        ['stance_crouch', 'stance_crouch'],
-        ['stance_run', 'stance_run'],
-        ['stance_cover', 'stance_cover'],
-      ],
-    },
-    {
-      label: 'ui.battle.group.attack',
-      items: [
-        ['shoot', 'shoot'],
-        ['ground', 'ground'],
-        ['flare', 'flare'],
-        ['throw', 'throw'],
-      ],
-    },
-    {
-      label: 'ui.battle.group.support',
-      items: [
-        ['ability', 'ability'],
-        ['item', 'item'],
-        ['weapon', 'weapon'],
-        ['reload', 'reload'],
-        ['aim', 'aim'],
-      ],
-    },
+  // v1.97: the old bottom command panel is gone. Every command is a compact
+  // 13 mm cube in the overlay dock, grouped left to right: stances, combat,
+  // support, tactical. data-action values keep the shared click handler and
+  // the enable/cost updater working unchanged.
+  const DOCK_STATIC_SLOTS = [
+    'stance_stand',
+    'stance_crouch',
+    'stance_run',
+    'stance_cover',
+    'shoot',
+    'ground',
+    'flare',
+    'throw',
+    'reload',
+    'aim',
+    'item',
+    'weapon',
   ];
+  const dockSlotBtn = (/** @type {string} */ key) =>
+    `<button class="battle-qb-slot battle-btn" data-action="${key}" title="${t(
+      key.startsWith('stance_')
+        ? `ui.battle.stance_hint.${key.slice(7)}`
+        : key === 'flare'
+          ? 'ui.battle.button.flare_hint'
+          : `ui.battle.button.${key}`,
+    )}" aria-label="${t(`ui.battle.button.${key}`)}" disabled>${
+      BUTTON_ICONS[key]
+        ? `<img class="ui-icon" src="/assets/icons/ui/${BUTTON_ICONS[key]}.png" alt="">`
+        : ''
+    }<span class="battle-quick-name battle-btn-label">${t(`ui.battle.button.${key}`)}</span><span class="battle-btn-cost"></span></button>`;
   el.innerHTML = `
     <div class="battle-layout">
       <div class="battle-main">
@@ -1066,20 +1092,12 @@ export async function renderBattleMap(container, battleId, options = {}) {
             <button class="btn battle-zone-cancel" type="button" data-zone="cancel" title="${t('ui.battle.button.close')}" aria-label="${t('ui.battle.button.close')}">×</button>
           </div>
         </div>
-        <div class="battle-actions panel">
-          <div class="battle-quickbar">
-            ${[1, 2, 3, 4, 5, 6]
-              .map(
-                (slot) => `
-              <button class="battle-quick-slot" type="button" data-quick-slot="${slot}" disabled>
-                <span class="battle-quick-key">${slot}</span>
-                <span class="battle-quick-icon"></span>
-                <span class="battle-quick-name"></span>
-                <span class="battle-quick-meta"></span>
-              </button>`,
-              )
-              .join('')}
-          </div>
+        <!-- v1.97: the command dock is an overlay pinned to the bottom edge of
+             the field (WoW-style); the battlefield fills the whole screen. -->
+        <div class="battle-dock">
+          <p class="battle-error" hidden></p>
+          <div class="battle-items" hidden></div>
+          <p class="battle-hint"></p>
           <div class="battle-plan" hidden>
             <div class="battle-plan-head">
               <span class="battle-plan-title"></span>
@@ -1089,32 +1107,33 @@ export async function renderBattleMap(container, battleId, options = {}) {
             <div class="battle-plan-list"></div>
           </div>
           <div class="battle-buttons">
-            ${BUTTON_GROUPS.map(
-              (group) => `
-              <div class="battle-group" data-group="${group.label}">
-                <span class="battle-group-label">${t(group.label)}</span>
-                <div class="battle-group-buttons">
-                  ${group.items
-                    .map(
-                      ([key, action]) =>
-                        `<button class="btn btn-secondary battle-btn" data-action="${action}" title="${t(
-                          key.startsWith('stance_')
-                            ? `ui.battle.stance_hint.${key.slice(7)}`
-                            : `ui.battle.button.${key}`,
-                        )}" disabled>${
-                          BUTTON_ICONS[key]
-                            ? `<img class="ui-icon" src="/assets/icons/ui/${BUTTON_ICONS[key]}.png" alt="">`
-                            : ''
-                        }<span class="battle-btn-label">${t(`ui.battle.button.${key}`)}</span><span class="battle-btn-cost"></span></button>`,
-                    )
-                    .join('')}
-                </div>
-              </div>`,
-            ).join('')}
+            <div class="battle-quickbar">
+              <div class="battle-qb-group">
+                ${[1, 2, 3, 4, 5, 6]
+                  .map(
+                    (slot) => `
+                <button class="battle-quick-slot" type="button" data-quick-slot="${slot}" disabled>
+                  <span class="battle-quick-key">${slot}</span>
+                  <span class="battle-quick-icon"></span>
+                  <span class="battle-quick-name"></span>
+                  <span class="battle-quick-meta"></span>
+                </button>`,
+                  )
+                  .join('')}
+              </div>
+              <div class="battle-qb-group">${DOCK_STATIC_SLOTS.slice(0, 4).map(dockSlotBtn).join('')}</div>
+              <div class="battle-qb-group">${DOCK_STATIC_SLOTS.slice(4, 8).map(dockSlotBtn).join('')}</div>
+              <div class="battle-qb-group">${DOCK_STATIC_SLOTS.slice(8, 12).map(dockSlotBtn).join('')}</div>
+              <div class="battle-qb-group">
+                <button class="battle-quick-slot" type="button" data-quick-slot="7" disabled>
+                  <span class="battle-quick-key">7</span>
+                  <span class="battle-quick-icon"></span>
+                  <span class="battle-quick-name"></span>
+                  <span class="battle-quick-meta"></span>
+                </button>
+              </div>
+            </div>
           </div>
-          <p class="battle-hint"></p>
-          <div class="battle-items" hidden></div>
-          <p class="battle-error" hidden></p>
         </div>
       </div>
       <div class="battle-side">
@@ -1150,35 +1169,34 @@ export async function renderBattleMap(container, battleId, options = {}) {
             <button class="btn btn-secondary battle-skip-btn" hidden><img class="ui-icon" src="/assets/icons/ui/skip_turn.png" alt="">${t('ui.battle.button.skip')}</button>
           </div>
         </div>
-        <div class="panel battle-log-panel">
-          <div class="battle-log-tabs">
-            <button class="battle-panel-tab active" data-panel-tab="log" type="button">${t('ui.battle.log')}</button>
-            <button class="battle-panel-tab" data-panel-tab="participants" type="button">${t('ui.battle.participants')}</button>
+        <!-- v1.97: the side cards float over the battlefield. The participants
+             list is always visible; the log opens from the card button. -->
+        <div class="battle-log-toggle-wrap">
+          <button class="battle-log-toggle" type="button" data-log-toggle title="${t('ui.battle.log')}" aria-label="${t('ui.battle.log')}"><img class="battle-mute-icon" src="/assets/icons/ui/nav_feed.png" alt=""></button>
+        </div>
+        <div class="panel battle-team-panel">
+          <div class="battle-team-head">
+            <span class="battle-round"></span>
+            <span class="battle-wave"></span>
+            <span class="battle-turn"></span>
+            <span class="battle-ws-status offline">
+              <span class="battle-ws-dot"></span>
+              <span class="battle-ws-label">${t('ui.battle.ws.offline')}</span>
+            </span>
           </div>
-          <div class="battle-panel-body" data-panel-body="log">
-            <div class="battle-log-filters">
-              <button class="battle-log-filter active" data-filter="all" type="button">${t('ui.battle.log.filter.all')}</button>
-              <button class="battle-log-filter" data-filter="damage" type="button">${t('ui.battle.log.filter.damage')}</button>
-            </div>
-            <div class="battle-log-wrap">
-              <div class="battle-log"></div>
-              <button class="battle-log-new" hidden>${t('ui.battle.log.new_messages')}</button>
-            </div>
+          <p class="battle-team-title">${t('ui.battle.team.allies')}</p>
+          <div class="battle-participants" data-team="player"></div>
+          <p class="battle-team-divider">${t('ui.battle.team.enemies')}</p>
+          <div class="battle-participants" data-team="enemy"></div>
+        </div>
+        <div class="panel battle-log-panel" hidden>
+          <div class="battle-log-filters">
+            <button class="battle-log-filter active" data-filter="all" type="button">${t('ui.battle.log.filter.all')}</button>
+            <button class="battle-log-filter" data-filter="damage" type="button">${t('ui.battle.log.filter.damage')}</button>
           </div>
-          <div class="battle-panel-body" data-panel-body="participants" hidden>
-            <div class="battle-team-head">
-              <span class="battle-round"></span>
-              <span class="battle-wave"></span>
-              <span class="battle-turn"></span>
-              <span class="battle-ws-status offline">
-                <span class="battle-ws-dot"></span>
-                <span class="battle-ws-label">${t('ui.battle.ws.offline')}</span>
-              </span>
-            </div>
-            <p class="battle-team-title">${t('ui.battle.team.allies')}</p>
-            <div class="battle-participants" data-team="player"></div>
-            <p class="battle-team-divider">${t('ui.battle.team.enemies')}</p>
-            <div class="battle-participants" data-team="enemy"></div>
+          <div class="battle-log-wrap">
+            <div class="battle-log"></div>
+            <button class="battle-log-new" hidden>${t('ui.battle.log.new_messages')}</button>
           </div>
         </div>
       </div>
@@ -1223,12 +1241,6 @@ const planTotalEl = /** @type {HTMLElement} */ (el.querySelector('.battle-plan-t
 const planTitleEl = /** @type {HTMLElement} */ (el.querySelector('.battle-plan-title'));
 const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-plan-clear'));
   const logButton = /** @type {HTMLElement} */ (el.querySelector('.battle-log-new'));
-  const panelTabs = /** @type {HTMLButtonElement[]} */ ([
-    ...el.querySelectorAll('.battle-panel-tab'),
-  ]);
-  const panelBodies = /** @type {HTMLElement[]} */ ([
-    ...el.querySelectorAll('.battle-panel-body'),
-  ]);
   const logFilterButtons = /** @type {HTMLButtonElement[]} */ ([
     ...el.querySelectorAll('.battle-log-filter'),
   ]);
@@ -1927,6 +1939,12 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       (row) =>
         row.item?.type === 'consumable' && (row.item.effect?.heal ?? 0) > 0,
     );
+    // v1.96.2: the food slot — cooked dishes only (foodBuff consumables).
+    const food = ui.inventory.find(
+      (row) =>
+        row.item?.type === 'consumable' &&
+        row.item.effect?.foodBuff !== undefined,
+    );
     const abilities = abilityData.available ? abilityData.abilities.slice(0, 3) : [];
     const slots = [
       {
@@ -1958,6 +1976,30 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
               type: 'useItem',
               itemId: medkit.itemId,
               inventoryId: medkit.inventoryId,
+            });
+          } else {
+            void openItems();
+          }
+        },
+      },
+      {
+        // v1.96.2: eat-from-inventory quick slot (cooked dishes).
+        icon: food
+          ? itemIcon(food.item, '🍜', 'battle-quick-icon-img')
+          : document.createTextNode('🍜'),
+        name: food
+          ? `${t(food.item.nameKey)} ×${food.qty}`
+          : t('ui.battle.quickbar.no_food'),
+        meta: food
+          ? t('ui.battle.quickbar.ap', { ap: apCostOf(state, 'useItem', 8) })
+          : '',
+        enabled: active && Boolean(food) && (player?.ap ?? 0) >= apCostOf(state, 'useItem', 8),
+        action: () => {
+          if (food) {
+            void doAction({
+              type: 'useItem',
+              itemId: food.itemId,
+              inventoryId: food.inventoryId,
             });
           } else {
             void openItems();
@@ -2056,11 +2098,28 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       }
       return;
     }
-    if (index === 6) {
+    if (index === 3) {
+      const food = ui.inventory.find(
+        (row) =>
+          row.item?.type === 'consumable' &&
+          row.item.effect?.foodBuff !== undefined,
+      );
+      if (food) {
+        void doAction({
+          type: 'useItem',
+          itemId: food.itemId,
+          inventoryId: food.inventoryId,
+        });
+      } else {
+        void openItems();
+      }
+      return;
+    }
+    if (index === 7) {
       void doAction({ type: 'endTurn' });
       return;
     }
-    const ability = abilityData.abilities[index - 3];
+    const ability = abilityData.abilities[index - 4];
     if (ability) activateAbility(ability);
   }
 
@@ -3856,18 +3915,18 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     ui.logView.dirty = false;
     logButton.hidden = true;
   });
-  for (const tab of panelTabs) {
-    tab.addEventListener('click', () => {
-      const name = tab.dataset.panelTab ?? 'log';
-      for (const other of panelTabs) {
-        other.classList.toggle('active', other === tab);
-      }
-      for (const body of panelBodies) {
-        body.hidden = body.dataset.panelBody !== name;
-      }
-      if (name === 'log') logEl.scrollTop = logEl.scrollHeight;
-    });
-  }
+  const logPanelEl = /** @type {HTMLElement} */ (el.querySelector('.battle-log-panel'));
+  const logToggleEl = /** @type {HTMLElement} */ (el.querySelector('[data-log-toggle]'));
+  logToggleEl.addEventListener('click', () => {
+    const show = logPanelEl.hidden === true;
+    logPanelEl.hidden = !show;
+    logToggleEl.classList.toggle('active', show);
+    if (show) {
+      logEl.scrollTop = logEl.scrollHeight;
+      ui.logView.dirty = false;
+      logButton.hidden = true;
+    }
+  });
   for (const filterBtn of logFilterButtons) {
     filterBtn.addEventListener('click', () => {
       ui.logView.filter = filterBtn.dataset.filter ?? 'all';
@@ -4219,9 +4278,9 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       void doAction({ type: 'reload' });
       return;
     }
-    const digitMatch = /^[1-6]$/.test(event.key)
+    const digitMatch = /^[1-7]$/.test(event.key)
       ? event.key
-      : /^(?:Digit|Numpad)([1-6])$/.exec(code)?.[1];
+      : /^(?:Digit|Numpad)([1-7])$/.exec(code)?.[1];
     if (digitMatch) {
       event.preventDefault();
       if (event.repeat) return;

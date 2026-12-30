@@ -343,7 +343,7 @@ export function decideMobAction(params: {
         )
       : undefined;
   const launcherMob = isLauncherItem(weaponItem);
-  const isRanged = weaponRange > 1 || Boolean(laserAbility);
+  const isRanged = (weaponRange > 1 && !def.attack.melee) || Boolean(laserAbility);
   const hasLos = hasLineOfSight({
     from: mob.hex,
     to: player.hex,

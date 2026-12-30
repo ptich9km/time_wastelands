@@ -30,6 +30,9 @@ export const MobAttackSchema = z.object({
   max: z.number().int().min(0),
   pen: z.number().int().min(0).max(100),  // armor penetration %
   range: z.number().int().min(1),         // hexes; 1 = melee
+  // Reach > 1 that is still a bite/claw (e.g. a hound lunge), not a shot:
+  // the AI closes in instead of kiting and the client plays a melee swipe.
+  melee: z.boolean().optional(),
   // v0.44: human NPCs inherit the burst count of their actual weapon.
   burst: z.number().int().min(1).max(10).optional(),
   // v0.99: physical by default; robots/energy users hit ER, spores hit RR.

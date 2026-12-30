@@ -122,7 +122,16 @@ export function armorConditionValue(
       : qualityArmor(item.armor, quality)[zone]
     : base;
   if (!condition || scaled <= 0) return scaled;
-  const mult = isCriticalCondition(condition, config) ? config.criticalDamageMult : 1;
+  // v1.96.2: three-band armor condition — green (>= worn ratio) is full
+  // strength, yellow is a light penalty, red is a heavy one. Bands are config
+  // values (battle.json), not code constants.
+  const ratio = conditionRatio(condition);
+  const mult =
+    ratio >= config.armorWornRatio
+      ? 1
+      : ratio >= config.armorDamagedRatio
+        ? config.armorWornMult
+        : config.armorDamagedMult;
   return Math.max(0, Math.round(scaled * mult));
 }
 

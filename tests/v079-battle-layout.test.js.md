@@ -5,3 +5,7 @@ Client-side (fs/source-text) suite pinning battle viewport layout and hover stab
 - v0.85: the impact flash stays but the map never translates; battle banner and tactical plan are absolute overlays; button widths stay stable.
 
 Gotcha: pure source/fs assertions on `client/` files - no DOM run.
+
+v1.97: the map-height expectation pins the fixed 940 px reference (hex scale
+frozen, no viewport growth); the tactical label assertion follows the dock
+slot markup (`battle-btn-label` on the caption span).

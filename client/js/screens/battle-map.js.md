@@ -49,3 +49,27 @@ source of truth for battle UI state.
   dropped when the player reloads instead.
 - Escape zone: leftmost column (q=0) with a green glow — see the
   `ESCAPE_ROUNDS` rule on the server side.
+
+v1.96.2: the quickbar is seven slots — weapon, medkit, food (first consumable
+with `effect.foodBuff`, eats via `useItem`), three abilities (keys 4-6), end
+turn (key 7). Digit hotkeys now accept 1-7.
+
+v1.97 battle dock rework: the in-flow `.battle-actions` panel is gone. A
+`.battle-dock` overlay is pinned to the bottom edge of `battle-main` (which is
+`position: relative`): hint, error, items picker (all absolute above the bar)
+and the plan bar. The quickbar has 20 slots in five `.battle-qb-group` trays
+(2 px inside, 8 px between groups): dynamic slots 1-6 (weapon/medkit/food/3
+abilities), 12 static `.battle-qb-slot` cubes carrying `data-action`
+(4 stances, shoot/ground/flare/throw, reload/aim/item/weapon) so the shared
+`.battle-btn` click handler and the enable/cost updater work unchanged, and
+the last tray with the dynamic end-turn slot 7 + tactical. Digit hotkeys stay
+1-7 (`activateQuickSlot` is semantic, not DOM-index based). `quickSlots`
+selects only `[data-quick-slot]`. The side column is an absolute overlay on
+the field: participants team panel always visible, log is a collapsible
+`.battle-log-panel` dropdown toggled by `[data-log-toggle]` (a `has-new` dot
+marks unread entries; the button must NOT carry the `battle-card-tool` class
+or the availability updater disables it — `availability['']` is undefined).
+
+v1.97.1: tactical moved back to the character card only (no dock slot);
+psi bar (`.psi-bar`) added under the hp bar for participants exposing
+psi/psiMax; slot cubes grew 49→56 px (+15%).

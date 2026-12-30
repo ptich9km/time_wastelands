@@ -214,6 +214,13 @@ if (process.env.MCP_TEST_API === '1') {
 
 await app.register(fastifyStatic, {
   root: path.resolve('client'),
+  // no-cache: always revalidate against the ETag (304 when unchanged), so a
+  // plain navigation picks up client edits without Ctrl+Shift+R. max-age=0
+  // alone is not enough — Firefox serves such resources from its memory
+  // cache without revalidating on normal navigations.
+  setHeaders: (res) => {
+    res.header('Cache-Control', 'no-cache');
+  },
 });
 
 if (!isLoopbackHost(HOST) && countAccounts(db) === 0) {

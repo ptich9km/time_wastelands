@@ -11,3 +11,8 @@ Converts an item into a fixed material set worth 50% of its resource value (neve
 
 ## Gotchas
 - Dismantle uses vendor value, never shop price — keep it that way or the dismantle-profit loop reopens.
+
+v1.96.2: leather footwear (`slot === 'boots'` or armor tagged `leather`)
+dismantles with its own profile — ~50% leather materials (leather + thread),
+~50% armor materials (polymer + scrap) — instead of the metal-heavy profile
+that returned mostly scrap metal.

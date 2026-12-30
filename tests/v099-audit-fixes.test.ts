@@ -419,8 +419,10 @@ describe('v0.99 battle integration and display regressions', () => {
     expect(shown.type).toBe('armor');
     if (shown.type !== 'armor') return;
     const scaled = Math.round(baseTorso * 1.3);
+    // v1.96.2: 10% condition sits in the red band — the armor multiplier is
+    // `armorDamagedMult` (0.5), not the weapon `criticalDamageMult`.
     const expected = Math.round(
-      scaled * gameData.battleConfig.itemCondition.criticalDamageMult,
+      scaled * gameData.battleConfig.itemCondition.armorDamagedMult,
     );
     expect(shown.energyArmor!.torso).toBe(expected);
     expect(shown.energyArmor!.torso).toBeLessThan(baseTorso);

@@ -1424,9 +1424,23 @@ export function hexRender(container, params) {
     bounds = { left, top, width, height };
     svg.setAttribute('viewBox', `${left} ${top} ${width} ${height}`);
     fxSvg.setAttribute('viewBox', `${left} ${top} ${width} ${height}`);
-    // v0.90: scale every field by height relative to the 8-row Arena field so
-    // hexes and tokens keep the same rendered size on wide 16-row maps.
-    view.style.setProperty('--map-height-ratio', String(Math.max(1, map.height / 8)));
+    // v1.97.5: the battlefield must fill the whole window on any screen
+    // (desktop, laptop, non-maximized browser), with no background bands.
+    // The hex is the larger of: 30 columns across the screen width, all map
+    // rows across the screen height. Both dimensions are then fully covered;
+    // any overflow scrolls (the player allows scrolling).
+    // Rows are vertically squashed (HEX_Y_SCALE 0.8): row pitch is 1.5 * 0.8
+    // = 1.2 hex heights, plus the half-hex caps (0.5 * 0.8).
+    const hexUnit = 28;
+    const screenHexSize = Math.max(
+      window.innerWidth / (30 * Math.sqrt(3)),
+      window.innerHeight / (map.height * 1.2 + 0.4),
+    );
+    const fitScale = screenHexSize / hexUnit;
+    view.style.setProperty(
+      '--map-height-ratio',
+      String(Math.max(0.25, (height * fitScale) / window.innerHeight)),
+    );
     const wide = map.width > 20;
     svg.classList.toggle('battle-map-wide', wide);
     // v0.21-fix: the floating damage layer must span the whole wide field, not
@@ -1614,17 +1628,22 @@ export function hexRender(container, params) {
 
     // Obstacle sprites sit above the hex fill but below the tokens. The
     // polygon keeps its own styling, so it remains a valid fallback.
+    // v1.97.2 TZ scale: props are larger than a hex and stand on it (bottom
+    // edge at the hex bottom, body rising above the cell), like characters.
+    const TALL_OBSTACLES = new Set(['wall', 'tree', 'rock', 'small_building']);
     for (const [key, obstacle] of obstacleByKey) {
       if (!obstacle.image) continue;
       const center = centerByKey.get(key);
       if (!center) continue;
-      const size = hexSize * 1.2;
+      // bush/spore mushroom blocks nothing -> boot-high prop; a fir is ~2
+      // human heights (a human is 2.2 hexes).
+      const size = hexSize * (obstacle.type === 'tree' ? 4.4 : TALL_OBSTACLES.has(obstacle.type) ? 2.2 : obstacle.type === 'bush' ? 1.0 : 1.4);
       svg.append(
         svgSprite(
           [obstacle.image],
           `obstacle-sprite obstacle-${obstacle.type}`,
           center.x - size / 2,
-          center.y - size / 2,
+          center.y + hexSize * 0.55 - size,
           size,
         ),
       );
@@ -1682,7 +1701,9 @@ export function hexRender(container, params) {
       if (patch.gathered) continue;
       const key = hexKey(patch.hex);
       const center = centerByKey.get(key) ?? pixelOf(patch.hex, hexSize);
-      const size = hexSize * 0.82;
+      // v1.97.1: gatherable patches are boot-high props (~0.38 hex) — the
+      // sprite art fills its whole frame, so even half a hex read wall-high.
+      const size = hexSize * 0.38;
       const g = svgEl('g', {
         class: 'battle-forage',
         'data-hex': key,
@@ -1702,9 +1723,9 @@ export function hexRender(container, params) {
       const image = svgSprite(
         [`/assets/forage/${patch.itemId}.png`, `/assets/icons/loot/${patch.itemId}.png`],
         'battle-forage-sprite',
-        -size / 2,
-        -size * 0.62,
-        size * 1.25,
+        -size * 0.45,
+        -size * 0.78,
+        size * 0.9,
       );
       if (hasAnim) {
         image.setAttribute('data-forage-key', patch.itemId);
@@ -1919,11 +1940,16 @@ export function hexRender(container, params) {
             anim.facing = anim.stanceFacing;
           }
         }
-        const size = hexSize * 1.15;
+        // v1.97.2 TZ reference: the hex is a foot tile, not a container. A
+        // character stands ~2 hexes tall (feet on their hex, head two rows
+        // above), per the TimeZero measurements the player took with a ruler
+        // (docs/battle-ux-reference.md). The image box is anchored at the
+        // token center: feet slightly below it, body extending upward.
+        const size = hexSize * 2.2;
         const image = svgEl('image', {
           class: 'player-sprite',
           x: -size / 2,
-          y: -size / 2,
+          y: hexSize * 0.4 - size,
           width: size,
           height: size,
           preserveAspectRatio: 'xMidYMid meet',
@@ -1952,11 +1978,12 @@ export function hexRender(container, params) {
         if (controller) {
           controller.facing = mirrorsFacing(p.facing) ? -1 : 1;
           if (p.hp <= 0 && controller.clip !== 'death') startBossClip(controller, 'death');
-          const size = hexSize * boss.scale;
+          // v1.97.2 TZ scale: bosses tower over the small hexes too.
+          const size = hexSize * boss.scale * 1.4;
           const image = svgEl('image', {
             class: 'boss-sprite',
             x: -size / 2,
-            y: -size / 2,
+            y: hexSize * 0.4 - size,
             width: size,
             height: size,
             preserveAspectRatio: 'xMidYMid meet',
@@ -1972,7 +1999,8 @@ export function hexRender(container, params) {
             : p.isElite
               ? [`${p.refId}_elite.png`, `${p.refId}.png`]
               : [`${p.refId}.png`];
-          const fallbackSize = hexSize * 1.1;
+          // v1.97.2 TZ scale: the fallback matches the animated token box.
+          const fallbackSize = hexSize * 1.1 * 1.7;
           const fallback = svgSprite(
             files.map((file) => `/assets/mobs/${file}`),
             'mob-icon boss-fallback',
@@ -1992,11 +2020,11 @@ export function hexRender(container, params) {
         if (controller) {
           controller.facing = mirrorsFacing(p.facing) ? -1 : 1;
           if (p.hp <= 0 && controller.clip !== 'death') startRobotClip(controller, 'death');
-          const size = hexSize * 1.1;
+          const size = hexSize * 1.1 * 1.7;
           const image = svgEl('image', {
             class: 'robot-sprite mob-sprite',
             x: -size / 2,
-            y: -size / 2,
+            y: hexSize * 0.4 - size,
             width: size,
             height: size,
             preserveAspectRatio: 'xMidYMid meet',
@@ -2005,7 +2033,8 @@ export function hexRender(container, params) {
           if (frameUrl) image.setAttribute('href', frameUrl);
           if (controller.facing < 0) image.setAttribute('transform', 'scale(-1,1)');
           g.append(image);
-          const fallbackSize = hexSize * 1.1;
+          // v1.97.2 TZ scale: the fallback matches the animated token box.
+          const fallbackSize = hexSize * 1.1 * 1.7;
           const fallback = svgSprite(
             [`/assets/mobs/${p.refId}.png`],
             'mob-icon robot-fallback',
@@ -2027,11 +2056,12 @@ export function hexRender(container, params) {
         if (controller) {
           controller.facing = mirrorsFacing(p.facing) ? -1 : 1;
           if (p.hp <= 0 && controller.clip !== 'death') startMobClip(controller, 'death');
-          const size = hexSize * mobAnimation.scale;
+          // v1.97.2 TZ scale: mobs render ~2 hexes tall like the tokens.
+          const size = hexSize * mobAnimation.scale * 1.7;
           const image = svgEl('image', {
             class: 'mob-sprite',
             x: -size / 2,
-            y: -size / 2,
+            y: hexSize * 0.4 - size,
             width: size,
             height: size,
             preserveAspectRatio: 'xMidYMid meet',
@@ -2058,11 +2088,11 @@ export function hexRender(container, params) {
       } else if (p.isHuman) {
         // v0.5: human NPCs use the player sprite. They stand on the idle frame
         // and switch to the walk clip only while following a fresh move path.
-        const size = hexSize * 1.15;
+        const size = hexSize * 2.2;
         const image = svgEl('image', {
           class: 'player-sprite npc-sprite',
           x: -size / 2,
-          y: -size / 2,
+          y: hexSize * 0.4 - size,
           width: size,
           height: size,
           preserveAspectRatio: 'xMidYMid meet',

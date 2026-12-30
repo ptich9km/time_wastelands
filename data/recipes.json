@@ -980,6 +980,10 @@
         {
           "itemId": "leather",
           "qty": 2
+        },
+        {
+          "itemId": "rope",
+          "qty": 1
         }
       ],
       "output": {
@@ -1135,6 +1139,10 @@
         {
           "itemId": "scrap_metal",
           "qty": 2
+        },
+        {
+          "itemId": "rope",
+          "qty": 1
         }
       ],
       "output": {
@@ -1290,6 +1298,10 @@
         {
           "itemId": "scrap_metal",
           "qty": 2
+        },
+        {
+          "itemId": "rope",
+          "qty": 1
         }
       ],
       "output": {
@@ -1444,6 +1456,10 @@
         },
         {
           "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "rope",
           "qty": 1
         }
       ],
@@ -1600,6 +1616,10 @@
         {
           "itemId": "polymer",
           "qty": 1
+        },
+        {
+          "itemId": "rope",
+          "qty": 1
         }
       ],
       "output": {
@@ -1754,6 +1774,10 @@
         },
         {
           "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "rope",
           "qty": 1
         }
       ],
@@ -1930,6 +1954,10 @@
         {
           "itemId": "chemicals",
           "qty": 1
+        },
+        {
+          "itemId": "rope",
+          "qty": 1
         }
       ],
       "output": {
@@ -2105,6 +2133,10 @@
         {
           "itemId": "chemicals",
           "qty": 1
+        },
+        {
+          "itemId": "rope",
+          "qty": 1
         }
       ],
       "output": {
@@ -2279,6 +2311,10 @@
         },
         {
           "itemId": "chemicals",
+          "qty": 1
+        },
+        {
+          "itemId": "rope",
           "qty": 1
         }
       ],
@@ -5205,6 +5241,10 @@
         {
           "itemId": "leather",
           "qty": 2
+        },
+        {
+          "itemId": "rope",
+          "qty": 1
         }
       ],
       "output": {
@@ -5232,6 +5272,10 @@
         {
           "itemId": "scrap_metal",
           "qty": 2
+        },
+        {
+          "itemId": "rope",
+          "qty": 1
         }
       ],
       "output": {
@@ -5263,6 +5307,10 @@
         {
           "itemId": "scrap_metal",
           "qty": 3
+        },
+        {
+          "itemId": "rope",
+          "qty": 2
         }
       ],
       "output": {
@@ -5294,6 +5342,10 @@
         {
           "itemId": "electronics",
           "qty": 1
+        },
+        {
+          "itemId": "rope",
+          "qty": 2
         }
       ],
       "output": {
@@ -5325,6 +5377,10 @@
         {
           "itemId": "rare_crystal",
           "qty": 1
+        },
+        {
+          "itemId": "rope",
+          "qty": 2
         }
       ],
       "output": {
@@ -5356,6 +5412,10 @@
         {
           "itemId": "rare_crystal",
           "qty": 1
+        },
+        {
+          "itemId": "rope",
+          "qty": 2
         }
       ],
       "output": {
@@ -5387,6 +5447,10 @@
         {
           "itemId": "rare_crystal",
           "qty": 1
+        },
+        {
+          "itemId": "rope",
+          "qty": 3
         }
       ],
       "output": {
@@ -5418,6 +5482,10 @@
         {
           "itemId": "energy_cell",
           "qty": 1
+        },
+        {
+          "itemId": "rope",
+          "qty": 3
         }
       ],
       "output": {
@@ -5449,6 +5517,10 @@
         {
           "itemId": "rare_crystal",
           "qty": 2
+        },
+        {
+          "itemId": "rope",
+          "qty": 3
         }
       ],
       "output": {
@@ -11296,6 +11368,10 @@
         {
           "itemId": "chemicals",
           "qty": 1
+        },
+        {
+          "itemId": "rope",
+          "qty": 1
         }
       ],
       "output": {
@@ -12415,6 +12491,10 @@
         },
         {
           "itemId": "chemicals",
+          "qty": 1
+        },
+        {
+          "itemId": "rope",
           "qty": 1
         }
       ],
@@ -13536,6 +13616,10 @@
         {
           "itemId": "chemicals",
           "qty": 1
+        },
+        {
+          "itemId": "rope",
+          "qty": 1
         }
       ],
       "output": {
@@ -14655,6 +14739,10 @@
         },
         {
           "itemId": "chemicals",
+          "qty": 1
+        },
+        {
+          "itemId": "rope",
           "qty": 1
         }
       ],
@@ -15776,6 +15864,10 @@
         {
           "itemId": "chemicals",
           "qty": 1
+        },
+        {
+          "itemId": "rope",
+          "qty": 1
         }
       ],
       "output": {
@@ -16896,6 +16988,10 @@
         {
           "itemId": "chemicals",
           "qty": 1
+        },
+        {
+          "itemId": "rope",
+          "qty": 1
         }
       ],
       "output": {
@@ -18015,6 +18111,10 @@
         },
         {
           "itemId": "chemicals",
+          "qty": 1
+        },
+        {
+          "itemId": "rope",
           "qty": 1
         }
       ],
@@ -19199,6 +19299,10 @@
         {
           "itemId": "thread",
           "qty": 1
+        },
+        {
+          "itemId": "rope",
+          "qty": 1
         }
       ],
       "output": {
@@ -19907,6 +20011,10 @@
         {
           "itemId": "chemicals",
           "qty": 1
+        },
+        {
+          "itemId": "rope",
+          "qty": 1
         }
       ],
       "output": {
@@ -20466,6 +20574,10 @@
         },
         {
           "itemId": "chemicals",
+          "qty": 1
+        },
+        {
+          "itemId": "rope",
           "qty": 1
         }
       ],
@@ -21027,6 +21139,10 @@
         {
           "itemId": "chemicals",
           "qty": 1
+        },
+        {
+          "itemId": "rope",
+          "qty": 1
         }
       ],
       "output": {
@@ -21586,6 +21702,10 @@
         },
         {
           "itemId": "chemicals",
+          "qty": 1
+        },
+        {
+          "itemId": "rope",
           "qty": 1
         }
       ],

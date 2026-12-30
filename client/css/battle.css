@@ -787,7 +787,9 @@ body:has(.battle-screen) .battle-map-svg {
   cursor: not-allowed;
 }
 
-/* Stage 10c-3: sprite overlays must not steal hex hover/click events. */
+/* Stage 10c-3: sprite overlays must not steal hex hover/click events.
+   v1.97.2: TZ-scale tokens upscale their pixel-art frames ~4x — nearest
+   neighbour keeps them crisp instead of blurry. */
 .obstacle-sprite,
 .battle-map-svg .participant,
 .battle-map-svg .mob-icon,
@@ -795,6 +797,7 @@ body:has(.battle-screen) .battle-map-svg {
 .battle-map-svg .player-sprite,
 .battle-map-svg .boss-sprite {
   pointer-events: none;
+  image-rendering: pixelated;
 }
 
 /* v0.21: animated ordinary mobs. The static idle frame is the fallback. */
@@ -1078,7 +1081,6 @@ body:has(.battle-screen) .battle-map-svg {
 }
 
 @media (max-height: 760px) {
-  .battle-quickbar,
   .battle-ws-status,
   .battle-mute-btn {
     display: none;
@@ -1087,10 +1089,6 @@ body:has(.battle-screen) .battle-map-svg {
   body:has(.battle-screen) .battle-map-view {
     width: min(100%, 800px);
     max-width: 800px;
-  }
-
-  .battle-actions {
-    padding: 4px 8px;
   }
 }
 
@@ -1269,10 +1267,13 @@ body:has(.battle-screen) .battle-map-wrap {
 body:has(.battle-screen) .battle-map-view {
   width: auto !important;
   max-width: none !important;
-  /* v0.90: hex-render sets --map-height-ratio = map.height / 8, where 8 rows
-     is the Arena field that always fits the viewport. A 16-row field therefore
-     renders at 200% of the viewport height with the same hex/token size as
-     the Arena, and scrolls horizontally and vertically. */
+  /* v0.90: hex-render sets --map-height-ratio; the board height is that
+     ratio times the viewport. History: reference was the 8-row Arena, then
+     min(100%, 940px), then max() to fill short maps.
+     v1.97.5: the hex size is computed in hex-render from the window (30
+     columns across the width / all rows across the height, whichever needs
+     the bigger hex), so the ratio is the board's real pixel height relative
+     to the viewport. */
   height: calc(100% * var(--map-height-ratio, 1)) !important;
   flex: none;
   margin: 0 auto;
@@ -1757,4 +1758,418 @@ body:has(.battle-screen) .battle-log-panel .battle-participant .battle-participa
 @keyframes holo-barrier-pulse {
   0%, 100% { opacity: 0.86; }
   50% { opacity: 1; }
+}
+
+/* ==================================================================
+   v1.97: full-bleed battlefield.
+   The command dock is a WoW-style overlay pinned to the bottom edge of
+   the field; the character card, participants list and the collapsible
+   log float over the battlefield on the right. The battlefield itself
+   occupies the whole screen: the hex/token scale is unchanged, so the
+   freed height shows more rows of the field.
+   ================================================================== */
+
+body:has(.battle-screen) .battle-main {
+  position: relative;
+  width: 100%;
+  padding-bottom: 0;
+}
+
+/* --- command dock ------------------------------------------------ */
+
+body:has(.battle-screen) .battle-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: min(calc(100% - 24px), 1100px);
+  pointer-events: none;
+}
+
+body:has(.battle-screen) .battle-dock > * {
+  pointer-events: auto;
+}
+
+body:has(.battle-screen) .battle-buttons {
+  display: contents;
+  pointer-events: auto;
+}
+
+body:has(.battle-screen) .battle-quickbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  margin-bottom: 0;
+  pointer-events: auto;
+}
+
+/* The tactical plan bar floats centered above the dock. */
+body:has(.battle-screen) .battle-dock .battle-plan {
+  left: 50%;
+  right: auto;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 100%;
+  border-radius: 6px;
+  background: rgba(16, 13, 10, 0.94);
+}
+
+/* 2 mm gap (~8 px) between slot groups, 2 px inside a group. */
+body:has(.battle-screen) .battle-qb-group {
+  display: flex;
+  gap: 2px;
+}
+
+body:has(.battle-screen) .battle-qb-group + .battle-qb-group {
+  margin-left: 8px;
+}
+
+/* Static command slots share the dynamic slot cube metrics (56 px = the
+   13 mm cube +15% after the size feedback). */
+.battle-qb-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 56px;
+  min-width: 56px;
+  height: 56px;
+  min-height: 56px;
+  padding: 2px;
+  border: 1px solid #453d33;
+  border-radius: 4px;
+  background: rgba(12, 10, 8, 0.74);
+  color: var(--text);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.battle-qb-slot:hover:not(:disabled),
+.battle-qb-slot:focus-visible {
+  border-color: var(--accent);
+  background: rgba(201, 162, 39, 0.14);
+}
+
+.battle-qb-slot.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.battle-qb-slot:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* v1.97.1: stance/command art is dim silhouette sources — brighten it to the
+   medkit level without touching the sprite files. */
+.battle-qb-slot .ui-icon {
+  width: 28px;
+  height: 28px;
+  filter: brightness(1.7) saturate(1.15);
+}
+
+/* The caption may never stretch the cube (the tactical label is long). */
+.battle-qb-slot .battle-quick-name,
+.battle-qb-slot .battle-btn-label {
+  display: block;
+  max-width: calc(100% - 4px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9px;
+  line-height: 1.1;
+  color: #c9b99a;
+}
+
+.battle-qb-slot .battle-btn-cost {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  line-height: 1;
+  color: var(--accent);
+}
+
+body:has(.battle-screen) .battle-hint,
+body:has(.battle-screen) .battle-hint:empty {
+  margin: 0;
+  max-width: 100%;
+  height: 1.2em;
+  line-height: 1.2em;
+  font-size: 11px;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+
+/* The item picker floats above the dock instead of a bottom panel. */
+body:has(.battle-screen) .battle-items {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  z-index: 26;
+  width: min(560px, 90vw);
+  max-height: 44vh;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(16, 13, 10, 0.94);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+
+body:has(.battle-screen) .battle-error {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  z-index: 27;
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid rgba(181, 68, 60, 0.7);
+  border-radius: 5px;
+  background: rgba(30, 12, 10, 0.92);
+  color: #e8a29a;
+  white-space: nowrap;
+}
+
+/* --- floating side cards ----------------------------------------- */
+
+body:has(.battle-screen) .battle-layout {
+  position: relative;
+  /* v1.97.2: the side cards are absolute overlays now — the grid must stop
+     reserving the 320px right column so the battlefield spans the screen. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+body:has(.battle-screen) .battle-side {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  bottom: 6px;
+  z-index: 22;
+  width: 250px;
+  max-width: calc(100vw - 320px);
+  gap: 4px;
+  padding: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* v1.97.2: NO solid panels on the right — per the TZ reference the lists sit
+   directly on the field: allies above, enemies below, hp bars flush, no
+   margins, no blank lines, no frames. */
+body:has(.battle-screen) .battle-side .panel {
+  pointer-events: auto;
+  border: none;
+  border-image: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+body:has(.battle-screen) .battle-side .battle-character-card {
+  padding: 0;
+}
+
+body:has(.battle-screen) .battle-side .battle-character-card .battle-character-body {
+  display: none;
+}
+
+body:has(.battle-screen) .battle-side .battle-character-card .battle-character-vitals {
+  gap: 1px;
+}
+
+body:has(.battle-screen) .battle-side .battle-character-card .battle-character-actions {
+  margin-top: 2px;
+}
+
+/* Log toggle floats just left of the character card. */
+body:has(.battle-screen) .battle-log-toggle-wrap {
+  position: absolute;
+  top: 0;
+  left: -42px;
+  pointer-events: auto;
+}
+
+.battle-log-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 4px;
+  border: 1px solid #453d33;
+  border-radius: 4px;
+  background: rgba(12, 10, 8, 0.74);
+  cursor: pointer;
+}
+
+.battle-log-toggle:hover,
+.battle-log-toggle.active {
+  border-color: var(--accent);
+  background: rgba(201, 162, 39, 0.14);
+}
+
+.battle-log-toggle .battle-mute-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Pulsing dot on the log button while new entries arrive unnoticed. */
+.battle-log-toggle.has-new::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: forageGlow 1.6s ease-in-out infinite alternate;
+}
+
+body:has(.battle-screen) .battle-character-card {
+  flex: 0 0 auto;
+}
+
+body:has(.battle-screen) .battle-team-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 0;
+}
+
+/* v1.97.2: flush rows — no margins, no blank lines. */
+body:has(.battle-screen) .battle-team-panel .battle-team-title,
+body:has(.battle-screen) .battle-team-panel .battle-team-divider {
+  margin: 1px 0;
+  font-size: 9px;
+  line-height: 1.1;
+}
+
+body:has(.battle-screen) .battle-team-panel .battle-team-head {
+  font-size: 10px;
+  margin-bottom: 1px;
+  flex-wrap: wrap;
+  gap: 1px 6px;
+}
+
+body:has(.battle-screen) .battle-team-panel .battle-participants {
+  max-height: none;
+  overflow: visible;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* v1.97.1: one compact row per participant — name + thin HP bar (and a PSI
+   bar under it when the participant has psi), no big squares. */
+body:has(.battle-screen) .battle-team-panel .battle-participant {
+  /* style.css gives these flex: 1 1 220px + border + background for the old
+     wide layout; in the overlay column that stretched one row over the whole
+     panel as a giant empty frame. Pin them to content height, no chrome. */
+  flex: 0 0 auto;
+  border: none;
+  background: none;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+}
+
+body:has(.battle-screen) .battle-team-panel .battle-participant .battle-participant-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 10px;
+}
+
+body:has(.battle-screen) .battle-team-panel .battle-participant .battle-hp-bar {
+  flex: 0 0 74px;
+  width: 74px;
+  height: 9px;
+}
+
+body:has(.battle-screen) .battle-team-panel .battle-participant .psi-bar {
+  flex: 0 0 74px;
+  width: 74px;
+  height: 5px;
+}
+
+body:has(.battle-screen) .battle-team-panel .battle-participant .bar-label {
+  font-size: 8px;
+}
+
+body:has(.battle-screen) .battle-team-panel .battle-participant .battle-participant-level {
+  font-size: 9px;
+}
+
+body:has(.battle-screen) .battle-team-panel .battle-participant .battle-participant-effects {
+  flex: 0 0 auto;
+  max-width: 40%;
+  overflow: hidden;
+}
+
+body:has(.battle-screen) .battle-team-panel .battle-participant .battle-participant-effects:empty {
+  display: none;
+}
+
+/* Thin psi bar companion to the hp bar. */
+.battle-team-panel .psi-bar {
+  position: relative;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.battle-team-panel .psi-bar .hp-bar-fill {
+  background: #5a8ba8;
+}
+
+body:has(.battle-screen) .battle-log-panel {
+  flex: 0 1 auto;
+  max-height: 46%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body:has(.battle-screen) .battle-log-panel[hidden] {
+  display: none;
+}
+
+body:has(.battle-screen) .battle-log-panel .battle-log-filters {
+  flex: 0 0 auto;
+  padding: 4px 6px 0;
+}
+
+body:has(.battle-screen) .battle-log-panel .battle-log {
+  max-height: none;
+}
+
+/* The old in-flow action panel and its group styling are retired. */
+.battle-group-label,
+.battle-group {
+  display: none;
 }

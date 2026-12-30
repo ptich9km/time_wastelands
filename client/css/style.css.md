@@ -32,3 +32,6 @@ map route marker classes `map-route-dot-teleport`, `map-route-dot-danger`,
 v1.96.1 (Institute re-theme): `.teleport-dialog` compact panel (max 380px),
 `.teleport-route`/`.teleport-route-name`/`.teleport-route-sub` flat rows with
 gold hover; `.scene-teleport-pad` centered (left 50%, top 55%).
+
+v1.97: `.battle-quick-slot` metrics shrank to a 49 px cube (13 mm) with a
+24 px icon and 8-9 px caption/key text — shared by the battle dock overlay.

@@ -356,14 +356,10 @@ describe('battle attack UX', () => {
     await renderBattleMap(container, 'battle-1');
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    const abilityBtn = [...container.querySelectorAll('.battle-btn')].find(
-      (btn) => btn.dataset.action === 'ability',
-    );
+    // v1.97: ability slot 4 arms the ability directly, no picker panel.
+    const abilityBtn = container.querySelector('.battle-quick-slot[data-quick-slot="4"]');
     expect(abilityBtn.disabled).toBe(false);
     abilityBtn.click();
-    const ability = container.querySelector('.battle-ability-btn');
-    expect(ability.textContent).toContain('ability.pyrokinesis.name');
-    ability.click();
 
     mocks.hex.onHexClick({ q: 1, r: 0 });
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -415,12 +411,9 @@ describe('battle attack UX', () => {
     await renderBattleMap(container, 'battle-1');
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    const abilityBtn = [...container.querySelectorAll('.battle-btn')].find(
-      (btn) => btn.dataset.action === 'ability',
-    );
+    // v1.97: the hex ability arms directly from dock slot 4.
+    const abilityBtn = container.querySelector('.battle-quick-slot[data-quick-slot="4"]');
     abilityBtn.click();
-    const ability = container.querySelector('.battle-ability-btn');
-    ability.click();
 
     mocks.hex.onHexClick({ q: 2, r: 0 });
     expect(mocks.sent.filter((entry) => entry.type === 'useAbility')).toHaveLength(0);
@@ -464,7 +457,8 @@ describe('battle attack UX', () => {
     expect(container.querySelectorAll('.battle-plan-chip')).toHaveLength(0);
 
     aimBtn.click();
-    const endTurnBtn = container.querySelector('.battle-quick-slot[data-quick-slot="6"]');
+    // v1.96.2: end turn moved to slot 7 after the food slot.
+    const endTurnBtn = container.querySelector('.battle-quick-slot[data-quick-slot="7"]');
     expect(endTurnBtn.title).toContain('ui.battle.button.end_turn');
     endTurnBtn.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -494,13 +488,16 @@ describe('battle attack UX', () => {
     expect(container.querySelector('.battle-character-ap-label')).toBeTruthy();
     expect(container.querySelector('.battle-map-shell > .battle-weapon-hud')).toBeTruthy();
     expect(container.querySelector('.battle-weapon-card-name')).toBeTruthy();
-    expect(container.querySelectorAll('.battle-quick-slot')).toHaveLength(6);
-    expect(container.querySelector('.battle-quick-slot[data-quick-slot="6"]').title).toContain(
+    expect(container.querySelectorAll('.battle-quick-slot')).toHaveLength(7);
+    expect(container.querySelector('.battle-quick-slot[data-quick-slot="7"]').title).toContain(
       'ui.battle.button.end_turn',
     );
     expect(container.querySelector('.battle-ammo-select')).toBeTruthy();
-    expect(container.querySelectorAll('.battle-group')).toHaveLength(3);
-    expect(container.querySelector('.battle-group[data-group="ui.battle.group.turn"]')).toBeNull();
+    // v1.97: the old bottom command groups became static dock slots; the
+    // v1.97.1: tactical lives only in the character card.
+    expect(container.querySelectorAll('.battle-qb-slot')).toHaveLength(12);
+    expect(container.querySelector('.battle-qb-slot[data-action="stance_cover"]')).toBeTruthy();
+    expect(container.querySelector('.battle-qb-slot[data-action="tactical"]')).toBeNull();
     expect(container.querySelector('.battle-card-tool[data-action="tactical"]')).toBeTruthy();
     // v1.89: the flee button is gone; leaving happens via the escape zone.
     expect(container.querySelector('.battle-card-tool[data-action="flee"]')).toBeNull();
@@ -511,15 +508,11 @@ describe('battle attack UX', () => {
     expect(container.querySelector('.battle-character-card .battle-mute-btn')).toBeTruthy();
     expect(container.querySelector('.battle-character-card .battle-abandon-btn')).toBeNull();
 
-    // Participants are a tab of the right panel, split into two teams, with the
-    // round/turn line in the tab header.
-    const participantsBody = container.querySelector(
-      '.battle-panel-body[data-panel-body="participants"]',
-    );
-    expect(participantsBody.hidden).toBe(true);
-    container.querySelector('.battle-panel-tab[data-panel-tab="participants"]').click();
-    expect(participantsBody.hidden).toBe(false);
-    expect(container.querySelector('.battle-panel-body[data-panel-body="log"]').hidden).toBe(true);
+    // v1.97: the participants list is always visible in the floating team
+    // panel; the log is a collapsible dropdown from the card button.
+    expect(container.querySelector('.battle-panel-tab')).toBeNull();
+    expect(container.querySelector('.battle-team-panel')).toBeTruthy();
+    expect(container.querySelector('.battle-team-panel[hidden]')).toBeNull();
     expect(
       container.querySelector('.battle-participants[data-team="player"] .battle-participant'),
     ).toBeTruthy();
@@ -527,6 +520,10 @@ describe('battle attack UX', () => {
       container.querySelector('.battle-participants[data-team="enemy"] .battle-participant'),
     ).toBeTruthy();
     expect(container.querySelector('.battle-team-divider')).toBeTruthy();
+    expect(container.querySelector('[data-log-toggle]')).toBeTruthy();
+    expect(container.querySelector('.battle-log-panel').hidden).toBe(true);
+    container.querySelector('[data-log-toggle]').click();
+    expect(container.querySelector('.battle-log-panel').hidden).toBe(false);
     expect(container.querySelector('.battle-team-head .battle-round').textContent).toBeTruthy();
     expect(container.querySelector('.battle-team-head .battle-turn').textContent).toBeTruthy();
     expect(container.querySelector('.battle-team-head .battle-wave').textContent)
@@ -755,7 +752,9 @@ describe('battle attack UX', () => {
     const main = container.querySelector('.battle-layout > .battle-main');
     expect(main).toBeTruthy();
     expect(main.querySelector('.battle-map-wrap')).toBeTruthy();
-    expect(main.querySelector('.battle-actions')).toBeTruthy();
+    // v1.97: the dock replaced the in-flow action panel.
+    expect(main.querySelector('.battle-actions')).toBeNull();
+    expect(main.querySelector('.battle-dock')).toBeTruthy();
     expect(main.nextElementSibling).toBe(container.querySelector('.battle-side'));
     expect(container.querySelectorAll('.battle-participant-level:not([hidden])')).toHaveLength(2);
 
@@ -795,7 +794,7 @@ describe('battle attack UX', () => {
     expect(zones.hidden).toBe(false);
     // The picker is anchored to the battlefield shell, not the bottom panel.
     expect(zones.closest('.battle-map-shell')).toBeTruthy();
-    expect(zones.closest('.battle-actions')).toBeNull();
+    expect(zones.closest('.battle-dock')).toBeNull();
     expect(zones.style.left).not.toBe('');
     expect(zones.style.top).not.toBe('');
     expect(zones.querySelector('.battle-zone-list')).toBeTruthy();

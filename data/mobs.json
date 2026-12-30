@@ -2098,7 +2098,8 @@
         "min": 8,
         "max": 14,
         "pen": 20,
-        "range": 2
+        "range": 2,
+        "melee": true
       },
       "ai": "pack",
       "moveAp": 4,

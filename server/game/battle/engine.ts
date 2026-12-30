@@ -3828,7 +3828,7 @@ export function runEnemyTurn(params: {
           ? false
           : mobWeapon
             ? mobWeapon.weaponCategory === 'melee'
-            : def.attack.range <= 1;
+            : def.attack.range <= 1 || Boolean(def.attack.melee);
         const beamDamageScale = decision.damageMult ?? 1;
 
         const distance = hexDistance(mob.hex, target.hex);
@@ -3943,10 +3943,18 @@ export function runEnemyTurn(params: {
         Object.assign(target, zoneResult.newParticipant);
         push(
           crit ? 'crit' : 'hit',
-          t(crit ? 'battle.log.mob_shoot_crit' : 'battle.log.mob_shoot_hit', lang, {
-            mob: mobLabel,
-            dmg: finalDamage,
-          }),
+          t(
+            crit
+              ? 'battle.log.mob_shoot_crit'
+              : mobMelee
+                ? 'battle.log.mob_melee_hit'
+                : 'battle.log.mob_shoot_hit',
+            lang,
+            {
+              mob: mobLabel,
+              dmg: finalDamage,
+            },
+          ),
           mob.id,
           {
             shot: true,

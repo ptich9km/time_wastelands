@@ -8684,5 +8684,10 @@
   "ui.map.panel.teleport": "Телепорт, {n} монет",
   "ui.map.panel.teleport_fee": "Платный телепорт: {n} монет",
   "ui.map.panel.danger_level": "Локация выше твоего уровня (от {min})",
-  "ui.teleport.territory_fee": "{faction} · {fee} жетонов"
+  "ui.teleport.territory_fee": "{faction} · {fee} жетонов",
+  "battle.log.mob_melee_hit": "{mob} бьёт вас — {dmg} урона.",
+  "ui.doll.cond.good": "Состояние {pct}% — без пенальти",
+  "ui.doll.cond.worn": "Состояние {pct}% — броня слабее на 10%",
+  "ui.doll.cond.damaged": "Состояние {pct}% — броня слабее на 50%, огнестрельное оружие может клинить",
+  "ui.battle.quickbar.no_food": "Нет готовой еды"
 }

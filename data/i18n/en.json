@@ -8684,5 +8684,10 @@
   "ui.map.panel.teleport": "Teleport, {n} coins",
   "ui.map.panel.teleport_fee": "Paid teleport: {n} coins",
   "ui.map.panel.danger_level": "Location above your level (from {min})",
-  "ui.teleport.territory_fee": "{faction} · {fee} tags"
+  "ui.teleport.territory_fee": "{faction} · {fee} tags",
+  "battle.log.mob_melee_hit": "{mob} strikes you — {dmg} damage.",
+  "ui.doll.cond.good": "{pct}% condition — no penalty",
+  "ui.doll.cond.worn": "{pct}% condition — armor 10% weaker",
+  "ui.doll.cond.damaged": "{pct}% condition — armor 50% weaker, firearms can jam",
+  "ui.battle.quickbar.no_food": "No cooked food"
 }

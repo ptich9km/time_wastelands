@@ -116,7 +116,7 @@
     "shotWearChance": 0.02,
     "meleeWearPerHit": 1,
     "armorWearPerHit": 1,
-    "criticalRatio": 0.25,
+    "criticalRatio": 0.3,
     "criticalDamageMult": 0.55,
     "criticalSpreadMult": 0.55,
     "criticalRangePenalty": 1,
@@ -128,58 +128,135 @@
     "materialBands": [
       {
         "minLevel": 1,
-        "repairWeapon": [{ "itemId": "scrap_metal", "qty": 1 }],
+        "repairWeapon": [
+          {
+            "itemId": "scrap_metal",
+            "qty": 1
+          }
+        ],
         "repairArmor": [
-          { "itemId": "scrap_metal", "qty": 1 },
-          { "itemId": "thread", "qty": 1 }
+          {
+            "itemId": "scrap_metal",
+            "qty": 1
+          },
+          {
+            "itemId": "thread",
+            "qty": 1
+          }
         ],
         "upgradeSlot": [
-          { "itemId": "scrap_metal", "qty": 1 },
-          { "itemId": "polymer", "qty": 1 }
+          {
+            "itemId": "scrap_metal",
+            "qty": 1
+          },
+          {
+            "itemId": "polymer",
+            "qty": 1
+          }
         ],
         "plate": [
-          { "itemId": "scrap_metal", "qty": 2 },
-          { "itemId": "polymer", "qty": 1 }
+          {
+            "itemId": "scrap_metal",
+            "qty": 2
+          },
+          {
+            "itemId": "polymer",
+            "qty": 1
+          }
         ]
       },
       {
         "minLevel": 7,
         "repairWeapon": [
-          { "itemId": "scrap_metal", "qty": 1 },
-          { "itemId": "steel_ingot", "qty": 1 }
+          {
+            "itemId": "scrap_metal",
+            "qty": 1
+          },
+          {
+            "itemId": "steel_ingot",
+            "qty": 1
+          }
         ],
         "repairArmor": [
-          { "itemId": "steel_ingot", "qty": 1 },
-          { "itemId": "leather_medium", "qty": 1 },
-          { "itemId": "thread", "qty": 1 }
+          {
+            "itemId": "steel_ingot",
+            "qty": 1
+          },
+          {
+            "itemId": "leather_medium",
+            "qty": 1
+          },
+          {
+            "itemId": "thread",
+            "qty": 1
+          }
         ],
         "upgradeSlot": [
-          { "itemId": "steel_ingot", "qty": 1 },
-          { "itemId": "polymer", "qty": 1 }
+          {
+            "itemId": "steel_ingot",
+            "qty": 1
+          },
+          {
+            "itemId": "polymer",
+            "qty": 1
+          }
         ],
         "plate": [
-          { "itemId": "steel_ingot", "qty": 2 },
-          { "itemId": "polymer", "qty": 1 }
+          {
+            "itemId": "steel_ingot",
+            "qty": 2
+          },
+          {
+            "itemId": "polymer",
+            "qty": 1
+          }
         ]
       },
       {
         "minLevel": 15,
         "repairWeapon": [
-          { "itemId": "steel_ingot", "qty": 1 },
-          { "itemId": "heavy_alloy", "qty": 1 }
+          {
+            "itemId": "steel_ingot",
+            "qty": 1
+          },
+          {
+            "itemId": "heavy_alloy",
+            "qty": 1
+          }
         ],
         "repairArmor": [
-          { "itemId": "heavy_alloy", "qty": 1 },
-          { "itemId": "leather_heavy", "qty": 1 },
-          { "itemId": "thread", "qty": 2 }
+          {
+            "itemId": "heavy_alloy",
+            "qty": 1
+          },
+          {
+            "itemId": "leather_heavy",
+            "qty": 1
+          },
+          {
+            "itemId": "thread",
+            "qty": 2
+          }
         ],
         "upgradeSlot": [
-          { "itemId": "heavy_alloy", "qty": 1 },
-          { "itemId": "polymer", "qty": 2 }
+          {
+            "itemId": "heavy_alloy",
+            "qty": 1
+          },
+          {
+            "itemId": "polymer",
+            "qty": 2
+          }
         ],
         "plate": [
-          { "itemId": "heavy_alloy", "qty": 2 },
-          { "itemId": "polymer", "qty": 2 }
+          {
+            "itemId": "heavy_alloy",
+            "qty": 2
+          },
+          {
+            "itemId": "polymer",
+            "qty": 2
+          }
         ]
       }
     ],
@@ -206,7 +283,11 @@
       "rangeMaxLevel": 3,
       "rangePerLevel": 1,
       "damagePerLevel": 10
-    }
+    },
+    "armorWornRatio": 0.6,
+    "armorWornMult": 0.9,
+    "armorDamagedRatio": 0.3,
+    "armorDamagedMult": 0.5
   },
   "apCosts": {
     "moveStand": 4,

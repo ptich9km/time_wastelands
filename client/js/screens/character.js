@@ -1067,6 +1067,25 @@ export function renderCharacter(root, character, options = {}) {
           cell.append(statsEl);
         }
 
+        // v1.96.2: compact condition strip under the slot. Green >= 60% — no
+        // penalty; yellow 30-60% — armor -10%; red < 30% — armor -50% and a
+        // firearm can jam. Bands mirror battle.json itemCondition.
+        if (entry.condition) {
+          const ratio = Math.max(
+            0,
+            Math.min(1, entry.condition.current / Math.max(1, entry.condition.base)),
+          );
+          const pct = Math.round(ratio * 100);
+          const band = ratio >= 0.6 ? 'good' : ratio >= 0.3 ? 'worn' : 'damaged';
+          const bar = document.createElement('div');
+          bar.className = `doll-cond-bar doll-cond-${band}`;
+          const fill = document.createElement('i');
+          fill.style.width = `${pct}%`;
+          bar.append(fill);
+          bar.dataset.tooltip = t(`ui.doll.cond.${band}`, { pct });
+          cell.append(bar);
+        }
+
         cell.dataset.tooltipHtml = itemTip(entry);
         cell.classList.add('clickable');
         cell.addEventListener('click', () => {

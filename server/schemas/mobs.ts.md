@@ -24,3 +24,7 @@ Exports:
   spawnLevelRange, spriteId alias), `MobsFileSchema` (unique ids).
 
 Types: `Mob`, `MobAbility`, `MobsFile`, `MobMunitions`.
+
+v1.96.2: `attack.melee` (optional bool) — reach > 1 that is still a bite/claw
+(plague hound lunge). The AI does not kite such mobs as ranged, and the engine
+marks their attack `melee` for the client and log wording.

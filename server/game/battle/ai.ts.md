@@ -28,3 +28,6 @@ approach and `findPackFlankStep`. Deterministic via sorted expansion.
 
 Decisions are then executed by `runEnemyTurn` (engine.ts) with the same
 config/items/mobs arguments.
+
+v1.96.2: `isRanged` also excludes mobs with `attack.melee` — a reach-2 biter
+closes in and bites instead of kiting at distance 2.

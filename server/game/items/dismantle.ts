@@ -56,8 +56,17 @@ function profileFor(item: Item): Weights {
   }
   if (item.type === 'armor') {
     const textile = item.tags.includes('clothing') || item.slot === 'jacket';
+    // v1.96.2: leather boots used to fall into the metal profile and mostly
+    // returned scrap metal. Leather footwear now splits ~50% leather materials
+    // (leather + thread) and ~50% armor materials (polymer + scrap).
+    const leatherFootwear =
+      item.slot === 'boots' ||
+      (item.type === 'armor' && item.tags.includes('leather'));
     if (textile) {
       return { thread: 4, leather: 3, polymer: 1, scrap_metal: 1 };
+    }
+    if (leatherFootwear) {
+      return { leather: 2, thread: 1, polymer: 1, scrap_metal: 1 };
     }
     return { scrap_metal: 4, polymer: 2, leather: 2, thread: 1 };
   }

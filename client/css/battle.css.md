@@ -31,3 +31,32 @@ panel frame afterwards).
   the viewport-fitted board (see `battle-map.js.md`).
 - Layer order matters: transient VFX sit above tokens, decals below;
   changing `z-index` breaks click routing.
+
+v1.97 full-bleed battlefield: `.battle-dock` overlay (z-index 25, bottom
+center, pointer-events managed on children), 49 px slot cubes (13 mm),
+`.battle-qb-group` trays with 8 px gaps, items/error/plan popups float above
+the dock. `.battle-side` is absolute top-right (300 px, translucent panels,
+pointer-events none on the column / auto on panels). `.battle-map-view` height
+froze at `calc(940px * var(--map-height-ratio))` — a fixed reference instead
+of the viewport, so hexes stopped growing with the window (the dock overlay
+had freed the full screen height and the old `100% * ratio` scaled the board
+up). The max-height:760px media no longer hides the quickbar.
+
+v1.97.2: the missed point 3 fix — `.battle-layout` was still a
+`1fr 320px` grid, so the absolute side overlays floated over a reserved
+(right, empty) column and the field did not span the screen. Now
+`grid-template-columns: minmax(0, 1fr); gap: 0` (specificity beats the later
+plain-class rules), the side cards hang over the field and the battlefield
+is truly full-screen.
+
+v1.97.2: right side has NO panels at all (TZ style) — lists sit directly on
+the field, rows flush (margin 0, gap 0), character card transparent with only
+vitals + buttons.
+
+v1.97.3: participant rows pin `flex: 0 0 auto`, no border/background (the old
+`flex: 1 1 220px` from style.css stretched one row into a giant empty frame).
+Board height `max(100%, min(100%,940px)*ratio)` — short maps fill the screen.
+Sprites pixelated.
+
+v1.97.5: board height = calc(100% * --map-height-ratio); the 940px baseline
+and max() trick are gone (ratio carries the real pixel height from hex-render).

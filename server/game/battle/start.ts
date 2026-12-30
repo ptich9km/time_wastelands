@@ -105,6 +105,63 @@ const OBSTACLE_TYPES: Array<Omit<Obstacle, 'hex'>> = [
   { type: 'bush', blocksLos: false, blocksMove: false, blocksMelee: false, blocksProjectile: false, image: '/assets/obstacles/spore_tree.png' },
 ];
 
+// v1.97.1: image variants per obstacle type. Every placed obstacle picks one
+// at random, so a crate field mixes closed/open/stacked crates and a wall
+// line mixes slab/brick/steel segments instead of one cloned sprite.
+const OBSTACLE_VARIANTS: Record<string, string[]> = {
+  wall: [
+    '/assets/obstacles/wall_slab.png',
+    '/assets/obstacles/wall_brick.png',
+    '/assets/obstacles/wall_steel.png',
+    '/assets/obstacles/wall_ruined.png',
+    '/assets/obstacles/wall_concrete_seg.png',
+    '/assets/obstacles/wall_fence_steel.png',
+    '/assets/obstacles/wall_fence_scrap.png',
+  ],
+  crate: [
+    '/assets/obstacles/crate_wood.png',
+    '/assets/obstacles/crate_closed.png',
+    '/assets/obstacles/crate_open.png',
+    '/assets/obstacles/crate_stack.png',
+    '/assets/obstacles/crate_barricade.png',
+    '/assets/obstacles/crate_metal.png',
+    '/assets/obstacles/supply_box.png',
+    '/assets/obstacles/supply_crate.png',
+    '/assets/obstacles/ammo_box.png',
+    '/assets/obstacles/oil_barrel.png',
+    '/assets/obstacles/barrel_pair.png',
+  ],
+  rock: [
+    '/assets/obstacles/boulder.png',
+    '/assets/obstacles/rubble.png',
+    '/assets/obstacles/concrete_rubble.png',
+  ],
+  barricade: [
+    '/assets/obstacles/palisade.png',
+    '/assets/obstacles/sandbag_stack.png',
+    '/assets/obstacles/sandbag_stack2.png',
+    '/assets/obstacles/concrete_barrier.png',
+    '/assets/obstacles/barrel_stack.png',
+    '/assets/obstacles/tire_stack.png',
+  ],
+  tree: [
+    '/assets/obstacles/dead_pine.png',
+    '/assets/obstacles/leaning_trunk.png',
+    '/assets/obstacles/charred_trunk.png',
+  ],
+  bush: [
+    // v1.97.4: mushrooms/fungus only. dense_conifer here made real tree
+    // obstacles and bushes look alike ("firs the size of mushrooms").
+    '/assets/obstacles/spore_tree.png',
+  ],
+};
+
+function obstacleImage(type: string | undefined, fallback?: string): string {
+  const variants = OBSTACLE_VARIANTS[type ?? ''];
+  if (!variants || variants.length === 0) return fallback ?? '/assets/obstacles/rubble.png';
+  return variants[Math.floor(Math.random() * variants.length)];
+}
+
 function hexKey(h: HexCoord): string {
   return `${h.q},${h.r}`;
 }
@@ -265,7 +322,7 @@ function rollArenaObstacles(spawns: HexCoord[]): Obstacle[] {
     if (used.has(key)) continue;
     used.add(key);
     const cfg = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
-    obstacles.push({ hex, ...cfg });
+    obstacles.push({ hex, ...cfg, image: obstacleImage(cfg.type ?? "", cfg.image) });
   }
   return obstacles;
 }
@@ -324,10 +381,19 @@ function rollFieldObstacles(
       }
     }
     if (cells.length === 0) continue;
+    // v1.97.1: one archetype per cluster — a crate pile, a wall line, a rock
+    // fall. A single random type per cell read as noise; a coherent cluster
+    // reads as a scene (the player asked for piles/barricades, not confetti).
+    const archetype = pool[Math.floor(Math.random() * pool.length)];
+    // One sprite per cluster, not per cell: a mixed pile still reads as noise.
+    // (v1.97.4 rotate/scale composition reverted: rotation flattened the
+    // isometric wall/fence sprites onto the ground.)
+    const clusterImage = obstacleImage(archetype.type ?? "", archetype.image);
     clusters.push(
       cells.map((hex) => ({
         hex,
-        ...pool[Math.floor(Math.random() * pool.length)],
+        ...archetype,
+        image: clusterImage,
       })),
     );
   }

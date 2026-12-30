@@ -23,7 +23,7 @@ describe('v0.79 battle viewport layout', () => {
     );
     expect(CSS).toContain('overflow-x: scroll;');
     expect(CSS).toContain('overflow-y: auto;');
-    expect(RENDER).toContain("view.style.setProperty('--map-height-ratio'");
+    expect(RENDER).toContain("--map-height-ratio");
     expect(CSS).toContain('body:has(.battle-screen) {');
     expect(CSS).toContain('overflow: hidden;');
   });
@@ -110,7 +110,8 @@ describe('v0.85 no field shake and no in-flow overlay resizes', () => {
     expect(CSS).toMatch(
       /body:has\(\.battle-screen\) \.battle-btn-cost \{[\s\S]*?min-width: 26px;/,
     );
-    expect(source).toContain('class="battle-btn-label"');
+    // v1.97: the dock labels carry the tactical label span now.
+    expect(source).toContain('battle-btn-label');
     expect(source).not.toContain('btn.textContent = ui.tactical');
     expect(source).toContain('await Promise.all([loadWeaponBurst(), loadAbilities()]);');
   });
