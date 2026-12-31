@@ -43,3 +43,9 @@ flusher); rockets keep the projectile path check.
 v1.99.6: elite kill XP multiplier fallback fixed from 1 to 2 (matching
 EliteConfigSchema defaults and applyElite) — elites previously paid double
 HP but not double XP.
+
+v1.99.7: `move` and `movePath` share one case: per-step canMoveTo + stance
+cost + escape-zone reset. A walk stops when AP runs out (partial ok, min one
+step); an unreachable step rejects with no movement. Walks of 2+ hexes publish
+`participant.movePath` (start hex first, the mob-route convention) and bump
+`moveSeq`; single moves record no route.

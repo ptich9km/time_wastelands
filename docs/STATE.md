@@ -1002,3 +1002,16 @@ Runtime: Node 22.x (`.nvmrc` + `engines`). Системный Node 20 не гр�
 - Тесты: tests/v100-elite-zones.test.ts (8 пинов); stage-c3 65 локаций,
   stage-c5 1305 предметов. Гейт: tsc/build/validate-data/i18n 8762 ✅,
   vitest 282/2466 ✅.
+
+Обновление 31.12 вечер (v1.99.7, не закоммичено — ждёт проверки игрока):
+
+- **Батчинг многошагового хода**: новый экшен `movePath` (1..32 соседних
+  hex) — весь переход одним WS-запросом вместо шага за запрос. Общий case с
+  `move` в engine: per-step canMoveTo/стоимость/escape-сброс, частичная
+  ходьба при нехватке AP, отказ без движения на недостижимом шаге. Маршрут
+  2+ hex публикуется в participant.movePath + moveSeq (конвенция мобов),
+  клиент проигрывает tween по точкам с walk-клипом (scheduleWalkReset).
+  Тактический план считает movePath как шаги × стоимость move.
+- Тесты: tests/v1997-move-batch.test.ts (6 пинов) + client-attack-ux/
+  client-player-sprites. Гейт: tsc/build/validate-data/i18n ✅,
+  vitest 283/2474 ✅.

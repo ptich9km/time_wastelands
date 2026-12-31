@@ -527,3 +527,58 @@ describe('human NPC battle sprites', () => {
     root.remove();
   });
 });
+
+describe('v1.99.7: player batch-walk route', () => {
+  const basePlayer = {
+    id: 'player',
+    kind: 'player',
+    hp: 50,
+    hpMax: 50,
+    ap: 15,
+    apMax: 15,
+    hex: { q: 2, r: 1 },
+    facing: 0,
+    position: 'stand',
+    gender: 'male',
+  };
+  const path = [{ q: 2, r: 1 }, { q: 1, r: 1 }, { q: 0, r: 1 }];
+
+  function mountWithRoute() {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const view = hexRender(root, {
+      map: { width: 4, height: 3, obstacles: [] },
+      participants: [{ ...basePlayer }],
+      seed: 'player-route-test',
+    });
+    return { root, view };
+  }
+
+  it('replays a fresh movePath route with walk frames instead of snapping', () => {
+    const raf = vi.fn(() => 1);
+    vi.stubGlobal('requestAnimationFrame', raf);
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    vi.stubGlobal('setTimeout', vi.fn(() => 1));
+
+    const { root, view } = mountWithRoute();
+    view.update({
+      participants: [
+        { ...basePlayer, hex: { q: 0, r: 1 }, moveSeq: 1, movePath: path },
+      ],
+    });
+
+    const group = root.querySelector('.participant.player');
+    const start = screenPoint({ q: 2, r: 1 }, 28);
+    // The route tween starts at the first route point, not at the destination.
+    expect(group.getAttribute('transform')).toBe(`translate(${start.x},${start.y})`);
+    expect(raf).toHaveBeenCalled();
+    // The walk clip is armed on the anim controller until the tween ends.
+    // Walk clip armed (a leftover anim tick may already have advanced it).
+    expect(group.querySelector('.player-sprite').getAttribute('href'))
+      .toMatch(/^\/assets\/player\/player_walk_\d+\.png$/);
+
+    view.destroy();
+    root.remove();
+    vi.unstubAllGlobals();
+  });
+});

@@ -31,3 +31,5 @@ Key exports (all `z.infer` types unless noted):
 Gotcha: all stats are >= 0 (players may have per/intel 0); mobs are validated >= 1
 in mobs.json. The `ammoStart` snapshot is what post-battle ammo settlement
 deducts from — never regenerate it mid-battle.
+
+v1.99.7: `movePath` cap raised 16 -> 32 so a player batch walk fits.

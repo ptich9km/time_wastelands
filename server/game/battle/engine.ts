@@ -1040,35 +1040,61 @@ export function applyAction(params: {
   };
 
   switch (action.type) {
-    case 'move': {
-      const check = canMoveTo({
-        from: player.hex,
-        to: action.to,
-        obstacles: next.map.obstacles,
-        occupiedHexes: next.participants
+    case 'move':
+    case 'movePath': {
+      // v1.99.7: movePath applies a whole walk in one action — the same
+      // per-step rules as move (adjacency, obstacles, occupancy, stance
+      // cost, escape-zone reset), AP charged per step. The walk stops when
+      // the AP pool runs out; an unreachable step rejects the action.
+      const steps = action.type === 'move' ? [action.to] : action.path;
+      const startHex = player.hex;
+      const occupiedHexes = () =>
+        next.participants
           .filter((p) => p.id !== player.id && p.hp > 0)
-          .map((p) => p.hex),
-        mapWidth: next.map.width,
-        mapHeight: next.map.height,
-      });
-      if (!check.ok) return { ok: false, error: check.reason };
-      const baseCost =
-        player.position === 'run'
-          ? config.apCosts.moveRun
-          : player.position === 'crouch'
-            ? config.apCosts.moveCrouch
-            : config.apCosts.moveStand;
-      const cost = movementCost(player, baseCost);
-      if (player.ap < cost) return { ok: false, error: 'not_enough_ap' };
-      const facing = facingToward(player.hex, action.to);
-      player.ap -= cost;
-      player.hex = { ...action.to };
-      if (facing !== null) player.facing = facing;
-      // v1.89: stepping out of the escape zone resets the escape counter.
-      if (isPlayerControlled(player) && !inEscapeZone(player.hex)) {
-        player.escapeProgress = 0;
+          .map((p) => p.hex);
+      const walked: HexCoord[] = [];
+      for (const step of steps) {
+        const check = canMoveTo({
+          from: player.hex,
+          to: step,
+          obstacles: next.map.obstacles,
+          occupiedHexes: occupiedHexes(),
+          mapWidth: next.map.width,
+          mapHeight: next.map.height,
+        });
+        if (!check.ok) return { ok: false, error: check.reason };
+        const baseCost =
+          player.position === 'run'
+            ? config.apCosts.moveRun
+            : player.position === 'crouch'
+              ? config.apCosts.moveCrouch
+              : config.apCosts.moveStand;
+        const cost = movementCost(player, baseCost);
+        if (player.ap < cost) break;
+        const facing = facingToward(player.hex, step);
+        player.ap -= cost;
+        player.hex = { ...step };
+        if (facing !== null) player.facing = facing;
+        // v1.89: stepping out of the escape zone resets the escape counter.
+        if (isPlayerControlled(player) && !inEscapeZone(player.hex)) {
+          player.escapeProgress = 0;
+        }
+        walked.push({ ...step });
       }
-      push('info', t('battle.log.move', lang, { q: action.to.q, r: action.to.r }));
+      if (walked.length === 0) {
+        // Either the very first step was unaffordable or (single move) the
+        // cost check broke out of the loop before moving.
+        return { ok: false, error: 'not_enough_ap' };
+      }
+      if (walked.length > 1) {
+        // v1.99.7: publish the route so clients replay the multi-hex walk
+        // (the moveSeq guard consumes it once, like mob routes). The first
+        // point is the start hex — the convention animateMobPath expects.
+        player.movePath = [{ ...startHex }, ...walked];
+        player.moveSeq = (player.moveSeq ?? 0) + 1;
+      }
+      const last = walked[walked.length - 1];
+      push('info', t('battle.log.move', lang, { q: last.q, r: last.r }));
       break;
     }
 

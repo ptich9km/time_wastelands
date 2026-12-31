@@ -3184,6 +3184,12 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         const key = position === 'run' ? 'moveRun' : position === 'crouch' ? 'moveCrouch' : 'moveStand';
         return apCostOf(state, key, 4);
       }
+      // v1.99.7: a planned batch walk costs per remaining step.
+      case 'movePath': {
+        const position = playerOf(state)?.position ?? 'stand';
+        const key = position === 'run' ? 'moveRun' : position === 'crouch' ? 'moveCrouch' : 'moveStand';
+        return apCostOf(state, key, 4) * action.path.length;
+      }
       case 'shoot':
         return shootApOf(state, category);
       case 'useAbility': {
@@ -3217,6 +3223,9 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     const state = ui.state;
     switch (action.type) {
       case 'move':
+        return t('ui.battle.plan.move');
+      // v1.99.7: a planned batch walk shows as one move entry.
+      case 'movePath':
         return t('ui.battle.plan.move');
       case 'shoot': {
         if (action.to && !action.targetId) {
@@ -3541,13 +3550,15 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         showError('not_reachable');
         return;
       }
+      // v1.99.7: the whole walk goes as one movePath action — one round trip
+      // instead of one per hex; the server charges AP per step and stops
+      // when the pool runs out.
       clearMode();
-      for (const step of path) {
-        const ok = await doAction({ type: 'move', to: step });
-        if (!ok) break;
-        // Let the token tween and walk clip finish before the next step.
-        await sleep(PLAYER_MOVE_MS);
-      }
+      const ok = await doAction({ type: 'movePath', path });
+      if (!ok) return;
+      // Hold input while the route tween replays so the token cannot be
+      // reordered mid-stride; no redraw here (it would snap the walk).
+      if (path.length > 1) await sleep(path.length * PLAYER_MOVE_MS);
       ui.mapView?.resetPlayerClip();
     } finally {
       ui.busy = false;

@@ -1322,6 +1322,27 @@ export function hexRender(container, params) {
     applyPlayerFrame(id);
   }
 
+  // v1.99.7: walk clips started by a batch route fall back to the stance base
+  // when the route tween finishes, even if no further redraw arrives.
+  /** @type {Map<string, number>} */
+  const walkResetTimers = new Map();
+
+  /**
+   * @param {string} id
+   * @param {number} durationMs
+   */
+  function scheduleWalkReset(id, durationMs) {
+    const prior = walkResetTimers.get(id);
+    if (prior) clearTimeout(prior);
+    walkResetTimers.set(
+      id,
+      setTimeout(() => {
+        walkResetTimers.delete(id);
+        resetPlayerClip(id);
+      }, durationMs + 50),
+    );
+  }
+
   function animTick() {
     const now = Date.now();
     const elapsed = animLast ? now - animLast : ANIM_TICK_MS;
@@ -1643,12 +1664,12 @@ export function hexRender(container, params) {
       appendDecalMark(decalLayer, mark.hex, mark.kind);
     }
 
-    // v0.5: a fresh enemy-turn route is consumed once via moveSeq. The first
-    // draw after a reconnect seeds the counters without replaying old moves.
+    // v0.5: a fresh route is consumed once via moveSeq. The first draw after
+    // a reconnect seeds the counters without replaying old moves.
+    // v1.99.7: player routes (batch walk) use the same guard as mob routes.
     /** @type {Map<string, Array<{q: number, r: number}>>} */
     const freshMoves = new Map();
     for (const p of participants) {
-      if (p.kind !== 'mob') continue;
       const seq = p.moveSeq ?? 0;
       const previous = lastMobSeq.get(p.id) ?? 0;
       if (
@@ -2005,8 +2026,22 @@ export function hexRender(container, params) {
           ? previousHex
           : null;
         lastPlayerHexById.set(p.id, { q: p.hex.q, r: p.hex.r });
-        if (movedFrom) {
+        const route = freshMoves.get(p.id) ?? null;
+        if (movedFrom && !route) {
           animateTokenMove(g, pixelOf(movedFrom, hexSize), center, PLAYER_MOVE_MS);
+        }
+        if (route && route.length > 1) {
+          // v1.99.7: batch walk — the anim controller supplies walk frames
+          // while a plain transform tween replays the server route; the clip
+          // falls back to the stance base after arrival.
+          anim.clip = 'walk';
+          anim.frame = 0;
+          anim.accum = 0;
+          // applyPlayerFrame queries the DOM, but the token group is not
+          // attached to the svg yet at this point — set the frame directly.
+          image.setAttribute('href', playerFrameUrl(anim.clip, anim.frame, anim.dir));
+          scheduleWalkReset(p.id, (route.length - 1) * PLAYER_MOVE_MS);
+          animateMobPath(g, route, hexSize, PLAYER_MOVE_MS);
         }
       } else if (boss) {
         // v0.7: boss check runs before the isHuman branch — bandit_leader has
@@ -2209,7 +2244,7 @@ export function hexRender(container, params) {
           durationMs: Math.max(PLAYER_MOVE_MS, (movePath.length - 1) * PLAYER_MOVE_MS),
         });
       }
-      if (p.isHuman && !mobAnimation && movePath) {
+      if (p.isHuman && p.kind !== 'player' && !mobAnimation && movePath) {
         animateNpcPath(
           g,
           movePath,

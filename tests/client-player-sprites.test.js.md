@@ -15,3 +15,6 @@ skins and movement.
 
 Gotchas: fs-loaded atlases, `hexRender` SVG assertions; the
 player-vs-patrol branch in sprite resolution is a deliberate standing rule.
+
+v1.99.7: a player participant with a fresh moveSeq/movePath replays the route
+(token at the route start, walk clip armed) instead of snapping.

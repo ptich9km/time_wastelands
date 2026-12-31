@@ -8,6 +8,12 @@ export type Zone = z.infer<typeof ZoneSchema>;
 
 export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('move'), to: HexCoordSchema }),
+  // v1.99.7: a whole walk in one action — adjacent steps applied in order,
+  // AP charged per step, the walk stops when the AP pool runs out.
+  z.object({
+    type: z.literal('movePath'),
+    path: z.array(HexCoordSchema).min(1).max(32),
+  }),
   z.object({
     type: z.literal('throw'),
     itemId: z.string().min(1),

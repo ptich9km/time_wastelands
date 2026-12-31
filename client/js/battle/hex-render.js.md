@@ -74,3 +74,10 @@ toggles `dim`/`reachable` classes on `polyByKey` polygons in place
 reach classes from an explicit highlight (move mode owns the classes then).
 Never call a full `draw()` for shading: a rebuild mid-walk consumes mob
 moveSeq paths and snaps tokens to their destination hex.
+
+v1.99.7: freshMoves (moveSeq guard) covers players too. A player route of 2+
+hexes arms the walk clip on the anim controller and replays the route with a
+plain transform tween (animateMobPath), replacing the per-hex lastPlayerHex
+tween; scheduleWalkReset falls back to the stance base after the route
+duration. The npc animateNpcPath branch excludes kind 'player' — the local
+player token keeps its anim-controller frames.

@@ -187,7 +187,41 @@ describe('battle attack UX', () => {
     await new Promise((resolve) => setTimeout(resolve, 350));
 
     expect(api.getBattleHighlight).toHaveBeenCalledWith('battle-1', 'move');
-    expect(mocks.sent).toContainEqual({ type: 'move', to: { q: 1, r: 0 } });
+    // v1.99.7: even a one-hex walk goes as a single movePath action.
+    expect(mocks.sent).toContainEqual({ type: 'movePath', path: [{ q: 1, r: 0 }] });
+  });
+
+  it('v1.99.7: a multi-hex click sends one batched movePath action', async () => {
+    const api = await import('../client/js/api.js');
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    const initial = makeState(21, 20);
+    initial.participants[0].hex = { q: 0, r: 0 };
+    initial.participants[1].hex = { q: 2, r: 2 };
+    const moved = JSON.parse(JSON.stringify(initial));
+    moved.participants[0].hex = { q: 2, r: 0 };
+    moved.participants[0].moveSeq = 1;
+    mocks.initialState = initial;
+    mocks.responses.push(moved);
+    api.getBattleHighlight.mockResolvedValueOnce({
+      status: 200,
+      data: { reachable: ['1,0', '2,0'] },
+    });
+    api.getBattleHighlight.mockResolvedValueOnce({
+      status: 200,
+      data: { reachable: ['1,0', '2,0'] },
+    });
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    mocks.hex.onHexClick({ q: 2, r: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 800));
+
+    // Exactly one WS action for the whole walk — no per-step round trips.
+    expect(mocks.sent).toEqual([{ type: 'movePath', path: [{ q: 1, r: 0 }, { q: 2, r: 0 }] }]);
   });
 
   it('renders the L0 compositing layers and picks the biome', async () => {
@@ -259,7 +293,7 @@ describe('battle attack UX', () => {
     mocks.hex.onHexClick({ q: 0, r: 1 });
     await new Promise((resolve) => setTimeout(resolve, 350));
 
-    expect(mocks.sent).toContainEqual({ type: 'move', to: { q: 0, r: 1 } });
+    expect(mocks.sent).toContainEqual({ type: 'movePath', path: [{ q: 0, r: 1 }] });
   });
 
   it('leaves shoot mode after closing the zone picker so clicks move again', async () => {
@@ -293,7 +327,7 @@ describe('battle attack UX', () => {
     mocks.responses.push(moved);
     mocks.hex.onHexClick({ q: 0, r: 1 });
     await new Promise((resolve) => setTimeout(resolve, 350));
-    expect(mocks.sent).toContainEqual({ type: 'move', to: { q: 0, r: 1 } });
+    expect(mocks.sent).toContainEqual({ type: 'movePath', path: [{ q: 0, r: 1 }] });
   });
 
   it('opens a crate on an adjacent hex instead of moving onto it', async () => {

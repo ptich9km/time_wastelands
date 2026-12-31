@@ -40,3 +40,6 @@ v1.97 updates: 7 dynamic + 13 static (`battle-qb-slot`) dock slots instead of
 the old 3 command groups; abilities arm directly from quick slot 4 (no picker
 panel); the participants panel is always visible and the log opens via
 `[data-log-toggle]`; the dock replaced `.battle-actions` in `battle-main`.
+
+v1.99.7: move clicks pin `{ type: 'movePath', path }` (single WS action per
+walk), plus a multi-hex test asserting exactly one batched action.

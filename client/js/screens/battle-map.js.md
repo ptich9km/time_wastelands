@@ -110,3 +110,8 @@ fresh log entries whose meta carries `itemId` + numeric `qty` (crate_opened,
 forage_gathered — the barrier throw has itemId but no qty, so it never floats).
 The handler shows a gold `loot-label` float (`+qty× item`) over the looter's
 hex with the sale jingle, matching how damage numbers read.
+
+v1.99.7: moveToHex sends one `movePath` action (whole BFS path) instead of a
+doAction per hex; input stays busy for path.length * PLAYER_MOVE_MS so the
+token cannot be reordered mid-tween. Tactical plan cost/label treat movePath
+as steps x move cost.

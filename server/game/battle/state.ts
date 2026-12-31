@@ -318,7 +318,7 @@ export const ParticipantSchema = z.object({
   // v0.5: the last enemy-turn route (start hex first) so the client can draw
   // the trail an NPC took. `moveSeq` increments once per moving turn and lets
   // the client consume the trail exactly once.
-  movePath: z.array(HexCoordSchema).max(16).optional(),
+  movePath: z.array(HexCoordSchema).max(32).optional(),
   moveSeq: z.number().int().min(0).optional(),
 });
 export type Participant = z.infer<typeof ParticipantSchema>;

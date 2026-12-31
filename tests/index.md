@@ -39,7 +39,7 @@ Companion docs for this directory:
 - `client-music.test.js.md` — soundtrack: 15 OGG assets, weighted shuffle bag 20/10, persistence across reloads, toggle placement.
 - `client-nearby-invite.test.js.md` — right-click party invite on LAN players, AI/NPC rows excluded, trade option in the menu.
 - `client-perks-art.test.js.md` — perk board art: five backdrops, fifteen 64x64 tiles, dimmed/taken CSS states.
-- `client-player-sprites.test.js.md` — player animation atlases, armor tiers, faction skins for patrols only, movement tween start hex.
+- `client-player-sprites.test.js.md` — player animation atlases, armor tiers, faction skins for patrols only, movement tween start hex, v1.99.7 batch-walk route replay with walk clip.
 - `client-player-trade.test.js.md` — shared trade window: live two-sided updates, side order, cancel, localized errors.
 - `client-portrait-crop.test.js.md` — pure crop math: viewport coverage, centering, offset clamping.
 - `client-portraits.test.js.md` — portrait agreement: client/server ids, 128x128 sprites, names in both dictionaries.
@@ -227,6 +227,7 @@ Companion docs for this directory:
 - `v098-lab-blueprints.test.ts.md` — Integral Institute lab blueprints: data pairing, removal from other sources, circle rep/token purchase.
 - `v099-audit-fixes.test.ts.md` — a batch of audit fixes: blueprint pricing, blueprint payload, no scroll drops, dismantle vendor value.
 - `v099-combat-classes.test.ts.md` — combat classes: damage types, armor resistances (DR/ER/RR) and weapon families in the engine.
+- `v100-elite-zones.test.ts.md` — v1.99.6 elite group zones: zone/sector pins, forced elite spawns without golden rolls, radium drop only for elite kills in elite zones, radium in all 13 lab energy recipes.
 - `v100-guild-membership.test.ts.md` — interest-circle (guild) membership separate from factions: fee-based joining, contract gating.
 - `v100-world-layout.test.ts.md` — the world map layout as data: city hub counts, capitals at edges, ring positions preserved.
 - `v101-standing.test.ts.md` — the X4-style logarithmic standing curve and migration of inflated old saves.
@@ -273,6 +274,7 @@ Companion docs for this directory:
 - `v190-death-drop.test.ts.md` — death drops on defeat: the unequipped backpack is lost, the weapon survives or drops on the 10% roll.
 - `v191-chat.test.ts.md` — the chat system over the player websocket: send/read/listen, channel validation, rate limiting.
 - `v192-bot-chatter.test.ts.md` — AI bot ambient chatter: arrival announcements, periodic ambient lines, threat lines.
+- `v1997-move-batch.test.ts.md` — v1.99.7 batched walk: `movePath` applies the whole route (per-step AP, partial walk on exhaustion), rejections leave the player unmoved, single `move` records no route.
 - `v199-blueprint-index.test.ts.md` — API `GET /api/craft/blueprints`: every recipe lists output (nameKey, type, weaponCategory), level/profession gate and inputs, for scroll tooltips.
 - `v199-craft-xp.test.ts.md` — craft XP: 60 per recipe level per item, batches, level-up crossing, timed jobs pay at claim, no-deps callers unchanged, kill-XP clamp 0.5/1.2.
 - `v199-home-respawn.test.ts.md` — defeat respawn: settled home city wins, world start is the fallback.

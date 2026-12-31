@@ -20,3 +20,7 @@ before the engine sees anything.
 
 The engine (`applyAction`) returns this result; `service.ts` persists state,
 grants loot and increments skills based on it.
+
+v1.99.7: `movePath` action — an array of 1..32 adjacent hexes applied as one
+walk (per-step AP, stops on AP exhaustion). Accepted by the WS action handler
+and inside tactical plans automatically via ActionSchema.
