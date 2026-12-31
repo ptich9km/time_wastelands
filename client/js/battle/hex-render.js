@@ -1672,9 +1672,9 @@ export function hexRender(container, params) {
       if (!obstacle.image) continue;
       const center = centerByKey.get(key);
       if (!center) continue;
-      // bush/spore mushroom blocks nothing -> boot-high prop; a fir is ~2
-      // human heights (a human is 2.2 hexes).
-      const size = hexSize * (obstacle.type === 'tree' ? 4.4 : TALL_OBSTACLES.has(obstacle.type) ? 2.2 : obstacle.type === 'bush' ? 1.0 : 1.4);
+      // v1.99.2: decorative props slightly smaller (bush 0.85, low 1.3) so
+      // they stay scenery; a fir is ~2 human heights (a human is 2.2 hexes).
+      const size = hexSize * (obstacle.type === 'tree' ? 4.4 : TALL_OBSTACLES.has(obstacle.type) ? 2.2 : obstacle.type === 'bush' ? 0.85 : 1.3);
       svg.append(
         svgSprite(
           [obstacle.image],
@@ -1738,9 +1738,9 @@ export function hexRender(container, params) {
       if (patch.gathered) continue;
       const key = hexKey(patch.hex);
       const center = centerByKey.get(key) ?? pixelOf(patch.hex, hexSize);
-      // v1.97.1: gatherable patches are boot-high props (~0.38 hex) — the
-      // sprite art fills its whole frame, so even half a hex read wall-high.
-      const size = hexSize * 0.38;
+      // v1.99.2: gatherable patches are slightly taller (~0.48 hex) so they
+      // read as clickable resources; the sprite art fills its whole frame.
+      const size = hexSize * 0.48;
       const g = svgEl('g', {
         class: 'battle-forage',
         'data-hex': key,

@@ -14,3 +14,12 @@ Crafting core (v0.2-C6a/v0.3): recipe lookup, possibility check, instant craft, 
 ## Gotchas
 - Character id from `activeCharacterId()`; output goes through `canFitEntries` before any item is consumed.
 - Craft output may never exceed input vendor value — pinned by `tests/v06-craft-arbitrage.test.ts` using `vendor.ts`.
+
+v1.99.1: crafting grants character XP. `CRAFT_XP_PER_LEVEL = 60` per recipe
+`requirements.level` per made item; `grantCraftXp` mirrors the quest/mission
+level-up loop (applyLevelUp + xpToNextLevel) and writes the row directly.
+Instant recipes pay in `craft()`; timed jobs pay in `claimCraft()` (an abandoned
+job never pays). Both results optionally carry `xpGained`/`levelUp`/`newLevel`;
+callers without `progression` deps (CraftProgressionDeps) keep the old shape —
+XP is skipped. The API route builds deps from gameData (levelTable, xpConfig,
+perk + profession bonuses) via `progressionDeps()`.

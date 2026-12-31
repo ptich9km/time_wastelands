@@ -10,6 +10,7 @@ vi.mock('../client/js/api.js', () => ({
   getDictionary: vi.fn(),
   getCharacter: vi.fn(),
   getInventory: vi.fn(),
+  getBlueprints: vi.fn(async () => ({ status: 200, data: { recipes: [] } })),
   getQuests: vi.fn(),
   unequipItem: vi.fn(),
   equipItem: vi.fn(),

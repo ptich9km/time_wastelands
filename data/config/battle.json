@@ -101,8 +101,8 @@
     "basePerLevel": 600,
     "perHpBase": 1,
     "levelDiffMod": 0.1,
-    "levelDiffClampMin": 0.1,
-    "levelDiffClampMax": 5
+    "levelDiffClampMin": 0.5,
+    "levelDiffClampMax": 1.2
   },
   "healLimit": {
     "startMult": 1.2,

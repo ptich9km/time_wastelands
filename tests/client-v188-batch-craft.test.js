@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   getCraft: vi.fn(),
   getCharacter: vi.fn(),
   getInventory: vi.fn(),
+  getBlueprints: vi.fn(async () => ({ status: 200, data: { recipes: [] } })),
   getLocation: vi.fn(),
   craftItem: vi.fn(),
   claimCraft: vi.fn(),
@@ -145,7 +146,7 @@ describe('v1.88 workbench batch crafting', () => {
     expect(card.querySelector('.craft-btn').textContent).toBe(t('ui.craft.button.craft'));
   });
 
-  it('shows the count on the button while typing and clamps absurd values', async () => {
+  it('keeps the button caption fixed while typing and clamps absurd values', async () => {
     mockCraft([FIBER]);
     const root = document.getElementById('root');
     renderCraft(root, { onBack: vi.fn() });
@@ -156,12 +157,15 @@ describe('v1.88 workbench batch crafting', () => {
 
     field.value = '25';
     field.dispatchEvent(new window.Event('input', { bubbles: true }));
-    expect(button.textContent).toBe(`${t('ui.craft.button.craft')} ×25`);
+    // v1.99.3: the caption no longer carries "×N" (it made the button jump
+    // in width after every craft); the input itself shows the batch.
+    expect(button.textContent).toBe(t('ui.craft.button.craft'));
+    expect(field.value).toBe('25');
 
     field.value = '99999';
     field.dispatchEvent(new window.Event('input', { bubbles: true }));
     expect(field.value).toBe('140');
-    expect(button.textContent).toBe(`${t('ui.craft.button.craft')} ×140`);
+    expect(button.textContent).toBe(t('ui.craft.button.craft'));
   });
 
   it('«макс» fills the whole pile and one click sends the batch', async () => {

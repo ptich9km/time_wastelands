@@ -895,3 +895,65 @@ describe('v1.07 robot laser telegraph and beam classification', () => {
     expect(effects.shots[1].to).toEqual({ q: 2, r: 2 });
   });
 });
+
+describe('crate/forage loot popup', () => {
+  it('shows a loot float from a fresh crate_opened log entry', () => {
+    const player = participant({
+      id: 'player',
+      kind: 'player',
+      refId: '1',
+      hp: 50,
+      hpMax: 50,
+      hex: { q: 3, r: 4 },
+    });
+    const effects = detectEffects(
+      { log: [], participants: [player] },
+      {
+        log: [
+          {
+            round: 1,
+            actor: 'player',
+            type: 'info',
+            text: 'Открыт ящик: аптечка ×1.',
+            meta: { crateId: 1, itemId: 'medkit', qty: 1 },
+            createdAt: new Date().toISOString(),
+          },
+        ],
+        participants: [player],
+      },
+    );
+    expect(effects.loot).toHaveLength(1);
+    expect(effects.loot[0].hex).toEqual({ q: 3, r: 4 });
+    expect(effects.loot[0].text).toContain('+1');
+    expect(effects.loot[0].text).toContain('item.medkit.name');
+  });
+
+  it('does not float loot for old entries or entries without qty', () => {
+    const player = participant({ id: 'player', kind: 'player', refId: '1', hex: { q: 0, r: 0 } });
+    const entry = {
+      round: 1,
+      actor: 'player',
+      type: 'info',
+      text: 'Открыт ящик.',
+      meta: { crateId: 1, itemId: 'medkit', qty: 2 },
+      createdAt: new Date().toISOString(),
+    };
+    // Both snapshots already contain the entry — not a fresh diff.
+    const effects = detectEffects(
+      { log: [entry], participants: [player] },
+      { log: [entry], participants: [player] },
+    );
+    expect(effects.loot).toHaveLength(0);
+    // A barrier throw carries itemId but no qty — no loot float.
+    const effects2 = detectEffects(
+      { log: [], participants: [player] },
+      {
+        log: [
+          { round: 1, actor: 'player', type: 'info', text: 'Барьер.', meta: { itemId: 'scrap_wall' }, createdAt: new Date().toISOString() },
+        ],
+        participants: [player],
+      },
+    );
+    expect(effects2.loot).toHaveLength(0);
+  });
+});

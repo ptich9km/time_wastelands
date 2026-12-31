@@ -12,6 +12,7 @@ import path from 'node:path';
 vi.mock('../client/js/api.js', () => ({
   getDictionary: vi.fn(),
   getInventory: vi.fn(),
+  getBlueprints: vi.fn(async () => ({ status: 200, data: { recipes: [] } })),
   equipItem: vi.fn(),
   unequipItem: vi.fn(),
   repairItem: vi.fn(),

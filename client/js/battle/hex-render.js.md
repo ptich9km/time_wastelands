@@ -40,7 +40,7 @@ job, which calls `hexRender()` on every WebSocket update.
 v1.97: forage patches render at 0.5 hex (boot-high props) instead of 0.82 —
 the old size read as wall-high obstacles.
 
-v1.97.1: forage patches shrank again to 0.38 hex — the sprite art fills its
+v1.99.2: forage patches grew to 0.48 hex (from the v1.97.1 0.38) — the sprite art fills its
 whole frame, so even 0.5 read wall-high. Obstacle sprites still draw at 1.2
 hex (walls/trees are meant to tower).
 
@@ -53,12 +53,13 @@ robots `1.1 * 3.4`, bosses `boss.scale * 2.6`, all anchored `y = -0.9*size`
 
 v1.97.3 review pass: token factors halved (player/NPC 2.2, mobs/robots x1.7,
 boss x1.4), anchor `y = hexSize*0.4 - size` puts feet on the hex. Obstacles:
-tall 2.2, low 1.4, bush (spore mushroom, blocks nothing) 1.0; one sprite per
+v1.99.2: tall 2.2, low 1.3, bush (spore mushroom, blocks nothing) 0.85;
+one sprite per
 cluster, bottom edge at hex bottom. Sprites render pixelated.
 
 v1.97.4 obstacles: per-cell `rotate` (deg, around the sprite ground point at
 hex bottom), `scale`, `flip` from the server are applied to obstacle sprites;
-tree = 4.4 hexes (~2 human heights), tall 2.2, low 1.4, bush 1.0.
+tree = 4.4 hexes (~2 human heights), tall 2.2, low 1.3, bush 0.85.
 
 v1.97.5: hex scale is computed from the window: screenHexSize =
 min(vw/(30*sqrt(3)), vh/30.5) — the biggest hex at which 30 columns fit the

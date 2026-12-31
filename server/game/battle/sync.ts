@@ -83,10 +83,17 @@ import { addHostHeat } from '../world/agent-heat';
 import { recordMetricEvent } from '../world/agent-metrics';
 import { resolveBountyKilled } from '../world/agent-bounty';
 import {
+  getHomeCityId,
   recordCityCrimeDefense,
   recordCityHostileAction,
   recordCityResourceLoss,
 } from '../world/city-prosperity';
+
+// v1.99.2: death respawns the player in the settled home city (Settle Here),
+// falling back to the world start city. Cities are safe zones by invariant.
+function deathRespawnLocation(db: Database.Database, characterId: number, world: WorldFile): string {
+  return getHomeCityId(db, characterId) ?? world.startLocationId;
+}
 
 // Re-exported for callers that only need the type.
 export interface LootReward {
@@ -907,7 +914,7 @@ function syncJoinedParticipant(
       id: character.id,
       hp_current: 1,
       money: Math.floor(character.money * 0.9),
-      location_id: world.startLocationId,
+      location_id: deathRespawnLocation(db, character.id, world),
       psi_current: participant.psi ?? character.psi_current,
       outlaw_until: null,
     });
@@ -1466,7 +1473,7 @@ function syncAfterBattleInternal(
         id: current.id,
         hp_current: 1,
         money: Math.floor(current.money * 0.9),
-        location_id: missionOffice ?? world.startLocationId,
+        location_id: missionOffice ?? deathRespawnLocation(db, current.id, world),
         psi_current: player?.psi ?? current.psi_current,
         outlaw_until: null,
       });

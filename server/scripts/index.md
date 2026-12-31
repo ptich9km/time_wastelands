@@ -8,4 +8,4 @@
 - sim-strategy.ts.md — long-horizon faction strategy board snapshots
 - sim.ts.md — battle simulation library and CLI (legal builds, fight runner)
 - validate-data.ts.md — npm run validate-data entry (boot pipeline check)
-- validate-i18n.ts.md — npm run validate-i18n entry (ru/en key parity)
+- validate-i18n.ts.md — npm run validate-i18n entry (ru/en key parity, rejects Cyrillic in en.json)

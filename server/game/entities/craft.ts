@@ -18,7 +18,100 @@ import type { WorldFile } from '../../schemas/world';
 import type { Item } from '../../schemas/items';
 import type { Quest } from '../../schemas/quests';
 import type { Character } from './character';
+import { applyLevelUp, xpToNextLevel } from '../battle/formulas';
+import type { LevelTable } from '../../schemas/level_table';
+import type { XpConfig } from '../../schemas/battle_config';
 import { activeCharacterId } from '../../db/context';
+
+// v1.99.1: crafting grants character XP. Arcade + light grind design: high-tier
+// recipes are a real XP source, so the level-15..22 wall is filled by an
+// activity, not by mob grinding alone. Rate: 60 XP per recipe level per made
+// item — a tier-1 craft is pocket change, a tier-22 scroll is ~1300 XP.
+export const CRAFT_XP_PER_LEVEL = 60;
+
+export interface XpGain {
+  xpGained: number;
+  levelUp: boolean;
+  newLevel?: number;
+}
+
+export interface CraftProgressionDeps {
+  levelTable: LevelTable;
+  xpConfig: XpConfig;
+  perkBonuses?: { maxHpFlat?: number; apFlat?: number };
+  professionBonuses?: { maxHpFlat?: number; apFlat?: number };
+}
+
+/**
+ * Grants XP for crafting (per made item) and applies level-ups in place.
+ * Mirrors the quest/mission level-up loop. Returns null when no progression
+ * deps are provided (tests) — XP is simply skipped then.
+ */
+function grantCraftXp(
+  db: Database.Database,
+  recipe: Recipe,
+  copies: number,
+  deps?: CraftProgressionDeps,
+): XpGain | null {
+  if (!deps) return null;
+  const xpGained = CRAFT_XP_PER_LEVEL * recipe.requirements.level * Math.max(1, copies);
+  const row = getCharacterRow(db);
+  if (!row) return null;
+  const current = row;
+  let newXp = current.xp + xpGained;
+  let levelable = {
+    str: current.str,
+    agi: current.agi,
+    int: current.int,
+    end: current.end,
+    per: current.per,
+    intel: current.intel,
+    hp: current.hp_current,
+    hpMax: current.hp_max,
+    apMax: current.ap_max,
+    level: current.level,
+    perkPoints: current.perk_points,
+    statPoints: current.stat_points,
+  };
+  const maxLevel = Math.max(...deps.levelTable.levels.map((level) => level.level));
+  while (
+    levelable.level < maxLevel &&
+    newXp >= xpToNextLevel({ level: levelable.level, config: deps.xpConfig, levelTable: deps.levelTable })
+  ) {
+    const need = xpToNextLevel({ level: levelable.level, config: deps.xpConfig, levelTable: deps.levelTable });
+    const up = applyLevelUp({
+      character: levelable,
+      newLevel: levelable.level + 1,
+      levelTable: deps.levelTable,
+      perkBonuses: deps.perkBonuses,
+      professionBonuses: deps.professionBonuses,
+    });
+    if (!up.leveled) break;
+    levelable = up.character;
+    newXp -= need;
+  }
+  updateCharacter(db, {
+    id: current.id,
+    xp: newXp,
+    level: levelable.level,
+    str: levelable.str,
+    agi: levelable.agi,
+    int: levelable.int,
+    end: levelable.end,
+    per: levelable.per,
+    intel: levelable.intel,
+    hp_current: levelable.hp,
+    hp_max: levelable.hpMax,
+    ap_max: levelable.apMax,
+    perk_points: levelable.perkPoints,
+    stat_points: levelable.statPoints,
+  });
+  return {
+    xpGained,
+    levelUp: levelable.level > current.level,
+    newLevel: levelable.level > current.level ? levelable.level : undefined,
+  };
+}
 import { incrementSkill, cookingSkillLevel, getSkill } from './skills';
 import { ensureCookingRecipes, isCookingRecipe, DEFAULT_COOKING_CONFIG } from './cooking';
 import type { SkillConfig } from '../../schemas/battle_config';
@@ -63,6 +156,10 @@ export type CraftResult =
       output: RecipeOutput;
       /** v1.88: how many times the recipe ran (1 without an explicit batch). */
       crafted: number;
+      /** v1.99.1: crafting grants XP (per recipe level per made item). */
+      xpGained?: number;
+      levelUp?: boolean;
+      newLevel?: number;
     }
   | {
       ok: true;
@@ -102,6 +199,10 @@ export type ClaimResult =
       inventory: InventoryRow[];
       output: RecipeOutput;
       jobId: number;
+      /** v1.99.1: XP paid at claim time (per recipe level). */
+      xpGained?: number;
+      levelUp?: boolean;
+      newLevel?: number;
     }
   | {
       ok: false;
@@ -357,6 +458,7 @@ export function craft(
     cookingConfig?: SkillConfig;
     skillGrowthMult?: number;
     qty?: number;
+    progression?: CraftProgressionDeps;
   } = {},
 ): CraftResult {
   const recipe = getRecipe(recipeId, recipes);
@@ -458,6 +560,10 @@ export function craft(
     }
     ensureCookingRecipes(db, recipes);
   }
+  // v1.99.1: instant craft XP — per item actually made. A timed job grants its
+  // XP at claim, so an abandoned job never pays.
+  const xp =
+    jobRow || !check.ok ? null : grantCraftXp(db, recipe, made, options.progression);
   const updated = getCharacterRow(db) ?? character;
   const inventory = getInventory(db);
   if (jobRow) {
@@ -470,6 +576,7 @@ export function craft(
     inventory,
     output: recipe.output,
     crafted: made,
+    ...(xp ? { xpGained: xp.xpGained, levelUp: xp.levelUp, newLevel: xp.newLevel } : {}),
   };
 }
 
@@ -484,6 +591,7 @@ export function claimCraft(
   items: Item[] = [],
   quests: Quest[] = [],
   cookingOptions?: { config?: SkillConfig; growthMult?: number },
+  progression?: CraftProgressionDeps,
 ): ClaimResult {
   const row = getActiveCraftJob(db);
   if (!row) return { ok: false, error: 'no_job' };
@@ -517,6 +625,8 @@ export function claimCraft(
     markCraftJobClaimed(db, row.id, new Date(now).toISOString());
   });
   apply();
+  // v1.99.1: timed craft pays its XP when the finished item is picked up.
+  const xp = grantCraftXp(db, recipe, 1, progression);
   if (isCookingRecipe(recipe)) {
     incrementSkill(
       db,
@@ -533,6 +643,7 @@ export function claimCraft(
     inventory: getInventory(db),
     output: row.output,
     jobId: row.id,
+    ...(xp ? { xpGained: xp.xpGained, levelUp: xp.levelUp, newLevel: xp.newLevel } : {}),
   };
 }
 

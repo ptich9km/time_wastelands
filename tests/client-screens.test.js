@@ -13,6 +13,7 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     ...actual,
     getDictionary: vi.fn(),
     getInventory: vi.fn(),
+  getBlueprints: vi.fn(async () => ({ status: 200, data: { recipes: [] } })),
     getQuests: vi.fn(),
     getPerks: vi.fn(),
     takePerk: vi.fn(),

@@ -1,6 +1,6 @@
 // Stage 4b: inventory screen — equipment slots, item grid, detail panel.
 
-import { getInventory, equipItem, unequipItem, repairItem, dropItem, discardBoundItem, dismantleItem, useItem } from '../api.js';
+import { getInventory, equipItem, unequipItem, repairItem, dropItem, discardBoundItem, dismantleItem, useItem, getBlueprints } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon, panelIcon } from '../icons.js';
 import {
@@ -492,6 +492,89 @@ function conditionLines(entry) {
 
 /** Rich hover card for an inventory cell; mirrors the doll slot tooltip. */
 /**
+ * v1.99.3: recipe-scroll blueprint index, fetched once and cached. Keyed by
+ * recipe id; tooltips read it synchronously, so a first hover before the
+ * fetch lands just shows the short form.
+ * @type {Map<string, {level: number, profession?: string, inputs: Array<{qty: number, nameKey: string}>, output: {itemId: string, qty: number, nameKey: string, type: string, weaponCategory?: string}}>}
+ */
+const blueprintIndex = new Map();
+/** @type {Promise<void> | null} */
+let blueprintFetch = null;
+/** Awaitable loader: tooltips are built synchronously from the cached index. */
+function ensureBlueprintsLoaded() {
+  if (!blueprintFetch) {
+    blueprintFetch = getBlueprints()
+      .then(({ status, data }) => {
+        if (status === 200 && data?.recipes) {
+          for (const recipe of data.recipes) blueprintIndex.set(recipe.recipeId, recipe);
+        }
+      })
+      .catch(() => {});
+  }
+  return blueprintFetch;
+}
+/** Sync probe used while building tooltip HTML. */
+function ensureBlueprints() {
+  ensureBlueprintsLoaded();
+}
+
+/**
+ * Blueprint block for a recipe scroll: what it produces, item class, the
+ * level/profession gate and the ingredient list.
+ * @param {any} item
+ * @returns {string[]}
+ */
+function blueprintLines(item) {
+  if (item.type !== 'recipe' || !item.recipeId) return [];
+  ensureBlueprints();
+  const recipe = blueprintIndex.get(item.recipeId);
+  if (!recipe) return [];
+  const lines = [];
+  lines.push(
+    `<div class="tooltip-line tooltip-blueprint-output">${escapeHtml(
+      t('ui.inventory.detail.blueprint_makes', {
+        name: t(recipe.output.nameKey),
+        qty: recipe.output.qty,
+      }),
+    )}</div>`,
+  );
+  const classKey = recipe.output.weaponCategory
+    ? `ui.skill.weapon_${recipe.output.weaponCategory}`
+    : `ui.item.class.${recipe.output.type}`;
+  const className = t(classKey);
+  if (className !== classKey) {
+    lines.push(
+      `<div class="tooltip-line">${escapeHtml(
+        t('ui.inventory.detail.blueprint_class', { type: className }),
+      )}</div>`,
+    );
+  }
+  lines.push(
+    `<div class="tooltip-line">${escapeHtml(
+      t('ui.item.level', { level: recipe.level }),
+    )}</div>`,
+  );
+  if (recipe.profession) {
+    lines.push(
+      `<div class="tooltip-line">${escapeHtml(
+        t('ui.inventory.detail.blueprint_profession', {
+          profession: t(`profession.${recipe.profession}.name`),
+        }),
+      )}</div>`,
+    );
+  }
+  const inputs = recipe.inputs
+    .map((input) => `${input.qty}× ${t(input.nameKey)}`)
+    .join(', ');
+  lines.push(
+    `<div class="tooltip-line tooltip-blueprint-inputs">${escapeHtml(
+      t('ui.inventory.detail.blueprint_inputs', { list: inputs }),
+    )}</div>`,
+  );
+  return lines;
+}
+
+/**
  * @param {InventoryEntry} entry
  * @param {InventoryState | null} state
  * @returns {string}
@@ -522,6 +605,8 @@ function itemTooltipHtml(entry, state) {
   if (item.descriptionKey) {
     parts.push(`<div class="tooltip-desc">${escapeHtml(t(item.descriptionKey))}</div>`);
   }
+  // v1.99.3: recipe scrolls explain themselves — output, class, gate, inputs.
+  parts.push(...blueprintLines(item));
   if (item.type === 'ammo') {
     parts.push(
       `<div class="tooltip-line">${escapeHtml(
@@ -1284,6 +1369,10 @@ function mountInventory(host, options, embedded) {
   }
 
   async function refresh() {
+    // v1.99.3-fix: the blueprint index must be loaded BEFORE the cards are
+    // built — tooltip HTML is generated once per card, so a lazy fetch that
+    // lands later never reaches the already-rendered tooltips.
+    await ensureBlueprintsLoaded();
     const { status, data } = await getInventory();
     if (status !== 200) {
       errorEl.textContent = t('ui.error.data');

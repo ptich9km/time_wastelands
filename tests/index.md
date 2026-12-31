@@ -273,3 +273,6 @@ Companion docs for this directory:
 - `v190-death-drop.test.ts.md` — death drops on defeat: the unequipped backpack is lost, the weapon survives or drops on the 10% roll.
 - `v191-chat.test.ts.md` — the chat system over the player websocket: send/read/listen, channel validation, rate limiting.
 - `v192-bot-chatter.test.ts.md` — AI bot ambient chatter: arrival announcements, periodic ambient lines, threat lines.
+- `v199-blueprint-index.test.ts.md` — API `GET /api/craft/blueprints`: every recipe lists output (nameKey, type, weaponCategory), level/profession gate and inputs, for scroll tooltips.
+- `v199-craft-xp.test.ts.md` — craft XP: 60 per recipe level per item, batches, level-up crossing, timed jobs pay at claim, no-deps callers unchanged, kill-XP clamp 0.5/1.2.
+- `v199-home-respawn.test.ts.md` — defeat respawn: settled home city wins, world start is the fallback.

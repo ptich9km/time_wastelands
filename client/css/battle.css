@@ -602,6 +602,8 @@ body:has(.battle-screen) .battle-map-svg {
 
 .damage-number { color: #ff4d4d; font-size: 17px; text-shadow: 0 1px 3px #000, 0 0 8px rgba(255, 40, 40, 0.45); }
 .miss-label { color: #9a9188; font-size: 13px; }
+/* v1.99.3: crate/forage loot popup — same float-up, gold like money chips. */
+.loot-label { color: #e6cf7a; font-size: 14px; font-weight: 700; text-shadow: 0 1px 3px #000, 0 0 8px rgba(230, 207, 122, 0.4); }
 .crit-label { color: var(--accent); font-size: 18px; }
 
 /* Participants and turn indicator. */

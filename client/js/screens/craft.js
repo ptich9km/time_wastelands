@@ -542,6 +542,27 @@ export function renderCraft(root, options = {}) {
   moneyEl.className = 'location-meta';
   moneyEl.title = t('ui.character.money_tooltip');
 
+  // v1.99.1: floating "+N XP" tick after a craft, mirroring the shop money
+  // chip — the player must see that the action paid experience.
+  /** @param {number} amount @param {{ levelUp?: boolean, newLevel?: number }} [info] */
+  function showXpTick(amount, info = {}) {
+    if (!amount) return;
+    const chip = document.createElement('span');
+    chip.className = 'craft-xp-delta';
+    chip.textContent = `+${amount} XP`;
+    moneyEl.append(' ', chip);
+    if (info.levelUp) {
+      const levelChip = document.createElement('span');
+      levelChip.className = 'craft-xp-delta craft-xp-levelup';
+      levelChip.textContent = t('ui.craft.xp_levelup', { level: info.newLevel ?? '' });
+      moneyEl.append(' ', levelChip);
+    }
+    window.setTimeout(() => chip.remove(), 2000);
+    moneyEl.querySelectorAll('.craft-xp-levelup').forEach((el) => {
+      window.setTimeout(() => el.remove(), 3500);
+    });
+  }
+
   const cityError = document.createElement('p');
   cityError.className = 'craft-error';
   cityError.hidden = true;
@@ -2152,6 +2173,7 @@ export function renderCraft(root, options = {}) {
       character = data.character ?? character;
       inventory = data.inventory ?? inventory;
       options.onCharacterUpdated?.(character);
+      showXpTick(data.xpGained ?? 0, { levelUp: data.levelUp, newLevel: data.newLevel });
       results.set(activeJob.recipeId, {
         ok: true,
         itemId: data.output?.itemId ?? activeJob.output.itemId,
@@ -2357,12 +2379,13 @@ export function renderCraft(root, options = {}) {
   }
 
   /**
-   * @param {number} wanted
+   * v1.99.3: no "×N" suffix — the qty input next to the button already shows
+   * the batch, and a changing caption made the button jump in width after
+   * every craft (the batch shrinks once the recipe list re-reads).
    * @returns {string}
    */
-  function craftLabel(wanted) {
-    const label = t('ui.craft.button.craft');
-    return wanted > 1 ? `${label} ×${wanted}` : label;
+  function craftLabel() {
+    return t('ui.craft.button.craft');
   }
 
   /**
@@ -2580,11 +2603,15 @@ export function renderCraft(root, options = {}) {
 
     const craftBtn = document.createElement('button');
     craftBtn.className = 'btn craft-btn';
-    craftBtn.textContent = craftLabel(wanted);
+    craftBtn.textContent = craftLabel();
     craftBtn.disabled = busy || !recipe.canCraft;
     if (!recipe.canCraft) craftBtn.title = craftErrorText(recipe);
     craftBtn.addEventListener('click', () => craft(recipe, wanted));
 
+    // v1.99.3: Craft first, qty input + «макс» beside it. When the last craft
+    // drops maxBatch to 1 the qty box disappears — the button must stay put,
+    // anchored as the first element of the row.
+    actions.append(craftBtn);
     if (maxBatch > 1) {
       const qtyBox = document.createElement('div');
       qtyBox.className = 'craft-qty-box';
@@ -2606,7 +2633,7 @@ export function renderCraft(root, options = {}) {
         const next = clampBatch(qtyInput.value, maxBatch);
         batchQty.set(recipe.recipeId, next);
         qtyInput.value = String(next);
-        craftBtn.textContent = craftLabel(next);
+        // caption stays fixed; the input shows the batch
       });
       const maxBtn = document.createElement('button');
       maxBtn.type = 'button';
@@ -2620,7 +2647,6 @@ export function renderCraft(root, options = {}) {
       qtyBox.append(qtyLabel, qtyInput, maxBtn);
       actions.append(qtyBox);
     }
-    actions.append(craftBtn);
 
     const result = results.get(recipe.recipeId);
     const resultEl = document.createElement('p');
@@ -2668,6 +2694,7 @@ export function renderCraft(root, options = {}) {
       character = data.character ?? character;
       inventory = data.inventory ?? inventory;
       options.onCharacterUpdated?.(character);
+      showXpTick(data.xpGained ?? 0, { levelUp: data.levelUp, newLevel: data.newLevel });
       if (data.mode === 'job') {
         activeJob = data.job ?? null;
         notice = t('ui.craft.job.started', { name: t(recipe.nameKey) });

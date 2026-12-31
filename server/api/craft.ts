@@ -6,6 +6,8 @@ import { getCharacter } from '../game/entities/character';
 import { getInventory } from '../db/inventory-repo';
 import { getKnownRecipeIds } from '../db/craft-repo';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
+import { getCharacterProfessionBonuses } from '../game/entities/profession';
+import type { CraftProgressionDeps } from '../game/entities/craft';
 import { cookingSummary, ensureCookingRecipes } from '../game/entities/cooking';
 import {
   canCraft,
@@ -75,6 +77,49 @@ function trainingCatalog(app: FastifyInstance): unknown[] {
 }
 
 export async function craftRoutes(app: FastifyInstance): Promise<void> {
+  // v1.99.1: crafting grants character XP; the level-up loop needs the same
+  // progression deps quests and missions use.
+  const progressionDeps = (): CraftProgressionDeps => ({
+    levelTable: app.gameData.levelTable,
+    xpConfig: app.gameData.battleConfig.xp,
+    perkBonuses: getCharacterPerkBonuses(app.db, app.gameData.perks?.perks ?? []),
+    professionBonuses: getCharacterProfessionBonuses(
+      app.db,
+      app.gameData.professions.professions,
+    ),
+  });
+
+  // v1.99.3: blueprint index for hover tooltips everywhere outside the
+  // workbench (recipe scrolls in the backpack, loot, shops). One small payload
+  // with i18n keys only — the client resolves names with its own dictionary.
+  app.get('/api/craft/blueprints', async () => {
+    const itemsById = new Map(app.gameData.items.items.map((item) => [item.id, item]));
+    return {
+      recipes: app.gameData.recipes.recipes.map((recipe) => {
+        const output = itemsById.get(recipe.output.itemId);
+        return {
+          recipeId: recipe.id,
+          level: recipe.requirements.level ?? 1,
+          profession: recipe.requirements.profession,
+          inputs: recipe.inputs.map((input) => {
+            const inputItem = itemsById.get(input.itemId);
+            return {
+              qty: input.qty,
+              nameKey: inputItem?.nameKey ?? `item.${input.itemId}.name`,
+            };
+          }),
+          output: {
+            itemId: recipe.output.itemId,
+            qty: recipe.output.qty,
+            nameKey: output?.nameKey ?? `item.${recipe.output.itemId}.name`,
+            type: output?.type ?? 'misc',
+            weaponCategory: (output as { weaponCategory?: string } | undefined)?.weaponCategory,
+          },
+        };
+      }),
+    };
+  });
+
   app.get('/api/craft', async (_req, reply) => {
     const character = getCharacter(app.db);
     if (!character) {
@@ -177,6 +222,7 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
       cookingConfig: app.gameData.battleConfig?.skills?.cooking,
       skillGrowthMult: growthMult,
       qty,
+      progression: progressionDeps(),
     });
     if (!result.ok) {
       return reply.status(400).send({
@@ -189,7 +235,14 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
       character: result.character,
       inventory: result.inventory,
       ...(result.mode === 'instant'
-        ? { output: result.output, crafted: result.crafted, requested: qty }
+        ? {
+            output: result.output,
+            crafted: result.crafted,
+            requested: qty,
+            ...(result.xpGained !== undefined
+              ? { xpGained: result.xpGained, levelUp: result.levelUp, newLevel: result.newLevel }
+              : {}),
+          }
         : { job: result.job, crafted: 1, requested: qty }),
     };
   });
@@ -210,6 +263,7 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
       app.gameData.items.items,
       app.gameData.quests.quests,
       { config: app.gameData.battleConfig?.skills?.cooking, growthMult },
+      progressionDeps(),
     );
     if (!result.ok) {
       return reply.status(400).send({
@@ -222,6 +276,9 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
       inventory: result.inventory,
       output: result.output,
       jobId: result.jobId,
+      ...(result.xpGained !== undefined
+        ? { xpGained: result.xpGained, levelUp: result.levelUp, newLevel: result.newLevel }
+        : {}),
     };
   });
 

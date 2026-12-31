@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   getCraft: vi.fn(),
   getCharacter: vi.fn(),
   getInventory: vi.fn(),
+  getBlueprints: vi.fn(async () => ({ status: 200, data: { recipes: [] } })),
   getLocation: vi.fn(),
   craftItem: vi.fn(),
   claimCraft: vi.fn(),

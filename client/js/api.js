@@ -1242,6 +1242,14 @@ export async function claimCraft() {
   return { status: res.status, data };
 }
 
+// v1.99.3: blueprint index for recipe-scroll tooltips (what it makes, its
+// class, level gate and inputs). One small i18n-key payload, cached by callers.
+export async function getBlueprints() {
+  const res = await fetch('/api/craft/blueprints');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 // v0.26: buy a recipe at the workshop (was a trainer NPC route).
 /**
  * @param {string} recipeId

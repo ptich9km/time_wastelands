@@ -8,6 +8,7 @@ import path from 'node:path';
 const mocks = vi.hoisted(() => ({
   getDictionary: vi.fn(),
   getInventory: vi.fn(),
+  getBlueprints: vi.fn(async () => ({ status: 200, data: { recipes: [] } })),
   equipItem: vi.fn(),
   unequipItem: vi.fn(),
   repairItem: vi.fn(),

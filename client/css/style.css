@@ -1426,6 +1426,16 @@ body[data-screen='create'] .screen {
   font-weight: 600;
 }
 
+/* v1.99.3: recipe-scroll blueprint block in hover tooltips. */
+.tooltip-blueprint-output {
+  color: #c9d48a;
+  font-weight: 600;
+}
+.tooltip-blueprint-inputs {
+  color: #a8b090;
+  font-style: italic;
+}
+
 .inv-detail-set-tier {
   margin: 2px 0;
   padding-left: 8px;
@@ -2766,6 +2776,18 @@ body[data-screen='create'] .screen {
   18% { transform: translateY(0); opacity: 1; }
   70% { transform: translateY(-4px); opacity: 1; }
   100% { transform: translateY(-12px); opacity: 0; }
+}
+/* v1.99.1: floating "+N XP" craft tick, same pop animation as the money chip. */
+.location-meta .craft-xp-delta {
+  display: inline-block;
+  margin-left: 8px;
+  font-weight: 700;
+  color: #d9c26a;
+  animation: shop-money-pop 2s ease-out forwards;
+}
+.location-meta .craft-xp-levelup {
+  color: #e8d9a0;
+  text-shadow: 0 0 6px rgba(232, 217, 160, 0.6);
 }
 
 /* Stage 8: NPCs */

@@ -14,6 +14,7 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     getCraft: vi.fn(),
     getCharacter: vi.fn(),
     getInventory: vi.fn(),
+  getBlueprints: vi.fn(async () => ({ status: 200, data: { recipes: [] } })),
     getLocation: vi.fn(),
     upgradeItem: vi.fn(),
     setArmorPlate: vi.fn(),

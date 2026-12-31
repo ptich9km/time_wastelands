@@ -25,3 +25,8 @@ stores a sync timestamp and its rewards so a repeated call cannot award twice.
   pay perk points instead).
 
 The single authority for post-battle writes; the engine only reports outcomes.
+
+v1.99.2: defeat respawn location — `deathRespawnLocation()` returns the settled
+home city (`getHomeCityId`, Settle Here) falling back to `world.startLocationId`.
+Regular battles respawn to home/start; a failed mission still prefers its
+enlistment office first. Cities are safe zones, so the respawn point is safe.

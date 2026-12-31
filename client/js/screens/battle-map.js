@@ -171,6 +171,7 @@ import { statBuffed, statDebuffed } from '../item-stats.js';
  * @property {any[]} shots
  * @property {any[]} blasts
  * @property {{ hex: BattleHex, school: string }[]} casts
+ * @property {{ hex: BattleHex, text: string }[]} loot
  */
 
 /**
@@ -669,10 +670,24 @@ export function detectEffects(previous, next, options = {}) {
     // hex-render from movePath/moveSeq.
     robotClips: [],
     mobClips: [],
+    // v1.99.3: crate/forage loot popups, derived from fresh log entries.
+    loot: [],
   };
   if (!previous) return effects;
   const fresh = next.log.slice(previous.log.length);
   const before = new Map(previous.participants.map((p) => [p.id, p]));
+  // v1.99.3: crate_opened / forage_gathered carry {itemId, qty} in meta; show
+  // a "+qty× item" float over the looter so the reward reads like damage does.
+  for (const entry of fresh) {
+    const itemId = entry.meta?.itemId;
+    const qty = entry.meta?.qty;
+    if (!itemId || typeof qty !== 'number') continue;
+    const looter = next.participants.find((p) => p.id === entry.actor);
+    const hex = looter?.hex ??
+      next.participants.find((p) => p.kind === 'player' && p.hp > 0)?.hex;
+    if (!hex) continue;
+    effects.loot.push({ hex, text: `+${qty}× ${t(`item.${itemId}.name`)}` });
+  }
   const combatEntries = fresh.filter((e) => e.type === 'hit' || e.type === 'crit');
 
   for (const p of next.participants) {
@@ -2888,6 +2903,13 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         ui.mapView?.animateHex(target.hex, 'anim-miss');
         ui.mapView?.floatingLabel(target.hex, t('ui.battle.label.miss'), 'miss-label');
         audio.playMiss();
+      });
+    }
+    for (const loot of effects.loot) {
+      later(delayForHex(loot.hex), () => {
+        ui.mapView?.floatingLabel(loot.hex, loot.text, 'loot-label');
+        // The cash-register jingle doubles as a "you got something" cue.
+        audio.playSale();
       });
     }
     for (const dead of effects.deaths) {

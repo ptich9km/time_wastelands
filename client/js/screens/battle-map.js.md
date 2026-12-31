@@ -104,3 +104,9 @@ as `highlight.reachable`; hex-render dims everything outside the set (see
 `.hex.dim`). The server prices movement for the current stance
 (apCosts.moveStand 4 / moveCrouch 6 / moveRun 2), so the lit zone follows the
 pose.
+
+v1.99.3: crate/forage loot popup. `detectEffects` derives a `loot` effect from
+fresh log entries whose meta carries `itemId` + numeric `qty` (crate_opened,
+forage_gathered — the barrier throw has itemId but no qty, so it never floats).
+The handler shows a gold `loot-label` float (`+qty× item`) over the looter's
+hex with the sale jingle, matching how damage numbers read.

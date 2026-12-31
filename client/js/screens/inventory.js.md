@@ -13,3 +13,12 @@ Gotchas:
 - Double document-level listeners for drag must be cleaned up via `activeDragCleanup` before re-mounting, or drops leak across screens.
 - Errors map to `ui.inventory.error.<code>` with a special case for `missing_resources`.
 - Equipped rows are excluded from the grid, so the unequip button only appears for a selected equipped instance (reachable via the doll).
+
+v1.99.3: recipe scrolls get a blueprint block in `itemTooltipHtml` via
+`blueprintLines(item)` — fetched once from /api/craft/blueprints into
+`blueprintIndex` (recipe id → output, class, gate, inputs). A hover before the
+fetch lands shows the short form; the next hover is full.
+
+v1.99.3 fix: the blueprint index is awaited in `refresh()` BEFORE `renderAll()`.
+Tooltip HTML is baked into `data-item-tooltip` at render time, so a lazy fetch
+that lands later never reaches the already-built tooltips.

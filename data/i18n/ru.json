@@ -513,7 +513,7 @@
   "battle.error.occupied": "Гекс занят.",
   "battle.error.offline": "Нет связи с сервером боя. Подождите восстановления соединения.",
   "battle.error.out_of_bounds": "Гекс за пределами карты.",
-  "battle.error.out_of_range": "Цель вне дальности оружия.",
+  "battle.error.out_of_range": "Цель вне дальности оружия — видна жёлто-подсвеченная зона прицеливания, стрелять можно только по ней.",
   "battle.error.requirements_not_met": "Требования не выполнены.",
   "battle.error.round_timeout": "Время раунда истекло.",
   "battle.error.run_not_available": "Бег сейчас недоступен.",
@@ -8724,5 +8724,17 @@
   "perk.healer_3.desc": "Лечение аптечками и стимуляторами +30%.",
   "ui.map.tooltip.siege": "Осада города идёт — комната {room} из {rooms}",
   "ui.map.tooltip.boss": "В шахте босс: {name}",
-  "ui.map.tooltip.caravan": "Караван на пути (можно перехватить на локации)"
+  "ui.map.tooltip.caravan": "Караван на пути (можно перехватить на локации)",
+  "ui.craft.xp_levelup": "Новый уровень: {level}",
+  "ui.inventory.detail.blueprint_makes": "Чертёж: {name} ×{qty}",
+  "ui.inventory.detail.blueprint_class": "Класс: {type}",
+  "ui.inventory.detail.blueprint_profession": "Профессия: {profession}",
+  "ui.inventory.detail.blueprint_inputs": "Нужно: {list}",
+  "ui.item.class.weapon": "Оружие",
+  "ui.item.class.armor": "Броня",
+  "ui.item.class.backpack": "Рюкзак",
+  "ui.item.class.misc": "Разное",
+  "ui.item.class.consumable": "Расходник",
+  "ui.item.class.ammo": "Боеприпасы",
+  "ui.item.class.throwable": "Метательное"
 }

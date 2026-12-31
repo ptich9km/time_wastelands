@@ -242,11 +242,11 @@ describe('xp', () => {
   it('xpForKill: моб на 2 уровня старше → 18 × 1.2 = 21', () => {
     expect(xpForKill({ mobHp: 18, mobLevel: 3, playerLevel: 1, config: cfg.xp })).toBe(21);
   });
-  it('xpForKill: моб намного слабее → clamp 0.1 → 1', () => {
-    expect(xpForKill({ mobHp: 18, mobLevel: 1, playerLevel: 10, config: cfg.xp })).toBe(1);
+  it('xpForKill: моб намного слабее → clamp 0.5 → 9', () => {
+    expect(xpForKill({ mobHp: 18, mobLevel: 1, playerLevel: 10, config: cfg.xp })).toBe(9);
   });
-  it('xpForKill: моб намного сильнее → 100 × 1.9 = 190', () => {
-    expect(xpForKill({ mobHp: 100, mobLevel: 10, playerLevel: 1, config: cfg.xp })).toBe(190);
+  it('xpForKill: моб намного сильнее → clamp 1.2 → 120 (не ракета до уровня)', () => {
+    expect(xpForKill({ mobHp: 100, mobLevel: 10, playerLevel: 1, config: cfg.xp })).toBe(120);
   });
   it('xpToNextLevel: level 1 → 600, level 5 → 3000', () => {
     expect(xpToNextLevel({ level: 1, config: cfg.xp })).toBe(600);

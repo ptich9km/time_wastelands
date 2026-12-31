@@ -19,3 +19,10 @@ action, timed-job claim, and workshop training (v0.26, moved from NPC dialogs).
 - Skill growth uses `skillGrowthMult` (Swift Learner); cooking uses the
   battle-config cooking skill; training enforces `not_in_city`, level,
   profession and price in `trainingCatalog`.
+
+v1.99.3: GET /api/craft/blueprints — one small i18n-key payload for
+recipe-scroll tooltips outside the workbench. Every recipe maps to
+{ recipeId, level, profession?, inputs[{qty, nameKey}], output{itemId, qty,
+nameKey, type, weaponCategory?} }. The client (inventory.js `blueprintIndex`)
+caches it lazily and renders what the scroll makes, its class, the level/prof
+gate and the ingredient list.
