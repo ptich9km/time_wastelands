@@ -103,7 +103,7 @@ const BRANCH_BACKGROUNDS = {
 /** @type {Array<'str'|'agi'|'int'|'end'|'per'|'intel'>} */
 const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'];
 const KNOWN_ERRORS = ['no_points', 'taken', 'requirements', 'not_found'];
-const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+// v1.99.5: rank labels are plain numbers now; the Roman table is retired.
 
 const NODE_W = 90;
 const NODE_H = 100;
@@ -113,6 +113,29 @@ const ROW_COUNT = 4;
 
 /** Perk icon files cut from the generated 4x4 atlas. */
 const PERK_ICON_BASE = '/assets/icons/perks';
+/**
+ * v1.99.5: dedicated icon per perk chain, cut from the three generated
+ * 5x5/5x6 atlases (art_extraction/64-perk-board-art.md). rank_private has no
+ * dedicated icon yet and falls back to the effect icon.
+ * @type {Set<string>}
+ */
+const CHAIN_ICONS = new Set([
+  'aimed_shot', 'angel_of_death', 'assassin', 'battle_focus', 'billy_kid',
+  'blade_master', 'charm', 'come_here', 'coupe_de_grace', 'demolitionist',
+  'duelist', 'eagle_eye', 'evasion', 'executioner', 'fast_legs', 'fixer',
+  'give_me_more', 'healer', 'here_you_are', 'high_agressive', 'immortal',
+  'iron_grip', 'killer_instinct', 'lucky_star', 'magnate',
+  'marksman', 'mastery_heavy', 'mastery_light', 'mastery_medium',
+  'mastery_sniper', 'negotiator', 'poison_addict', 'psi_ascension',
+  'psi_attack', 'psi_attunement', 'psi_barrier', 'psi_focus', 'psi_healer',
+  'psi_overload', 'quick_hands', 'radiation_immunity', 'rank_captain',
+  'rank_corporal', 'rank_lieutenant', 'rank_sergeant', 'regeneration',
+  'restoration', 'rich_man',
+  'rifle_precision', 'rifleman', 'second_wind', 'sharp_eye', 'silver_tongue',
+  'skillfull_digger', 'snake_eater', 'steel_aura', 'steel_skin', 'strong_back',
+  'survivor', 'swift_learner', 'thick_hide', 'tough_skin', 'trader',
+  'veteran_toughness', 'wasteland_king', 'wasteland_legend', 'well_fed',
+]);
 /** @type {Record<string, string>} */
 const EFFECT_ICON_FILES = {
   damage_mult: 'crossed_swords',
@@ -152,9 +175,13 @@ const EFFECT_ICON_URLS = {
 
 /**
  * @param {PerkRow} perk
+ * @param {string} [chainId] perk chain id when known (board groups).
  * @returns {string}
  */
-function perkIconUrl(perk) {
+function perkIconUrl(perk, chainId) {
+  if (chainId && CHAIN_ICONS.has(chainId)) {
+    return `${PERK_ICON_BASE}/${chainId}.png`;
+  }
   for (const effect of perk.effects ?? []) {
     const file = EFFECT_ICON_FILES[effect.type];
     if (file) return `${PERK_ICON_BASE}/${file}.png`;
@@ -262,7 +289,9 @@ function buildGroups(perks) {
       perks: group.perks,
       base,
       active,
-      rank: active.rank ?? 1,
+      // v1.99.5: the badge counts studied ranks (0 when nothing taken), not
+      // the rank of the next perk in the chain.
+      rank: taken.length,
       rankCount: group.perks.length,
       status,
       tier: base.tier,
@@ -357,7 +386,7 @@ function buildNode(group, position, selectedId, onSelect, onHover) {
   icon.className = 'perk-node-icon';
   const iconImg = document.createElement('img');
   iconImg.className = 'perk-node-icon-img';
-  iconImg.src = perkIconUrl(group.active);
+  iconImg.src = perkIconUrl(group.active, group.id);
   iconImg.alt = '';
   iconImg.draggable = false;
   icon.append(iconImg);
@@ -366,12 +395,12 @@ function buildNode(group, position, selectedId, onSelect, onHover) {
   name.textContent = t(group.base.nameKey);
   node.append(icon, name);
 
-  if (group.rankCount > 1) {
-    const rank = document.createElement('span');
-    rank.className = 'perk-node-rank';
-    rank.textContent = `${ROMAN[group.rank - 1] ?? group.rank}/${group.rankCount}`;
-    node.append(rank);
-  }
+  // v1.99.5: plain "studied/total" badge on every node — "0/1" when not
+  // learned, "1/3" for the first rank of three (no Roman numerals).
+  const rank = document.createElement('span');
+  rank.className = 'perk-node-rank';
+  rank.textContent = `${group.rank}/${group.rankCount}`;
+  node.append(rank);
 
   node.addEventListener('click', () => onSelect(group.id));
   node.addEventListener('mouseenter', () => onHover(group.id, node));
@@ -443,7 +472,7 @@ function renderDetail(detail, group, nameById, onTake, rankNames = new Map()) {
   icon.className = 'perk-detail-icon';
   const detailImg = document.createElement('img');
   detailImg.className = 'perk-detail-icon-img';
-  detailImg.src = perkIconUrl(active);
+  detailImg.src = perkIconUrl(active, group.id);
   detailImg.alt = '';
   detailImg.draggable = false;
   icon.append(detailImg);
@@ -477,12 +506,12 @@ function renderDetail(detail, group, nameById, onTake, rankNames = new Map()) {
     ranks.append(rankTitle);
     const dots = document.createElement('div');
     dots.className = 'perk-rank-dots';
-    for (const perk of group.perks) {
+    for (const [index, perk] of group.perks.entries()) {
       const dot = document.createElement('span');
       dot.className = `perk-rank-dot${perk.isTaken ? ' taken' : ''}${
         perk.perkId === active.perkId ? ' active' : ''
       }`;
-      dot.textContent = ROMAN[(perk.rank ?? 1) - 1] ?? String(perk.rank);
+      dot.textContent = String(index + 1);
       dots.append(dot);
     }
     ranks.append(dots);
@@ -714,7 +743,7 @@ export function renderPerks(root, options = {}) {
     head.className = 'perk-tooltip-head';
     const icon = document.createElement('img');
     icon.className = 'perk-tooltip-icon';
-    icon.src = perkIconUrl(active);
+    icon.src = perkIconUrl(active, group.id);
     icon.alt = '';
     const heading = document.createElement('div');
     const title = document.createElement('strong');

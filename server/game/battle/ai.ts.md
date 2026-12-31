@@ -31,3 +31,7 @@ config/items/mobs arguments.
 
 v1.96.2: `isRanged` also excludes mobs with `attack.melee` — a reach-2 biter
 closes in and bites instead of kiting at distance 2.
+
+v1.99.4: the mob's explosive decision uses `hasExplosiveLob` — rockets still
+need `hasProjectilePath`, thrown grenades always lob (bounds only). The
+second-blast candidate filter uses `hasThrowPath`.

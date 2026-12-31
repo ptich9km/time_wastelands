@@ -441,9 +441,11 @@ describe('v1.70 projectile path over low cover', () => {
     };
   }
 
-  it('lets thrown grenades fly over rock/crate but not wall/barricade', () => {
+  // v1.99.4 standing rule: thrown grenades arc over ANY cover (sandbags,
+  // barricades, walls included) — that is the designed camper flusher.
+  it('lets thrown grenades fly over every cover, walls included', () => {
     const inventory = [{ id: 1, itemId: 'grenade_f1', qty: 1 }] as never;
-    for (const type of ['rock', 'crate'] as const) {
+    for (const type of ['rock', 'crate', 'wall', 'barricade'] as const) {
       const result = applyAction({
         state: stateWith([obstacle(type, 3, 3)]),
         action: { type: 'throw', itemId: 'grenade_f1', inventoryId: 1, to: { q: 4, r: 3 } },
@@ -455,19 +457,6 @@ describe('v1.70 projectile path over low cover', () => {
         lang: 'ru',
       });
       expect(result.ok, type).toBe(true);
-    }
-    for (const type of ['wall', 'barricade'] as const) {
-      const result = applyAction({
-        state: stateWith([obstacle(type, 3, 3)]),
-        action: { type: 'throw', itemId: 'grenade_f1', inventoryId: 1, to: { q: 4, r: 3 } },
-        config,
-        items: allItems,
-        mobs,
-        inventory,
-        rng: () => 0,
-        lang: 'ru',
-      });
-      expect(result).toMatchObject({ ok: false, error: 'no_line_of_sight' });
     }
   });
 

@@ -122,6 +122,9 @@ function blueprintMaterialsText(materials) {
 function blueprintTooltip(offer, output = null) {
   const target = output ?? offer;
   const lines = [offerName(offer)];
+  // v1.99.5: every recipe scroll is consumed by crafting — say so up front.
+  lines.push(t('ui.shop.blueprint_consumed'));
+  if (output?.descriptionKey) lines.push(t(output.descriptionKey));
   const stats = itemStatsText(target);
   if (stats) lines.push(stats);
   const level = blueprintLevel(target) || blueprintLevel(offer);
@@ -1416,7 +1419,11 @@ export function renderShop(root, shopId, options) {
         const missing = tokensBalance < offer.price;
         const lockReason = offerErrors.get(`store:${offer.id}`)
           ?? (missing ? t('ui.mission.store.error.not_enough_tokens') : '');
-        const title = `${t(offer.nameKey)} ×${offer.qty} · ${t('ui.mission.store.price', { n: offer.price })}`;
+        const title = [
+          `${t(offer.nameKey)} ×${offer.qty}`,
+          offer.descriptionKey ? t(offer.descriptionKey) : '',
+          t('ui.mission.store.price', { n: offer.price }),
+        ].filter(Boolean).join('\n');
         table.append(buildOfferRow({
           kind: 'office-store',
           iconEntry: offer,
@@ -2107,10 +2114,13 @@ export function renderShop(root, shopId, options) {
         }
         name.append(line);
       }
+      // v1.99.5: tooltips answer "what is this, what does it give, price".
       name.title = [
         t(entry.nameKey ?? `item.${entry.itemId}.name`),
+        entry.descriptionKey ? t(entry.descriptionKey) : '',
         stats,
         requirementText(entry.requirements),
+        t('ui.inventory.detail.price', { price: entry.price }),
       ].filter(Boolean).join('\n');
       if (entry.type === 'weapon' || entry.type === 'armor' || entry.type === 'backpack') {
         const made = document.createElement('span');

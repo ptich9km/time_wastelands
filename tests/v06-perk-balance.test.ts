@@ -57,6 +57,7 @@ const WIRED_EFFECTS = new Set([
   'poison_immune',
   'psi_heal_mult',
   'psi_damage_mult',
+  'explosive_damage_mult', // v1.99.5 Demolitionist (grenades/molotovs/rockets)
   'firearm_damage_mult',
   'melee_max_damage',
   'encounter_size_mult',

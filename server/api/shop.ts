@@ -89,6 +89,8 @@ function serializeItem(
   return {
     itemId: item.id,
     nameKey: item.nameKey,
+    // v1.99.5: tooltips in the shop show the flavor text too.
+    ...(item.descriptionKey ? { descriptionKey: item.descriptionKey } : {}),
     type: item.type,
     icon: item.icon,
     ...(item.iconImage ? { iconImage: item.iconImage } : {}),

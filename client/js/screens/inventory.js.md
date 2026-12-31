@@ -22,3 +22,6 @@ fetch lands shows the short form; the next hover is full.
 v1.99.3 fix: the blueprint index is awaited in `refresh()` BEFORE `renderAll()`.
 Tooltip HTML is baked into `data-item-tooltip` at render time, so a lazy fetch
 that lands later never reaches the already-built tooltips.
+
+v1.99.5: `blueprintLines` ends with an explicit one-use warning line
+(`ui.inventory.detail.blueprint_consumed`), styled like the soulbound note.

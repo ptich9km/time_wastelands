@@ -13,3 +13,14 @@ Gotchas:
 - Perk icons come from a 4×4 atlas via `perkIconUrl` + per-effect file map; branch backgrounds/acents set via CSS custom properties.
 - The tooltip is appended to `document.body` and removed on scroll/tab switch — a stale one is cleaned up at render start.
 - Branch tab counts (`available/total`) are recomputed from `buildGroups`, not stored.
+
+v1.99.5: rank badges are plain numbers — `group.rank` is the studied count
+(`taken.length`, 0 when nothing is learned), the node badge renders on every
+chain as "0/1" or "1/3", and rank dots are numbered 1..N instead of Roman
+numerals.
+
+v1.99.5 art pass: `CHAIN_ICONS` maps 68 perk chains to dedicated
+`/assets/icons/perks/<chain>.png` icons cut from the three generated atlases
+(see art_extraction/64-perk-board-art.md); `perkIconUrl(perk, chainId)` prefers
+the chain icon and falls back to the effect-type icon / branch art. All board
+call sites pass the group id.

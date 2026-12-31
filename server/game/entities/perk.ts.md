@@ -22,3 +22,9 @@ category). The death-keep perks (thrifty_person_1/2, stay_with_me) and their
 deathKeepRatio bonus were removed: the death code never read the value.
 New perks: strong_back_1-3, healer_1-3, well_fed_1-3, mastery_<cat>_1/2 for
 light/medium/heavy/sniper/melee.
+
+v1.99.5: Demolitionist (demolitionist_1/2, combat chain, tiers 3/4) — effect
+`explosive_damage_mult`, ranks stack multiplicatively (×1.15 each). The engine
+multiplies thrown-explosive blast base damage (grenades, molotovs) and, for
+launcher-tagged weapons, the rocket direct hit plus its inherited blast
+profile. Plain firearm shots are untouched.

@@ -20,7 +20,7 @@ import {
   xpForKill,
 } from './formulas';
 import type { ArmorAngle } from './formulas';
-import { canMoveTo, hasLineOfSight, hasMeleePath, hasProjectilePath, reachableHexes } from './los';
+import { canMoveTo, hasLineOfSight, hasMeleePath, hasProjectilePath, hasThrowPath, reachableHexes } from './los';
 import { decideMobAction, mobAttackAp, mobMoveAp } from './ai';
 import { detectionRadius } from './stealth';
 import { LASER_MARK_MULT } from './laser';
@@ -799,7 +799,7 @@ function applyExplosionDamage(params: {
  */
 function rocketBlastProfile(params: {
   player: Participant;
-  weapon: { damage: { min: number; max: number }; weaponCategory: string };
+  weapon: { damage: { min: number; max: number }; weaponCategory: string; tags?: string[] };
   playerBonuses?: PerkBonuses;
   professionBonuses?: Partial<ProfessionBonuses>;
   weaponSkillDamageMult?: number;
@@ -818,12 +818,18 @@ function rocketBlastProfile(params: {
     weapon.weaponCategory === 'melee'
       ? 1
       : (params.playerBonuses?.firearmDamageMult ?? 1);
+  // v1.99.5: Demolitionist applies to rockets (direct hit inherits the same
+  // blast profile, so one multiplier covers both).
+  const explosiveMult = weapon.tags?.includes('launcher')
+    ? (params.playerBonuses?.explosiveDamageMult ?? 1)
+    : 1;
   return {
     baseDamage,
     attackerDamageMult:
       (params.playerBonuses?.damageMult ?? 1) *
       (params.professionBonuses?.damageMult ?? 1) *
       firearmMult *
+      explosiveMult *
       (params.weaponSkillDamageMult ?? 1),
     monsterDamageMult: params.playerBonuses?.monsterDamageMult ?? 1,
   };
@@ -1084,10 +1090,10 @@ export function applyAction(params: {
       if (distance > item.range) return { ok: false, error: 'out_of_range' };
       if (player.ap < item.apCost) return { ok: false, error: 'not_enough_ap' };
 
-      // v1.70: thrown items fly over low cover (rock, crate, tree, bush) but
-      // stop at walls, buildings, barricades and holographic barriers.
+      // v1.99.4: thrown items arc over ANY cover (sandbags, barricades, walls)
+      // — the standing way to flush a camper out of a fortified spot.
       if (
-        !hasProjectilePath({
+        !hasThrowPath({
           from: player.hex,
           to,
           obstacles: next.map.obstacles,
@@ -1156,7 +1162,10 @@ export function applyAction(params: {
         },
       );
 
-      const baseDamage = rollDamage({ weaponDamage: item.damage, ammoBonus: 0, rng });
+      // v1.99.5: Demolitionist multiplies thrown explosive damage.
+      const baseDamage =
+        rollDamage({ weaponDamage: item.damage, ammoBonus: 0, rng }) *
+        (params.playerBonuses?.explosiveDamageMult ?? 1);
       const blastVictims = new Set<string>();
       if (baseDamage > 0) {
         const blast = item.blast;
@@ -2024,11 +2033,17 @@ export function applyAction(params: {
           weapon.weaponCategory === 'melee'
             ? 1
             : (params.playerBonuses?.firearmDamageMult ?? 1);
+        // v1.99.5: Demolitionist covers the rocket's direct hit; the blast
+        // inherits its own copy via rocketBlastProfile.
+        const explosiveMult = weapon.tags?.includes('launcher')
+          ? (params.playerBonuses?.explosiveDamageMult ?? 1)
+          : 1;
         damage = Math.round(
           damage *
             (params.playerBonuses?.damageMult ?? 1) *
             (params.professionBonuses?.damageMult ?? 1) *
-            firearmMult,
+            firearmMult *
+            explosiveMult,
         );
         // v0.6: High agressive only boosts damage against mobs.
         if (target.kind === 'mob') {
@@ -2934,7 +2949,9 @@ export function runEnemyTurn(params: {
       const munitions = mob.munitions;
       if (!munitions) return;
       if (
-        !hasProjectilePath({
+        pending.source !== 'rocket' &&
+        // v1.99.4: thrown explosives arc over any cover, rockets do not.
+        !hasThrowPath({
           from: mob.hex,
           to: pending.targetHex,
           obstacles: next.map.obstacles,

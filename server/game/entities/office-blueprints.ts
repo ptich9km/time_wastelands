@@ -58,6 +58,45 @@ export function officeBlueprintPrices(tier: number): { money: number; tokens: nu
   return { money: 120 + level * 120, tokens: 2 + level * 2 };
 }
 
+// v1.99.5: backpack blueprints are guaranteed in every office restock batch.
+// A backpack is a permanent, never-degrading utility, so the user-priced rule
+// differs from the generic formula: operation tokens = recipe requirement
+// level × 3, army tags (money) = recipe requirement level × 150.
+const BACKPACK_RECIPE_IDS = new Set([
+  'craft_tactical_backpack',
+  'craft_assault_backpack',
+]);
+
+export function officeBlueprintPriceFor(
+  gameData: GameData,
+  itemId: string,
+): { money: number; tokens: number } {
+  const scroll = gameData.items.items.find((item) => item.id === itemId);
+  const recipeId =
+    scroll && scroll.type === 'recipe' && typeof scroll.recipeId === 'string'
+      ? scroll.recipeId
+      : undefined;
+  if (recipeId && BACKPACK_RECIPE_IDS.has(recipeId)) {
+    const recipe = gameData.recipes.recipes.find((entry) => entry.id === recipeId);
+    const level = recipe?.requirements.level ?? 1;
+    return { money: level * 150, tokens: level * 3 };
+  }
+  return officeBlueprintPrices(officeBlueprintTier(gameData, itemId));
+}
+
+/** Recipe-scroll item ids of the guaranteed backpack batch. */
+function backpackBlueprintItemIds(gameData: GameData): Set<string> {
+  return new Set(
+    gameData.items.items
+      .filter((item) => {
+        if (item.type !== 'recipe') return false;
+        const recipeId = typeof item.recipeId === 'string' ? item.recipeId : '';
+        return BACKPACK_RECIPE_IDS.has(recipeId);
+      })
+      .map((item) => item.id),
+  );
+}
+
 /** Item tier of the output weapon/armor, not the scroll row (which has no level). */
 export function officeBlueprintTier(gameData: GameData, itemId: string): number {
   const scroll = gameData.items.items.find((item) => item.id === itemId);
@@ -85,6 +124,9 @@ export function officeBlueprintPool(gameData: GameData): string[] {
   return gameData.items.items
     .filter((item) => {
       if (item.type !== 'recipe') return false;
+      // v1.99.5: the duffel bag is a free starter/quest reward, its scroll has
+      // no business in the office stock.
+      if (item.recipeId === 'craft_duffel_bag') return false;
       if (labIds.has(item.id) || item.tags.includes('lab')) return false;
       if (libraryIds.has(item.id) || item.tags.includes('library')) return false;
       return !item.tags.some((tag) => tag.startsWith('faction:'));
@@ -166,8 +208,14 @@ export function ensureOfficeBlueprints(
     db.prepare('DELETE FROM office_blueprints WHERE office_location_id = ?').run(
       officeLocationId,
     );
-    return sample(pool, count, rng).map((itemId) => {
-      const prices = officeBlueprintPrices(officeBlueprintTier(gameData, itemId));
+    // v1.99.5: every batch carries all backpack blueprints (user-priced) plus
+    // the usual random sample, which excludes them.
+    const backpackIds = backpackBlueprintItemIds(gameData);
+    const randomPool = pool.filter((itemId) => !backpackIds.has(itemId));
+    const guaranteed = [...backpackIds].filter((itemId) => !labIds.has(itemId));
+    const items = [...guaranteed, ...sample(randomPool, count, rng)];
+    return items.map((itemId) => {
+      const prices = officeBlueprintPriceFor(gameData, itemId);
       const info = insert.run(
         officeLocationId,
         itemId,

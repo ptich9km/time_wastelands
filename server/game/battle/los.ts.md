@@ -20,3 +20,7 @@ movement legality and BFS reachability. No state mutation, no RNG.
   maxSteps; start hex excluded, result is a set of `hexKey` strings.
 
 Consumed by the engine (`applyAction`, `runEnemyTurn`), the AI, and `laser.ts`.
+
+v1.99.4: `hasThrowPath` — thrown explosives arc over ANY cover (walls,
+barricades, sandbags included); only bounds are checked. Rockets keep
+`hasProjectilePath` (low obstacles cleared, walls/buildings/barriers block).

@@ -70,7 +70,8 @@ def flood_border(seed: np.ndarray) -> np.ndarray:
     return seen
 
 
-def sheet_alpha(rgb: np.ndarray, ref: np.ndarray, tol: float = 45.0):
+def sheet_alpha(rgb: np.ndarray, ref: np.ndarray, tol: float = 45.0,
+                dark_magenta_key: bool = True):
     """Extract alpha and unmixed RGB from a sheet on a magenta background.
 
     Only the anti-aliased rim is unmixed. Interior pixels are opaque by
@@ -84,7 +85,7 @@ def sheet_alpha(rgb: np.ndarray, ref: np.ndarray, tol: float = 45.0):
     dist = np.sqrt(((a - ref) ** 2).sum(axis=2))
     dark_magenta = ((a[..., 1] < a[..., 2] - 25) & ((a[..., 0] - a[..., 1]) > 60)
                     & ((a[..., 0] - a[..., 2]) > -20))
-    near = (dist <= tol) | dark_magenta
+    near = (dist <= tol) | (dark_magenta_key & dark_magenta)
     seen = flood_border(near)
     core = (~seen) & (~near)
     alpha = core.astype(np.float32)
@@ -506,7 +507,7 @@ def cut_grid(path: Path, out: Path, names: list[str], cols: int, rows: int,
              tol: float = 45.0, min_ratio: float = 0.03,
              keep_ratio: float = 0.05, align: str = "bottom",
              despill: bool = False, neutralize_ground: bool = False,
-             despill_fringe: bool = False) -> dict:
+             despill_fringe: bool = False, keep_magenta: bool = False) -> dict:
     """Cut a fixed grid atlas cell by cell, writing ``<name>.png`` per cell.
 
     ``cut_sheet`` follows the widest row of figures, which is right for single
@@ -531,7 +532,7 @@ def cut_grid(path: Path, out: Path, names: list[str], cols: int, rows: int,
         cx, cy = index % cols, index // cols
         cell = rgb[cy * cell_h:(cy + 1) * cell_h, cx * cell_w:(cx + 1) * cell_w]
         ref = corner_median(cell)
-        clean, alpha = sheet_alpha(cell, ref, tol)
+        clean, alpha = sheet_alpha(cell, ref, tol, dark_magenta_key=not keep_magenta)
         if despill:
             clean, alpha = despill_magenta(clean, alpha)
         elif despill_fringe:
@@ -712,6 +713,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--despill-fringe", action="store_true",
                    help="clear only semi-transparent magenta fringe")
 
+    p.add_argument("--keep-magenta-object", action="store_true",
+                   help="disable the dark-magenta heuristic: sheets whose "
+                        "objects are themselves bright pink (psi brains)")
+
     p = sub.add_parser("cut-grid", help="cut a fixed multi-row grid cell by cell")
     p.add_argument("image", type=Path)
     p.add_argument("--out", type=Path, required=True)
@@ -725,6 +730,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--feet-y", type=int, default=FEET_Y)
     p.add_argument("--tol", type=float, default=45.0)
     p.add_argument("--align", choices=("bottom", "center"), default="bottom")
+    p.add_argument("--keep-magenta-object", action="store_true",
+                   help="disable the dark-magenta heuristic: sheets whose "
+                        "objects are themselves bright pink (psi brains)")
     p.add_argument("--despill", action="store_true",
                    help="remove magenta-tinted shadow/fringe (dark chroma atlases)")
     p.add_argument("--despill-fringe", action="store_true",
@@ -786,7 +794,8 @@ def main(argv: list[str] | None = None) -> int:
                         (args.canvas_w, args.canvas_h), args.figure_h, args.feet_y,
                         args.tol, align=args.align, despill=args.despill,
                         despill_fringe=getattr(args, "despill_fringe", False),
-                        neutralize_ground=args.neutralize_ground)
+                        neutralize_ground=args.neutralize_ground,
+                        keep_magenta=getattr(args, "keep_magenta_object", False))
         return 1 if meta["empty"] else 0
     if args.command == "check":
         ok = check_frames(args.directory, args.expect,

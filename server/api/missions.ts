@@ -134,6 +134,8 @@ function serializeBlueprint(
     output = {
       itemId: outputItem.id,
       nameKey: outputItem.nameKey,
+      // v1.99.5: the blueprint tooltip explains what the crafted item does.
+      ...(outputItem.descriptionKey ? { descriptionKey: outputItem.descriptionKey } : {}),
       type: outputItem.type,
       ...('requirements' in outputItem ? { requirements: outputItem.requirements } : {}),
       requiredLevel: outputRequirements?.level ?? null,
@@ -211,6 +213,7 @@ export async function missionRoutes(app: FastifyInstance): Promise<void> {
         return {
           ...offer,
           nameKey: item?.nameKey ?? `item.${offer.itemId}.name`,
+          ...(item?.descriptionKey ? { descriptionKey: item.descriptionKey } : {}),
           ...(item?.icon ? { icon: item.icon } : {}),
           ...(item?.iconImage ? { iconImage: item.iconImage } : {}),
         };

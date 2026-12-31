@@ -2,7 +2,7 @@
 // The engine applies the decisions inside runEnemyTurn.
 
 import { hexDistance, hexKey, hexNeighbors, type HexCoord } from './hex';
-import { hasLineOfSight, hasProjectilePath, inBounds, reachableHexes } from './los';
+import { hasLineOfSight, hasProjectilePath, hasThrowPath, inBounds, reachableHexes } from './los';
 import { pendingAbilitiesOf, sideOf, type BattleState, type Obstacle, type Participant } from './state';
 import type { Zone } from './actions';
 import { effectMinMultiplier, effectMultiplier } from './formulas';
@@ -352,13 +352,17 @@ export function decideMobAction(params: {
     mapHeight,
   });
   // v1.70: explosives can lob over rocks/crates even when normal LOS is blocked.
-  const hasProjectile = hasProjectilePath({
-    from: mob.hex,
-    to: player.hex,
-    obstacles,
-    mapWidth,
-    mapHeight,
-  });
+  // v1.99.4: thrown grenades arc over ANY cover (camper flusher); only rockets
+  // keep the projectile rule (low obstacles yes, walls no).
+  const hasExplosiveLob = launcherMob
+    ? hasProjectilePath({
+        from: mob.hex,
+        to: player.hex,
+        obstacles,
+        mapWidth,
+        mapHeight,
+      })
+    : true;
   const distance = hexDistance(mob.hex, player.hex);
 
   const hpPct = (mob.hp / mob.hpMax) * 100;
@@ -452,7 +456,7 @@ export function decideMobAction(params: {
   if (
     state.round >= MOB_EXPLOSIVE_MIN_ROUND &&
     mob.munitions &&
-    hasProjectile &&
+    hasExplosiveLob &&
     distance >= MOB_EXPLOSIVE_MIN_DISTANCE &&
     pendingAbilitiesOf(mob).length === 0
   ) {
@@ -482,7 +486,7 @@ export function decideMobAction(params: {
             (nb.q !== firstHex.q || nb.r !== firstHex.r) &&
             // v1.72: the second blast must not catch a teammate either.
             explosiveOk(nb, MOB_EXPLOSIVE_RADIUS) &&
-            hasProjectilePath({
+            hasThrowPath({
               from: mob.hex,
               to: nb,
               obstacles,

@@ -17,6 +17,7 @@ import { buyItem, sellItem, minimumShopBuyPrice } from '../server/game/economy/s
 import {
   ensureOfficeBlueprints,
   officeBlueprintPrices,
+  officeBlueprintPriceFor,
   officeBlueprintTier,
 } from '../server/game/entities/office-blueprints';
 import { dismantleYield, SALVAGE_MATERIAL_IDS } from '../server/game/items/dismantle';
@@ -97,7 +98,11 @@ describe('v0.99 office blueprint prices', () => {
     });
     expect(offers.length).toBeGreaterThan(0);
     for (const offer of offers) {
-      const expected = officeBlueprintPrices(officeBlueprintTier(gameData, offer.itemId));
+      // v1.99.5: backpack blueprints carry the user-priced rule instead of the
+      // generic tier formula.
+      const expected = offer.itemId.includes('backpack')
+        ? officeBlueprintPriceFor(gameData, offer.itemId)
+        : officeBlueprintPrices(officeBlueprintTier(gameData, offer.itemId));
       expect(offer.priceMoney, offer.itemId).toBe(expected.money);
       expect(offer.priceTokens, offer.itemId).toBe(expected.tokens);
     }

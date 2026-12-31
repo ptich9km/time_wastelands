@@ -35,3 +35,24 @@ Create ONE 2048x2048 PNG game UI sprite sheet, exact 3 columns x 2 rows, six equ
 ```text
 Create ONE 2048x2048 PNG game UI icon sprite sheet, exact 4x4 grid, 16 equal 512x512 cells, flat solid magenta #FF00FF background everywhere. Sixteen chunky post-apocalyptic wasteland perk icons in reading order left to right, top to bottom: row 1 crossed steel swords, aiming crosshair reticle, explosive hit burst star, bright blue lightning bolt; row 2 steel shield, red heart with armor plate, gold coin with up arrow, open book with gold star; row 3 battle rifle with muzzle flame, heavy battle axe, green medkit with white cross, running boot with speed lines; row 4 glowing cyan psi brain with an eye, sturdy brown backpack, pickaxe with ore chunk, menacing skull. Bold thick dark outlines, simple centered silhouettes readable at 48x48, wasteland rusted steel and brass with bold accent colors, no purple or violet, each icon fully inside its cell with padding, nothing crosses cell borders. No text, no letters, no numbers, no labels, no frames, no grid lines, no shadows on background, no watermark, no thin wires or tiny details.
 ```
+
+## Per-chain icon atlases (v1.99.5)
+
+Three Qwen Image 3.0 sheets replace the shared 15-icon effect mapping with a
+dedicated icon per perk chain (68 of 69; `rank_private` falls back to the
+effect icon):
+
+- `import/perk_icons_atlas_a_5x5.png` — 5x5, chains aimed_shot..magnate.
+- `import/perk_icons_atlas_b_5x5.png` — 5x5, chains marksman..rich_man (the
+  piggy bank / gold ingot cells are spares, not cut).
+- `import/perk_icons_atlas_c_5x6.png` — 5x6, rifle_precision..well_fed plus
+  redrawn bright-pink psi brains and the magnate redo (atlas A's magnate cell
+  carried the Qwen watermark). The psi redraw needs
+  `--keep-magenta-object --tol 55`: the sheet's background shifted darker in
+  download and the dark-magenta heuristic ate the pink brains otherwise.
+  Note: the last three psi icons sit in row 6, not row 5 — the model left two
+  empty cells in row 5.
+
+Rebuild with sprite_tools cut-grid per atlas (names list in
+`client/js/screens/perks.js` CHAIN_ICONS). Qwen watermark sat in an empty
+cell this time.

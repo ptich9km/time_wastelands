@@ -60,6 +60,8 @@ export const PerkEffectTypeSchema = z.enum([
   'medicine_heal_mult',    // non-food consumable (medkit/stim) heal multiplier
   'food_heal_mult',        // one-time heal from eating food, battle and camp
   'weapon_ap_discount',    // AP discount on shoot/reload costs of a category
+  // v1.99.5: Demolitionist — grenade/molotov/rocket blast damage multiplier.
+  'explosive_damage_mult',
 ]);
 export type PerkEffectType = z.infer<typeof PerkEffectTypeSchema>;
 

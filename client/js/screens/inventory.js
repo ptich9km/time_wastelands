@@ -571,6 +571,12 @@ function blueprintLines(item) {
       t('ui.inventory.detail.blueprint_inputs', { list: inputs }),
     )}</div>`,
   );
+  // v1.99.5: the scroll is consumed by crafting — say it explicitly.
+  lines.push(
+    `<div class="tooltip-line tooltip-bound">${escapeHtml(
+      t('ui.inventory.detail.blueprint_consumed'),
+    )}</div>`,
+  );
   return lines;
 }
 

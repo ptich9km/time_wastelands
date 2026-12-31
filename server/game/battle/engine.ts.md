@@ -36,3 +36,6 @@ multiplies by foodHealMult for foodBuff consumables and medicineHealMult for
 everything else, alongside the existing profession healMult and level curve.
 The same discount is baked into state.apCosts by buildBattleState — keep the
 two in sync.
+
+v1.99.4: player and NPC throws use `hasThrowPath` (any-cover arc, camper
+flusher); rockets keep the projectile path check.

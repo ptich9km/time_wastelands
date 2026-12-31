@@ -15,3 +15,9 @@ Gotchas:
 - Tests that pin base prices must pass `worldEvents: undefined` — the rotating event `shopPriceMult` shifts them.
 - Buy buttons on stacked rows quote a blended price across lots (see the multi-unit comment near line 211) — never compute a local `buyMult`; pricing is the shared server path.
 - Department content renders lazily but never refetches while a load is in flight (`libraryLoading` etc. guards); scroll position of the content pane is preserved across re-renders.
+
+v1.99.5 tooltip review: blueprint tooltips (faction/lab/office) start with the
+one-use warning, then the crafted item's description (server now serializes
+`descriptionKey` in `serializeBlueprint.output`); office store rows carry the
+item description in the row title (store offers serialize `descriptionKey`);
+city-shop row titles include the description and the current price.

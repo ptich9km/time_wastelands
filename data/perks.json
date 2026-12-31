@@ -1959,6 +1959,46 @@
           "value": 1.3
         }
       ]
+    },
+    {
+      "id": "demolitionist_1",
+      "nameKey": "perk.demolitionist_1.name",
+      "descriptionKey": "perk.demolitionist_1.desc",
+      "branch": "combat",
+      "tier": 3,
+      "chainId": "demolitionist",
+      "rank": 1,
+      "requirements": {
+        "level": 6,
+        "previousPerks": []
+      },
+      "effects": [
+        {
+          "type": "explosive_damage_mult",
+          "value": 1.15
+        }
+      ]
+    },
+    {
+      "id": "demolitionist_2",
+      "nameKey": "perk.demolitionist_2.name",
+      "descriptionKey": "perk.demolitionist_2.desc",
+      "branch": "combat",
+      "tier": 4,
+      "chainId": "demolitionist",
+      "rank": 2,
+      "requirements": {
+        "level": 8,
+        "previousPerks": [
+          "demolitionist_1"
+        ]
+      },
+      "effects": [
+        {
+          "type": "explosive_damage_mult",
+          "value": 1.15
+        }
+      ]
     }
   ]
 }

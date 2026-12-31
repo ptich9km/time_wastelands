@@ -254,7 +254,9 @@ describe('v0.5 spec-12 special weapons', () => {
     expect(skilledHp).toBeGreaterThan(plainHp);
   });
 
-  it('requires line of sight for a normal grenade', () => {
+  // v1.99.4: the camper-flusher rule — a thrown grenade arcs over ANY cover,
+  // so a wall between thrower and target no longer blocks the throw.
+  it('throws a grenade over an intervening wall (camper flusher)', () => {
     const state = makeState(
       [player(), mob('mob_1', 'rust_hulk', { q: 3, r: 3 })],
       [wall(2, 3)],
@@ -265,7 +267,7 @@ describe('v0.5 spec-12 special weapons', () => {
       [0, 0],
       [{ id: 1, itemId: 'grenade_f1', qty: 1 }],
     );
-    expect(result).toMatchObject({ ok: false, error: 'no_line_of_sight' });
+    expect(result.ok).toBe(true);
   });
 
   it('applies smoke and flash effects without damage', () => {
@@ -537,5 +539,70 @@ describe('v0.5 spec-12 special weapons', () => {
         }),
       ]),
     );
+  });
+});
+
+describe('v1.99.5 demolitionist perk', () => {
+  // Deterministic roll: rng 0 → minimum damage, no scatter, no crit.
+  const thrown = (state: BattleState, bonuses: Parameters<typeof act>[4]) => {
+    const result = act(
+      state,
+      { type: 'throw', itemId: 'grenade_f1', inventoryId: 1, to: { q: 2, r: 3 } },
+      [0, 0],
+      [{ id: 1, itemId: 'grenade_f1', qty: 1 }],
+      bonuses,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return 0;
+    const mob = result.newState.participants.find((entry) => entry.id === 'mob_1')!;
+    return mob.hpMax - mob.hp;
+  };
+
+  it('multiplies thrown grenade damage', () => {
+    const base = thrown(makeState([player(), mob('mob_1', 'rust_hulk', { q: 2, r: 3 })]), {});
+    const boosted = thrown(
+      makeState([player(), mob('mob_1', 'rust_hulk', { q: 2, r: 3 })]),
+      { playerBonuses: getPerkBonuses(['demolitionist_1'], gameData.perks.perks) },
+    );
+    expect(boosted).toBeGreaterThan(base);
+    expect(boosted).toBe(Math.floor(base * 1.15));
+  });
+
+  it('stacks both ranks (×1.3225) and leaves non-explosives alone', () => {
+    const base = thrown(makeState([player(), mob('mob_1', 'rust_hulk', { q: 2, r: 3 })]), {});
+    const both = thrown(
+      makeState([player(), mob('mob_1', 'rust_hulk', { q: 2, r: 3 })]),
+      {
+        playerBonuses: getPerkBonuses(
+          ['demolitionist_1', 'demolitionist_2'],
+          gameData.perks.perks,
+        ),
+      },
+    );
+    expect(both).toBe(Math.floor(base * (1.15 * 1.15)));
+    // A plain firearm shot is unaffected by the perk.
+    const shotState = makeState([
+      player({ equipment: { weaponId: 'tt_pistol', armor: { head: null, torso: null, arms: null, legs: null } } }),
+      mob('mob_1', 'rust_hulk', { q: 2, r: 3 }, 900),
+    ]);
+    const noPerk = act(shotState, { type: 'shoot', targetId: 'mob_1', zone: 'torso' }, [0]);
+    const withPerk = act(shotState, { type: 'shoot', targetId: 'mob_1', zone: 'torso' }, [0], [], {
+      playerBonuses: getPerkBonuses(['demolitionist_1', 'demolitionist_2'], gameData.perks.perks),
+    });
+    const dmg = (r: ReturnType<typeof act>) => {
+      if (!r.ok) throw new Error('shot failed');
+      const s = (r as { newState: BattleState }).newState;
+      return 900 - s.participants.find((e) => e.id === 'mob_1')!.hp;
+    };
+    expect(dmg(withPerk)).toBe(dmg(noPerk));
+  });
+
+  it('perk tree exposes the chain with rank prerequisites', () => {
+    const perks = new Map(gameData.perks.perks.map((p) => [p.id, p]));
+    expect(perks.get('demolitionist_2')?.requirements.previousPerks).toEqual(['demolitionist_1']);
+    expect(perks.get('demolitionist_1')?.effects[0]).toMatchObject({
+      type: 'explosive_damage_mult',
+      value: 1.15,
+    });
   });
 });

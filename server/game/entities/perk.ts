@@ -86,6 +86,8 @@ export interface PerkBonuses {
   medicineHealMult: number;
   foodHealMult: number;
   weaponApDiscount: Record<string, number>;
+  // v1.99.5: Demolitionist multiplier for grenade/molotov/rocket explosives.
+  explosiveDamageMult: number;
 }
 
 const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'] as const;
@@ -248,6 +250,7 @@ export function getPerkBonuses(perkIds: string[], perks: Perk[]): PerkBonuses {
     medicineHealMult: 1,
     foodHealMult: 1,
     weaponApDiscount: {},
+    explosiveDamageMult: 1,
   };
 
   const byId = new Map(perks.map((perk) => [perk.id, perk]));
@@ -356,6 +359,11 @@ function addEffect(bonuses: PerkBonuses, effect: PerkEffect): void {
       break;
     case 'food_heal_mult':
       bonuses.foodHealMult *= value;
+      break;
+    // v1.99.5: Demolitionist ranks stack multiplicatively (two ranks = 1.15 ×
+    // 1.15 style stacking matches the trade perk family).
+    case 'explosive_damage_mult':
+      bonuses.explosiveDamageMult *= value;
       break;
     case 'radiation_resist':
       bonuses.radiationResist += value;

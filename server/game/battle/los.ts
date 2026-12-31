@@ -78,6 +78,22 @@ export function obstacleBlocksProjectile(obstacle: Obstacle): boolean {
   return PROJECTILE_BLOCKING_TYPES.has(obstacle.type);
 }
 
+// v1.99.4 (standing rule): thrown explosives fly on a high arc over ANY cover —
+// sandbags, barricades, even walls — that is the designed way to flush a
+// camper out of a fortified spot. Rockets keep the projectile rules: they
+// clear low obstacles but not walls/buildings.
+export function hasThrowPath(params: {
+  from: HexCoord;
+  to: HexCoord;
+  obstacles: Obstacle[];
+  mapWidth: number;
+  mapHeight: number;
+}): boolean {
+  const { from, to, mapWidth, mapHeight } = params;
+  if (hexEquals(from, to)) return true;
+  return inBounds(from, mapWidth, mapHeight) && inBounds(to, mapWidth, mapHeight);
+}
+
 export function hasProjectilePath(params: {
   from: HexCoord;
   to: HexCoord;

@@ -151,13 +151,22 @@ describe('v0.65 office blueprints', () => {
   });
   afterEach(() => db.close());
 
-  it('stocks 4-5 non-faction one-use scrolls and replaces the batch', () => {
+  it('stocks guaranteed backpacks plus 4-5 random scrolls, replaces the batch', () => {
     const first = ensureOfficeBlueprints(db, gameData, 'pepel', {
       now: 1_000_000,
       rng: () => 0.42,
     });
-    expect(first.length).toBeGreaterThanOrEqual(4);
-    expect(first.length).toBeLessThanOrEqual(5);
+    // v1.99.5: every batch carries the tactical and assault backpack
+    // blueprints guaranteed (canvas comes from the level-2 quest, duffel is a
+    // free starter), so the total is 2 + the random 4-5 sample.
+    expect(first.length).toBeGreaterThanOrEqual(6);
+    expect(first.length).toBeLessThanOrEqual(7);
+    const backpacks = first.filter((offer) => offer.itemId.includes('backpack'));
+    expect(backpacks.length).toBe(2);
+    // User-priced rule: tokens = recipe level × 3, tags = level × 150.
+    const byPrice = new Map(backpacks.map((o) => [o.priceTokens, o]));
+    expect(byPrice.get(12)?.priceMoney).toBe(600);
+    expect(byPrice.get(18)?.priceMoney).toBe(900);
     expect(first.every((offer) => offer.itemId.startsWith('recipe_') ||
       offer.itemId.startsWith('blueprint_'))).toBe(true);
     expect(officeBlueprintPool(gameData).every((id) => !id.includes('faction'))).toBe(true);
