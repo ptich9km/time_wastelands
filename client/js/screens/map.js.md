@@ -25,3 +25,17 @@ whose `levelRange` starts above `characterLevel` with a red skull
 (`map-route-danger`); dots repeat the classes on the map line. `startAutoRoute`
 pays a hop via the `teleport` API instead of `travel` when the step is a
 teleport edge.
+
+v1.99: the ground is baked. Static layers (radial wash, dirt/biome tiles,
+blurred biome blobs, soft-light relief) come from
+`client/assets/textures/map/ground_baked.png` (scripts/bake-map-ground.py,
+see its .md); the SVG patterns, biome masks/layers and the relief image are
+gone, and so are the CSS drop-shadows on terrain stamps and markers (shadows
+baked into the PNGs via sprite_tools bake-shadow). The faction territory wash
+is dynamic, so it is rasterized once per refresh into an offscreen canvas
+(12x12 controller grid + one blur pass) and drawn as a single SVG image
+(`.map-territory-image`); in jsdom (no canvas) the wash is skipped. Marker
+badges: siege and a blockade with status 'mobs' animate battle_pulse, a live
+mine boss animates boss_aura (`bossHere`), an active caravan animates
+caravan_move (`caravanHere`) — both flags come from /api/world; faction flags
+and teleports stay dynamic DOM/CSS.

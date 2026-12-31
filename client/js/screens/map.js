@@ -5,9 +5,7 @@
 import { getWorld, teleport as teleportApi, travel } from '../api.js';
 import { loadDungeons } from '../dungeon-catalog.js';
 import { getLang, t } from '../i18n.js';
-import { BIOME_TILES } from '../map-biomes.js';
 import {
-  BIOME_BLOBS,
   TERRAIN_STAMPS,
   biomeAtPoint,
   buildTerrainDecor,
@@ -57,6 +55,9 @@ import { panelIcon } from '../icons.js';
  * @property {{ min: number, max: number } | null} [radiation]
  * @property {boolean} [teleport]
  * @property {{ nameKey: string, descriptionKey: string, dangerBand: string, status: string, mobIds: string[] } | null} [blockade]
+ * @property {{ runId: string, room: number, rooms: number } | null} [siege]
+ * @property {boolean} [bossHere]
+ * @property {boolean} [caravanHere]
  * @property {{ id: string, nameKey: string, icon?: string } | null} [faction]
  * @property {{ id: string, nameKey: string, icon?: string } | null} [activeFaction]
  * @property {{ nameKey: string, descriptionKey: string, tone: string, dangerMod?: number } | null} [event]
@@ -734,54 +735,37 @@ export function renderMap(root, options) {
 
     // Build the map defs: a warm terrain wash instead of a black rectangle.
     const defs = document.createElementNS(svgNS, 'defs');
-    const terrain = document.createElementNS(svgNS, 'radialGradient');
-    terrain.setAttribute('id', 'map-terrain');
-    terrain.setAttribute('cx', '38%');
-    terrain.setAttribute('cy', '34%');
-    terrain.setAttribute('r', '82%');
-    for (const [offset, color] of [
-      ['0%', '#4a4031'],
-      ['38%', '#2d2720'],
-      ['100%', '#1a1612'],
-    ]) {
-      const stop = document.createElementNS(svgNS, 'stop');
-      stop.setAttribute('offset', offset);
-      stop.setAttribute('stop-color', color);
-      terrain.append(stop);
-    }
-    defs.append(terrain);
-
+    // v1.99: the whole static ground (radial wash + dirt/biome tiles +
+    // blurred biome blobs + soft-light relief) is baked once by
+    // scripts/bake-map-ground.py into ground_baked.png. The runtime used to
+    // rasterize that stack as masked SVG layers with CSS filters on every
+    // repaint — measurable as an FPS drop on integrated graphics. Re-run the
+    // script after changing BIOME_BLOBS or the biome/relief textures.
     const bg = document.createElementNS(svgNS, 'rect');
     bg.setAttribute('x', String(bounds.minX));
     bg.setAttribute('y', String(bounds.minY));
     bg.setAttribute('width', String(spanX));
     bg.setAttribute('height', String(spanY));
     bg.setAttribute('class', 'map-world-bg');
-    bg.setAttribute('fill', 'url(#map-terrain)');
+    bg.setAttribute('fill', '#17130f');
     svg.append(defs, bg);
 
-    // v0.38: TimeZero-style matrix of rectangular map cells. v0.39 replaced the
-    // flat biome fills with the seamless textures from art 37: one <pattern> per
-    // biome, keyed in user space (two cells across) so the ground is a single
-    // continuous field instead of restarting at every cell border.
+    const groundImage = document.createElementNS(svgNS, 'image');
+    groundImage.setAttribute('href', '/assets/textures/map/ground_baked.png');
+    groundImage.setAttribute('x', String(bounds.minX));
+    groundImage.setAttribute('y', String(bounds.minY));
+    groundImage.setAttribute('width', String(spanX));
+    groundImage.setAttribute('height', String(spanY));
+    groundImage.setAttribute('preserveAspectRatio', 'none');
+    groundImage.setAttribute('class', 'map-ground');
+    groundImage.setAttribute('pointer-events', 'none');
+    svg.append(groundImage);
+
+    // v0.38: TimeZero-style matrix of rectangular map cells. v1.99: the
+    // visible ground is the baked texture above; the cells stay in the DOM
+    // as invisible biome metadata (tests and dev tooling read them).
     const cellW = spanX / MAP_COLS;
     const cellH = spanY / MAP_ROWS;
-    const patternW = cellW * 2;
-    const patternH = cellH * 2;
-    for (const [biome, url] of Object.entries(BIOME_TILES)) {
-      const pattern = document.createElementNS(svgNS, 'pattern');
-      pattern.setAttribute('id', `map-biome-${biome}`);
-      pattern.setAttribute('patternUnits', 'userSpaceOnUse');
-      pattern.setAttribute('width', String(patternW));
-      pattern.setAttribute('height', String(patternH));
-      const image = document.createElementNS(svgNS, 'image');
-      image.setAttribute('href', url);
-      image.setAttribute('width', String(patternW));
-      image.setAttribute('height', String(patternH));
-      image.setAttribute('preserveAspectRatio', 'none');
-      pattern.append(image);
-      defs.append(pattern);
-    }
     /**
      * @param {number} col
      * @param {number} row
@@ -812,89 +796,26 @@ export function renderMap(root, options) {
     }
     svg.append(cellsLayer);
 
-    // v0.93: the 12x12 cells stay in the DOM as biome metadata, but the
-    // visible ground is organic: dirt base plus soft-edged masked blobs of
-    // grass, ash and desert. This hides the old hard cell borders.
-    const biomeField = document.createElementNS(svgNS, 'g');
-    biomeField.setAttribute('class', 'map-biome-field');
-    const baseRect = document.createElementNS(svgNS, 'rect');
-    baseRect.setAttribute('x', String(bounds.minX));
-    baseRect.setAttribute('y', String(bounds.minY));
-    baseRect.setAttribute('width', String(spanX));
-    baseRect.setAttribute('height', String(spanY));
-    baseRect.setAttribute('class', 'map-biome-base');
-    baseRect.setAttribute('fill', 'url(#map-biome-dirt)');
-    biomeField.append(baseRect);
-
-    const blurFilter = document.createElementNS(svgNS, 'filter');
-    blurFilter.setAttribute('id', 'map-biome-blur');
-    blurFilter.setAttribute('x', '-20%');
-    blurFilter.setAttribute('y', '-20%');
-    blurFilter.setAttribute('width', '140%');
-    blurFilter.setAttribute('height', '140%');
-    const blur = document.createElementNS(svgNS, 'feGaussianBlur');
-    blur.setAttribute('stdDeviation', '17');
-    blurFilter.append(blur);
-    defs.append(blurFilter);
-
-    for (const [biome, blobs] of Object.entries(BIOME_BLOBS)) {
-      const mask = document.createElementNS(svgNS, 'mask');
-      mask.setAttribute('id', `map-biome-mask-${biome}`);
-      mask.setAttribute('maskUnits', 'userSpaceOnUse');
-      mask.setAttribute('x', String(bounds.minX));
-      mask.setAttribute('y', String(bounds.minY));
-      mask.setAttribute('width', String(spanX));
-      mask.setAttribute('height', String(spanY));
-      const maskBg = document.createElementNS(svgNS, 'rect');
-      maskBg.setAttribute('x', String(bounds.minX));
-      maskBg.setAttribute('y', String(bounds.minY));
-      maskBg.setAttribute('width', String(spanX));
-      maskBg.setAttribute('height', String(spanY));
-      maskBg.setAttribute('fill', '#000');
-      mask.append(maskBg);
-      const shapes = document.createElementNS(svgNS, 'g');
-      shapes.setAttribute('fill', '#fff');
-      shapes.setAttribute('filter', 'url(#map-biome-blur)');
-      for (const [cx, cy, rx, ry] of blobs) {
-        const ellipse = document.createElementNS(svgNS, 'ellipse');
-        ellipse.setAttribute('cx', String(cx));
-        ellipse.setAttribute('cy', String(cy));
-        ellipse.setAttribute('rx', String(rx));
-        ellipse.setAttribute('ry', String(ry));
-        shapes.append(ellipse);
-      }
-      mask.append(shapes);
-      defs.append(mask);
-      const layer = document.createElementNS(svgNS, 'rect');
-      layer.setAttribute('x', String(bounds.minX));
-      layer.setAttribute('y', String(bounds.minY));
-      layer.setAttribute('width', String(spanX));
-      layer.setAttribute('height', String(spanY));
-      layer.setAttribute('class', `map-biome-layer map-biome-layer-${biome}`);
-      layer.setAttribute('fill', `url(#map-biome-${biome})`);
-      layer.setAttribute('mask', `url(#map-biome-mask-${biome})`);
-      biomeField.append(layer);
-    }
-    svg.append(biomeField);
-
-    // v0.93: soft hill-shade overlay over the ground tiles so the field reads
-    // as terrain instead of a flat colored sheet. Kept underneath territory,
-    // terrain stamps and roads.
-    const relief = document.createElementNS(svgNS, 'image');
-    relief.setAttribute('href', '/assets/textures/map/relief_shade.png');
-    relief.setAttribute('x', String(bounds.minX));
-    relief.setAttribute('y', String(bounds.minY));
-    relief.setAttribute('width', String(spanX));
-    relief.setAttribute('height', String(spanY));
-    relief.setAttribute('preserveAspectRatio', 'none');
-    relief.setAttribute('class', 'map-relief-shade');
-    svg.append(relief);
+    // v1.99: the 12x12 cells stay in the DOM as biome metadata only; the
+    // organic ground (dirt base, masked biome blobs, relief shade) is baked
+    // into ground_baked.png by scripts/bake-map-ground.py and drawn above.
 
     // v0.50: light faction wash. Every matrix cell belongs to the nearest
-    // visible location, so a captured garrison repaints the ground on the next
-    // refresh. The fill stays translucent and keeps the biome art visible.
+    // visible location, so a captured garrison repaints the ground on the
+    // next refresh. The fill stays translucent and keeps the biome art
+    // visible. v1.99: the wash is rasterized once per refresh into an
+    // offscreen canvas (blur included) and drawn as a single SVG image —
+    // the CSS blur(9px) over 144 SVG rects re-rasterized on every repaint.
     const territoryLayer = document.createElementNS(svgNS, 'g');
     territoryLayer.setAttribute('class', 'map-territory');
+    const territoryImage = document.createElementNS(svgNS, 'image');
+    territoryImage.setAttribute('x', String(bounds.minX));
+    territoryImage.setAttribute('y', String(bounds.minY));
+    territoryImage.setAttribute('width', String(spanX));
+    territoryImage.setAttribute('height', String(spanY));
+    territoryImage.setAttribute('preserveAspectRatio', 'none');
+    territoryImage.setAttribute('class', 'map-territory-image');
+    territoryLayer.append(territoryImage);
     const visibleLocations = data.locations.filter((loc) => loc.isVisible);
     /**
      * @param {number} x
@@ -915,25 +836,44 @@ export function renderMap(root, options) {
       }
       return best ? best.activeControllerId ?? best.controllingFaction ?? null : null;
     };
-    for (let row = 0; row < MAP_ROWS; row += 1) {
-      for (let col = 0; col < MAP_COLS; col += 1) {
-        const cell = document.createElementNS(svgNS, 'rect');
-        cell.setAttribute('x', String(bounds.minX + col * cellW));
-        cell.setAttribute('y', String(bounds.minY + row * cellH));
-        cell.setAttribute('width', String(cellW));
-        cell.setAttribute('height', String(cellH));
-        cell.setAttribute('class', 'map-territory-cell');
-        const controller = controllerIdAt(
-          bounds.minX + (col + 0.5) * cellW,
-          bounds.minY + (row + 0.5) * cellH,
-        );
-        cell.setAttribute('data-controller', controller ?? 'neutral');
-        cell.setAttribute(
-          'fill',
-          controller ? FACTION_COLORS[controller] ?? FACTION_COLORS.neutral : FACTION_COLORS.neutral,
-        );
-        cell.setAttribute('fill-opacity', controller ? '0.12' : '0.05');
-        territoryLayer.append(cell);
+    // Rasterize the 12x12 controller wash into a small canvas, blur it there,
+    // and hand the result to the SVG as one image. Fallback without canvas
+    // (jsdom): skip the wash entirely — it is decorative.
+    {
+      const canvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+      if (canvas && typeof canvas.getContext === 'function') {
+        const px = 360;
+        canvas.width = px;
+        canvas.height = px;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          const cell = px / MAP_COLS;
+          for (let row = 0; row < MAP_ROWS; row += 1) {
+            for (let col = 0; col < MAP_COLS; col += 1) {
+              const controller = controllerIdAt(
+                bounds.minX + (col + 0.5) * (spanX / MAP_COLS),
+                bounds.minY + (row + 0.5) * (spanY / MAP_ROWS),
+              );
+              const color = controller
+                ? FACTION_COLORS[controller] ?? FACTION_COLORS.neutral
+                : FACTION_COLORS.neutral;
+              ctx.globalAlpha = controller ? 0.12 : 0.05;
+              ctx.fillStyle = color;
+              ctx.fillRect(Math.round(col * cell), Math.round(row * cell), Math.ceil(cell), Math.ceil(cell));
+            }
+          }
+          ctx.globalAlpha = 1;
+          // One blur pass here replaces the old CSS filter on the live layer.
+          const soft = document.createElement('canvas');
+          soft.width = px;
+          soft.height = px;
+          const sctx = soft.getContext('2d');
+          if (sctx) {
+            sctx.filter = 'blur(9px)';
+            sctx.drawImage(canvas, 0, 0);
+            territoryImage.setAttribute('href', soft.toDataURL('image/png'));
+          }
+        }
       }
     }
     svg.append(territoryLayer);
@@ -1624,6 +1564,45 @@ export function renderMap(root, options) {
         badge.title = t('ui.map.tooltip.battle', { host: battle.hostName || '—', n: battle.players });
         cell.append(badge);
       }
+      // v1.99: animated pressure markers. The four pulse clips live in
+      // /assets/fx/map/ and startMarkerAnim() drives every img.map-marker-anim
+      // on the screen, so new badges only need markerAnimImg(clip).
+      if (loc.siege) {
+        const badge = document.createElement('span');
+        badge.className = 'map-marker map-marker-siege';
+        badge.append(markerAnimImg('battle_pulse'));
+        badge.title = t('ui.map.tooltip.siege', { room: loc.siege.room, rooms: loc.siege.rooms });
+        cell.append(badge);
+        lines.push(badge.title);
+      }
+      if (loc.blockade && loc.blockade.status === 'mobs') {
+        const badge = document.createElement('span');
+        badge.className = 'map-marker map-marker-blockade';
+        badge.append(markerAnimImg('battle_pulse'));
+        badge.title = t('ui.map.tooltip.blockade', {
+          name: t(loc.blockade.nameKey),
+          band: t(`ui.blockade.band.${loc.blockade.dangerBand}`),
+        });
+        cell.append(badge);
+      }
+      if (loc.bossHere) {
+        const badge = document.createElement('span');
+        badge.className = 'map-marker map-marker-boss';
+        badge.append(markerAnimImg('boss_aura'));
+        badge.title = t('ui.map.tooltip.boss', {
+          name: dungeonHere ? t(dungeonHere.nameKey) : t(loc.nameKey ?? ''),
+        });
+        cell.append(badge);
+        lines.push(badge.title);
+      }
+      if (loc.caravanHere) {
+        const badge = document.createElement('span');
+        badge.className = 'map-marker map-marker-caravan';
+        badge.append(markerAnimImg('caravan_move'));
+        badge.title = t('ui.map.tooltip.caravan');
+        cell.append(badge);
+        lines.push(badge.title);
+      }
       if (loc.radiation && loc.radiation.max > 0) {
         lines.push(t('ui.map.tooltip.radiation', { min: loc.radiation.min, max: loc.radiation.max }));
         const badge = document.createElement('span');
@@ -1646,13 +1625,15 @@ export function renderMap(root, options) {
           lines.push(t('ui.location.blockade.cleared'));
         } else {
           lines.push(t('ui.map.tooltip.blockade', { name: t(loc.blockade.nameKey), band }));
-          const badge = document.createElement('span');
-          badge.className = 'map-marker map-marker-blockade';
-          badge.textContent = loc.blockade.status === 'unknown' ? '?' : '🚧';
-          badge.title = loc.blockade.status === 'unknown'
-            ? t('ui.map.blockade.unknown')
-            : t(loc.blockade.nameKey);
-          cell.append(badge);
+          // status 'mobs' already placed an animated battle badge above; this
+          // static badge covers the intel-unknown case only.
+          if (loc.blockade.status === 'unknown') {
+            const badge = document.createElement('span');
+            badge.className = 'map-marker map-marker-blockade';
+            badge.textContent = '?';
+            badge.title = t('ui.map.blockade.unknown');
+            cell.append(badge);
+          }
         }
       }
       const services = loc.services ?? {};

@@ -8721,5 +8721,8 @@
   "perk.healer_2.name": "Healer",
   "perk.healer_2.desc": "Medkit and stimulant healing +20%.",
   "perk.healer_3.name": "Healer",
-  "perk.healer_3.desc": "Medkit and stimulant healing +30%."
+  "perk.healer_3.desc": "Medkit and stimulant healing +30%.",
+  "ui.map.tooltip.siege": "City siege in progress — room {room} of {rooms}",
+  "ui.map.tooltip.boss": "Boss inside the mine: {name}",
+  "ui.map.tooltip.caravan": "Caravan on the road (intercept it at the location)"
 }

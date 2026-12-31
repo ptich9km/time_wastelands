@@ -59,6 +59,8 @@ import {
 } from '../game/entities/location-actor';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { listCaravansAt } from '../game/economy/caravans';
+import { listAllActiveCaravans } from '../db/shop-offer-repo';
+import { listMineBosses } from '../db/mine-boss-repo';
 import { buildBattleState, FIELD_MAP_SIZE } from '../game/battle/start';
 import {
   blockadeForLocation,
@@ -98,6 +100,10 @@ function toMapLocation(
   visited: Set<string>,
   battleByLocation: Map<string, ReturnType<typeof listActiveBattles>[number]>,
   strategyByLocation: Map<string, LocationStrategy>,
+  pressure: { bossLocationIds: Set<string>; caravanLocationIds: Set<string> } = {
+    bossLocationIds: new Set(),
+    caravanLocationIds: new Set(),
+  },
 ) {
   // Hidden cells only need enough data to draw fog. Do not leak names,
   // factions, events, services or battle presence for undiscovered locations.
@@ -185,6 +191,10 @@ function toMapLocation(
           windowEnd: new Date(activeEvent.windowEnd).toISOString(),
         }
       : null,
+    // v1.99: map pressure markers. Boss/caravan presence animates the map
+    // icons; sieges/blockades animate their existing markers.
+    bossHere: pressure.bossLocationIds.has(loc.id),
+    caravanHere: pressure.caravanLocationIds.has(loc.id),
     activeBattle: battle
       ? {
           id: battle.id,
@@ -265,6 +275,20 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     const strategyByLocation = new Map(
       listLocationStrategies(app.db).map((state) => [state.locationId, state]),
     );
+    // v1.99: live world pressure for the map markers — mine bosses in the
+    // field and caravans on the roads. Both are single cheap reads; the
+    // dungeon->location mapping comes from the dungeon catalogue.
+    const bossLocationIds = new Set(
+      listMineBosses(app.db)
+        .map((boss) =>
+          app.gameData.dungeons.dungeons.find((d) => d.id === boss.dungeonId)
+            ?.locationId,
+        )
+        .filter((id): id is string => Boolean(id)),
+    );
+    const caravanLocationIds = new Set(
+      listAllActiveCaravans(app.db).map((caravan) => caravan.locationId),
+    );
     return {
       size: world.size,
       // v0.10: the TZ map rectangle. Kept explicit because an even 360-wide
@@ -272,7 +296,10 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
       sectors: sectorSummaries(app.gameData),
       locations: world.locations.map((l) =>
-        toMapLocation(app, l, visible, visited, battleByLocation, strategyByLocation),
+        toMapLocation(app, l, visible, visited, battleByLocation, strategyByLocation, {
+          bossLocationIds,
+          caravanLocationIds,
+        }),
       ),
       visible: [...visible],
       current: character.location_id,

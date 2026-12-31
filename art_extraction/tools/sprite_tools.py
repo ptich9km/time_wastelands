@@ -627,6 +627,32 @@ def cut_rows(path: Path, out: Path, names: list[str], rows: int,
             "feet_y": feet_y, "frames": written}
 
 
+def bake_shadow(paths: list[Path], dx: int, dy: int, blur: int,
+                alpha: float = 0.55) -> int:
+    """Composite a soft drop shadow under each sprite, in place.
+
+    The runtime CSS carried `filter: drop-shadow(...)` on every map stamp and
+    marker; repaint of 300+ filtered images every frame was measurable. The
+    shadow is baked into the PNG once, and the CSS filter is removed. Shadows
+    stay inside the frame because the sprite never fills the full canvas.
+    """
+    from PIL import ImageFilter
+    changed = 0
+    for path in expand_inputs(paths):
+        img = Image.open(path).convert("RGBA")
+        alpha_ch = img.getchannel("A")
+        shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        black = Image.new("RGBA", img.size, (0, 0, 0, int(255 * alpha)))
+        shadow.paste(black, (dx, dy), alpha_ch)
+        if blur > 0:
+            shadow = shadow.filter(ImageFilter.GaussianBlur(blur))
+        # Shadow under the sprite: composite shadow first, then the sprite.
+        out = Image.alpha_composite(shadow, img)
+        out.save(path)
+        changed += 1
+    return changed
+
+
 def expand_inputs(paths: list[Path]) -> list[Path]:
     """Expand shell-style wildcards for native-callers that do not glob."""
     out: list[Path] = []
@@ -721,6 +747,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--columns", type=int, default=4)
     p.add_argument("--cell", type=int, default=128)
+
+    p = sub.add_parser("bake-shadow",
+                       help="bake a soft drop shadow into sprites, in place")
+    p.add_argument("images", type=Path, nargs="+")
+    p.add_argument("--dx", type=int, default=2)
+    p.add_argument("--dy", type=int, default=3)
+    p.add_argument("--blur", type=int, default=2)
+    p.add_argument("--alpha", type=float, default=0.55)
     return parser
 
 
@@ -766,6 +800,10 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         contact_sheet(images, args.out, args.columns, args.cell)
         return 0
+    if args.command == "bake-shadow":
+        changed = bake_shadow(args.images, args.dx, args.dy, args.blur, args.alpha)
+        print(f"bake-shadow: {changed} file(s)")
+        return 0 if changed else 1
     return 2
 
 

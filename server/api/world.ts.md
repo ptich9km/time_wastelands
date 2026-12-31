@@ -24,3 +24,8 @@ World map, location screen and travel REST API (Stage 3) — travel is where mos
 
 v1.96.1: the payload includes `teleports` (full route list for client-side
 route planning) and `characterLevel` (route danger markers on the map).
+
+v1.99: the map payload carries live pressure flags — `bossHere` (a mine boss
+is spawned in a dungeon at the location, via listMineBosses mapped through the
+dungeon catalogue) and `caravanHere` (an active caravan, via
+listAllActiveCaravans). Both are single cheap reads per /api/world call.

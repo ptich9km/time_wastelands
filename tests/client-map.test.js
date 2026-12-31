@@ -84,24 +84,19 @@ describe('world map 360×360', () => {
       '-179 -179 359 359',
     );
     expect(root.querySelectorAll('.map-road')).toHaveLength(1);
-    // v0.38: the world is a 12x12 matrix of biome rectangles.
+    // v0.38: the world is a 12x12 matrix of biome rectangles (metadata only).
     const cells = [...root.querySelectorAll('.map-cell')];
     expect(cells).toHaveLength(144);
     const biomes = new Set(cells.map((cell) => cell.getAttribute('data-biome')));
     expect(biomes.size).toBeGreaterThan(1);
     expect(biomes.has('grass') || biomes.has('desert') || biomes.has('dirt')).toBe(true);
-    // v0.39: each biome is painted by an SVG pattern holding the ground tile.
-    const patterns = [...root.querySelectorAll('pattern[id^="map-biome-"]')];
-    expect(patterns.map((node) => node.id)).toEqual([
-      'map-biome-grass',
-      'map-biome-dirt',
-      'map-biome-desert',
-      'map-biome-ash',
-    ]);
-    for (const pattern of patterns) {
-      const image = pattern.querySelector('image');
-      expect(image.getAttribute('href')).toMatch(/^\/assets\/textures\/map\/biome_\w+\.png$/);
-    }
+    // v1.99: the visible ground is one baked texture (radial wash + tiles +
+    // blurred blobs + relief), produced by scripts/bake-map-ground.py.
+    const ground = root.querySelector('.map-ground');
+    expect(ground.getAttribute('href')).toBe('/assets/textures/map/ground_baked.png');
+    expect(root.querySelectorAll('pattern[id^="map-biome-"]')).toHaveLength(0);
+    expect(root.querySelectorAll('.map-biome-layer')).toHaveLength(0);
+    expect(root.querySelectorAll('.map-relief-shade')).toHaveLength(0);
     expect(root.querySelectorAll('.map-location')).toHaveLength(2);
     expect(root.querySelector('.map-location.current')).not.toBeNull();
     // v0.93: locations are illustrated art icons instead of thumbnails/emoji.
@@ -111,17 +106,9 @@ describe('world map 360×360', () => {
       '/assets/map/locations/city_neutral.png',
       '/assets/map/locations/road_post.png',
     ]);
-    // v0.93: terrain stamps and relief overlay make the field non-flat.
+    // v0.93: terrain stamps make the field non-flat (shadows baked into PNG).
     expect(root.querySelectorAll('.map-terrain image.map-terrain-stamp').length)
       .toBeGreaterThan(10);
-    expect(root.querySelector('.map-relief-shade').getAttribute('href'))
-      .toBe('/assets/textures/map/relief_shade.png');
-    // v0.93: the old flat cell fills are metadata; biomes paint as soft blobs.
-    expect(root.querySelectorAll('.map-biome-layer')).toHaveLength(3);
-    expect(root.querySelector('.map-biome-base')).not.toBeNull();
-    for (const biome of ['grass', 'ash', 'desert']) {
-      expect(root.querySelector(`#map-biome-mask-${biome}`)).not.toBeNull();
-    }
     // Each road gets a casing line under the coloured core line.
     expect(root.querySelectorAll('.map-road-casing')).toHaveLength(1);
     expect(root.querySelector('.map-road').tagName.toLowerCase()).toBe('path');
@@ -703,22 +690,12 @@ describe('world map 360×360', () => {
     const world = root.querySelector('.map-world');
     expect(world.style.width).toBe(`${mapBaseSize(window.innerHeight)}px`);
 
-    // v0.50: every matrix cell is tinted by its nearest location controller.
+    // v0.50: the territory wash is one baked image (an offscreen canvas
+    // rasterizes the 12x12 controller grid + blur once per refresh). jsdom
+    // has no canvas, so the decorative wash is skipped there.
     const territory = root.querySelector('.map-territory');
     expect(territory).not.toBeNull();
-    const cells = [...territory.querySelectorAll('.map-territory-cell')];
-    expect(cells).toHaveLength(144);
-    const controllers = new Set(cells.map((cell) => cell.getAttribute('data-controller')));
-    expect(controllers).toEqual(new Set(['soviet', 'usa', 'neutral']));
-    const sovietCell = cells.find(
-      (cell) => cell.getAttribute('data-controller') === 'soviet',
-    );
-    expect(sovietCell.getAttribute('fill')).toBe('#a83232');
-    expect(Number.parseFloat(sovietCell.getAttribute('fill-opacity'))).toBeLessThan(0.2);
-    const neutralCell = cells.find(
-      (cell) => cell.getAttribute('data-controller') === 'neutral',
-    );
-    expect(neutralCell.getAttribute('fill')).toBe('#8a8178');
+    expect(territory.querySelectorAll('.map-territory-cell')).toHaveLength(0);
 
     // Both faction bases get a soft heartland halo.
     const halos = [...root.querySelectorAll('.map-faction-halo')];

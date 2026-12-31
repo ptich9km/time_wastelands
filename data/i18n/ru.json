@@ -8721,5 +8721,8 @@
   "perk.healer_2.name": "Знахарь",
   "perk.healer_2.desc": "Лечение аптечками и стимуляторами +20%.",
   "perk.healer_3.name": "Знахарь",
-  "perk.healer_3.desc": "Лечение аптечками и стимуляторами +30%."
+  "perk.healer_3.desc": "Лечение аптечками и стимуляторами +30%.",
+  "ui.map.tooltip.siege": "Осада города идёт — комната {room} из {rooms}",
+  "ui.map.tooltip.boss": "В шахте босс: {name}",
+  "ui.map.tooltip.caravan": "Караван на пути (можно перехватить на локации)"
 }
