@@ -17,3 +17,7 @@ Inventory and equipment REST API (Stage 4b): state view, equip/unequip, drop, di
 
 ## Gotchas
 - Persisted `hp_max` is the ceiling; set/gear HP is battle-only. Repair, upgrade and plates re-check the city server-side despite UI hiding.
+
+v1.98: the use-item heal multiplies by the perk split (foodHealMult for
+foodBuff consumables, medicineHealMult otherwise); the load screen's carry
+capacity includes the strong_back perk multiplier.

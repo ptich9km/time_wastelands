@@ -9,3 +9,6 @@ Shared character load calculation (v0.95): inventory screen and world travel enc
 ## Gotchas
 - Uses `getCharacterStatsView` (effective STR) and takes `now` for lazily-expiring food buffs.
 - The battle AP penalty uses the same function — do not duplicate the 50% threshold.
+
+v1.98: gameData now requires perks; the carry capacity multiplies in
+getCharacterPerkBonuses().carryCapacityMult alongside the profession bonus.

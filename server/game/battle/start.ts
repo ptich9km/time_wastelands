@@ -5,6 +5,33 @@ import path from 'node:path';
 import type Database from 'better-sqlite3';
 import { calcApMax, calcHpMax, type Character } from '../entities/character';
 import { mobNpcApMax, mobNpcHpMax } from '../entities/npc-stats';
+import type { ApCosts } from '../../schemas/battle_config';
+
+/**
+ * v1.98: weapon mastery perk discount on the AP cost table. Shoot and reload
+ * costs of the perk's category lose `discount` AP (floor 1). Returns the same
+ * table when no discount is set. The engine applies the identical rule via
+ * `playerBonuses.weaponApDiscount` — keep both in sync.
+ */
+export function applyWeaponApDiscount(
+  apCosts: ApCosts,
+  discount?: Record<string, number>,
+): ApCosts {
+  if (!discount || Object.keys(discount).length === 0) return apCosts;
+  const out = { ...apCosts };
+  for (const [category, value] of Object.entries(discount)) {
+    if (!(value > 0)) continue;
+    const cap = category.charAt(0).toUpperCase() + category.slice(1);
+    for (const key of [`shoot${cap}`, `reload${cap}`]) {
+      const base = (out as Record<string, number>)[key];
+      if (typeof base === 'number') {
+        (out as Record<string, number>)[key] = Math.max(1, base - value);
+      }
+    }
+  }
+  return out;
+}
+
 import { psiMaxFor } from '../entities/psi';
 import { getEquipped, getInventory, type EquippedEntry } from '../../db/inventory-repo';
 import type { Mob } from '../../schemas/mobs';
@@ -922,6 +949,10 @@ export function buildBattleState(
   // v0.37-fix: the host character's perk + profession flat armor, stored on the
   // participant so the engine defends the right character.
   playerArmorBonusFlat = 0,
+  // v1.98: weapon mastery perk AP discount keyed by weapon category. Applied
+  // to the state apCosts copy so the client displays the same costs the
+  // engine charges (the engine applies the same discount via playerBonuses).
+  weaponApDiscount?: Record<string, number>,
 ): BattleState {
   const mobSpawns =
     mapSize.width > ARENA_MAP_SIZE.width
@@ -1024,7 +1055,7 @@ export function buildBattleState(
       ...(caravanId !== undefined ? { caravanId } : {}),
       ...(blockadeId !== undefined ? { blockadeId } : {}),
     },
-    apCosts: effectiveConfig.apCosts,
+    apCosts: applyWeaponApDiscount(effectiveConfig.apCosts, weaponApDiscount),
     healLimit: {
       current: healMax,
       max: healMax,

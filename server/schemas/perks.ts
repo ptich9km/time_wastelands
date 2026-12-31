@@ -44,7 +44,6 @@ export const PerkEffectTypeSchema = z.enum([
   'mine_resource_mult',    // resource drop chance multiplier in mines
   'poison_resist_flat',    // poison damage reduction per tick
   'poison_immune',         // poison never applies
-  'death_keep_ratio',      // share of the lost resources kept on death
   'psi_heal_mult',         // psi healing multiplier
   'psi_damage_mult',       // psi damage multiplier
   'melee_max_damage',      // melee always rolls maximum damage
@@ -56,6 +55,11 @@ export const PerkEffectTypeSchema = z.enum([
   'radiation_resist',
   // v0.6: psi-path trade-off. Firearms deal less damage; psi abilities scale up.
   'firearm_damage_mult',   // multiplier for non-melee weapon shots (0.9 = -10%)
+  // v1.98: build diversification (v1.97.7 perk pass).
+  'carry_capacity_mult',   // carry capacity multiplier (1.15 = +15%)
+  'medicine_heal_mult',    // non-food consumable (medkit/stim) heal multiplier
+  'food_heal_mult',        // one-time heal from eating food, battle and camp
+  'weapon_ap_discount',    // AP discount on shoot/reload costs of a category
 ]);
 export type PerkEffectType = z.infer<typeof PerkEffectTypeSchema>;
 

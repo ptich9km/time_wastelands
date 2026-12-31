@@ -246,9 +246,9 @@ describe('perks: getPerkBonuses', () => {
     expect(bonuses.monsterDamageMult).toBe(1);
   });
 
-  it('Reborn-порт: золото/яд/пси/смерть', () => {
+  it('Reborn-порт: золото/яд/пси', () => {
     const bonuses = getPerkBonuses(
-      ['here_you_are', 'snake_eater', 'poison_addict', 'psi_attack', 'thrifty_person_2'],
+      ['here_you_are', 'snake_eater', 'poison_addict', 'psi_attack'],
       PERKS,
     );
     expect(bonuses.goldenChanceBonus).toBeCloseTo(0.1, 10);
@@ -256,7 +256,6 @@ describe('perks: getPerkBonuses', () => {
     expect(bonuses.poisonResistMax).toBe(5);
     expect(bonuses.poisonImmune).toBe(true);
     expect(bonuses.psiDamageMult).toBeCloseTo(1.05, 10);
-    expect(bonuses.deathKeepRatio).toBe(0.4);
   });
 
   it('несколько damage_mult перемножаются: 1.1 × 1.2 = 1.32', () => {

@@ -8,6 +8,7 @@ import type { Character } from '../entities/character';
 import type { Item } from '../../schemas/items';
 import { getInventory } from '../../db/inventory-repo';
 import { getCharacterProfessionBonuses } from '../entities/profession';
+import { getCharacterPerkBonuses } from '../entities/perk';
 import { getBackpackBonus } from './capacity';
 import { getCharacterStatsView } from '../entities/character-stats';
 import { carryCapacity, inventoryWeight, loadApPenalty } from './weight';
@@ -23,7 +24,7 @@ export interface CharacterLoadStatus {
 
 export function getCharacterLoadStatus(
   db: Database.Database,
-  gameData: Pick<GameData, 'items' | 'professions' | 'armorSets'>,
+  gameData: Pick<GameData, 'items' | 'professions' | 'armorSets' | 'perks'>,
   character: Character,
   now: number = Date.now(),
 ): CharacterLoadStatus {
@@ -39,7 +40,8 @@ export function getCharacterLoadStatus(
   const backpack = getBackpackBonus(db, items);
   const maxWeight = carryCapacity(
     stats.str,
-    professionBonuses.carryCapacityMult,
+    professionBonuses.carryCapacityMult *
+      getCharacterPerkBonuses(db, gameData.perks.perks).carryCapacityMult,
     backpack?.capacityKg ?? 0,
   );
   const loadRatio = maxWeight > 0 ? usedWeight / maxWeight : 0;

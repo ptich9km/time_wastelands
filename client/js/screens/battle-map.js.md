@@ -86,3 +86,6 @@ player move step now costs one rebuild instead of two (~80 ms long task +
 full-board repaint each on the v1.97 full-bleed board). Note: rAF-based
 coalescing was tried and dropped — jsdom's rAF stub never fires, breaking
 tests.
+
+v1.98 note: mastery perk AP discounts arrive already baked into
+state.apCosts (buildBattleState), so the client needs no discount logic.

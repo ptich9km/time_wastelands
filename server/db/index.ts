@@ -566,5 +566,18 @@ export function openDb(dbFile: string): Database.Database {
   // Created here, not in schema.sql: a pre-v0.4 characters table has no
   // account_id until the ALTER above runs.
   db.exec('CREATE INDEX IF NOT EXISTS idx_characters_account ON characters(account_id)');
+
+  // v1.98: the death-keep perks (thrifty_person_1/2, stay_with_me) computed
+  // a deathKeepRatio no death code ever read — they did nothing. Remove the
+  // rows and refund the perk point so a taken-but-dead perk is not a loss.
+  const refundDeadPerk = db.prepare(
+    `UPDATE characters SET perk_points = perk_points + 1
+     WHERE id IN (SELECT character_id FROM character_perks WHERE perk_id = ?)`,
+  );
+  const deleteDeadPerk = db.prepare('DELETE FROM character_perks WHERE perk_id = ?');
+  for (const deadPerk of ['thrifty_person_1', 'thrifty_person_2', 'stay_with_me']) {
+    refundDeadPerk.run(deadPerk);
+    deleteDeadPerk.run(deadPerk);
+  }
   return db;
 }

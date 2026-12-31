@@ -13,3 +13,12 @@ Perk system core (v0.2-B1a): taken perks, availability and aggregated bonuses. P
 ## Gotchas
 - Rank-granted perks are `autoGranted` — inserted by `military.ts`, never refundable via respec.
 - Stat checks use effective totals, not the raw row.
+
+v1.98: build diversification pass. New effect types: carry_capacity_mult,
+medicine_heal_mult (non-food consumable heals), food_heal_mult (one-time food
+heal), weapon_ap_discount (per-category AP discount on shoot/reload, routed
+through addWeaponEffect like the other weapon_* effects; map keyed by
+category). The death-keep perks (thrifty_person_1/2, stay_with_me) and their
+deathKeepRatio bonus were removed: the death code never read the value.
+New perks: strong_back_1-3, healer_1-3, well_fed_1-3, mastery_<cat>_1/2 for
+light/medium/heavy/sniper/melee.

@@ -55,7 +55,6 @@ const WIRED_EFFECTS = new Set([
   'mine_resource_mult',
   'poison_resist_flat',
   'poison_immune',
-  'death_keep_ratio',
   'psi_heal_mult',
   'psi_damage_mult',
   'firearm_damage_mult',
@@ -64,6 +63,11 @@ const WIRED_EFFECTS = new Set([
   'resource_qty_mult',
   'regen_mult',
   'radiation_resist',
+  // v1.98: build diversification pass.
+  'carry_capacity_mult',
+  'medicine_heal_mult',
+  'food_heal_mult',
+  'weapon_ap_discount',
 ]);
 
 describe('v0.6 perk integration and balance', () => {

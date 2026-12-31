@@ -22,3 +22,8 @@ Access control: battle reads/subscribes go through `access.ts`; per-viewer
 rewards are stored in `battle_sessions.rewards_json`
 (`{ hostCharacterId, byCharacterId }`). Post-battle settlement is delegated to
 `sync.ts` — nothing here writes HP/XP/loot directly.
+
+v1.98: startBattle passes perkBonuses.carryCapacityMult (multiplied with the
+profession's) into buildBattleState and perkBonuses.weaponApDiscount as the
+new apCosts discount parameter; applyAction gets the full playerBonuses so
+the engine applies heal/AP-cost perks itself.

@@ -29,3 +29,10 @@ Exports:
 
 Defeat/loot settlement is NOT here: post-battle HP/XP/loot/ammo lives in
 `sync.ts` only.
+
+v1.98: perk hooks in applyAction. The shoot and reload costs subtract the
+player's weaponApDiscount for the weapon category (floor 1); useItem healing
+multiplies by foodHealMult for foodBuff consumables and medicineHealMult for
+everything else, alongside the existing profession healMult and level curve.
+The same discount is baked into state.apCosts by buildBattleState — keep the
+two in sync.

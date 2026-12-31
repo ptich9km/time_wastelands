@@ -909,46 +909,6 @@
       ]
     },
     {
-      "id": "thrifty_person_1",
-      "nameKey": "perk.thrifty_person_1.name",
-      "descriptionKey": "perk.thrifty_person_1.desc",
-      "branch": "survival",
-      "tier": 2,
-      "chainId": "thrifty_person",
-      "rank": 1,
-      "requirements": {
-        "level": 4,
-        "previousPerks": []
-      },
-      "effects": [
-        {
-          "type": "death_keep_ratio",
-          "value": 0.25
-        }
-      ]
-    },
-    {
-      "id": "thrifty_person_2",
-      "nameKey": "perk.thrifty_person_2.name",
-      "descriptionKey": "perk.thrifty_person_2.desc",
-      "branch": "survival",
-      "tier": 3,
-      "chainId": "thrifty_person",
-      "rank": 2,
-      "requirements": {
-        "level": 5,
-        "previousPerks": [
-          "thrifty_person_1"
-        ]
-      },
-      "effects": [
-        {
-          "type": "death_keep_ratio",
-          "value": 0.4
-        }
-      ]
-    },
-    {
       "id": "high_agressive",
       "nameKey": "perk.high_agressive.name",
       "descriptionKey": "perk.high_agressive.desc",
@@ -1170,23 +1130,6 @@
         {
           "type": "encounter_size_mult",
           "value": 1.1
-        }
-      ]
-    },
-    {
-      "id": "stay_with_me",
-      "nameKey": "perk.stay_with_me.name",
-      "descriptionKey": "perk.stay_with_me.desc",
-      "branch": "survival",
-      "tier": 3,
-      "requirements": {
-        "level": 7,
-        "previousPerks": []
-      },
-      "effects": [
-        {
-          "type": "death_keep_ratio",
-          "value": 0.15
         }
       ]
     },
@@ -1621,6 +1564,399 @@
         {
           "type": "hit_bonus_flat",
           "value": 10
+        }
+      ]
+    },
+    {
+      "id": "strong_back_1",
+      "nameKey": "perk.strong_back_1.name",
+      "descriptionKey": "perk.strong_back_1.desc",
+      "branch": "survival",
+      "tier": 2,
+      "chainId": "strong_back",
+      "rank": 1,
+      "requirements": {
+        "level": 4,
+        "previousPerks": []
+      },
+      "effects": [
+        {
+          "type": "carry_capacity_mult",
+          "value": 1.15
+        }
+      ]
+    },
+    {
+      "id": "strong_back_2",
+      "nameKey": "perk.strong_back_2.name",
+      "descriptionKey": "perk.strong_back_2.desc",
+      "branch": "survival",
+      "tier": 3,
+      "chainId": "strong_back",
+      "rank": 2,
+      "requirements": {
+        "level": 6,
+        "previousPerks": [
+          "strong_back_1"
+        ]
+      },
+      "effects": [
+        {
+          "type": "carry_capacity_mult",
+          "value": 1.2
+        }
+      ]
+    },
+    {
+      "id": "strong_back_3",
+      "nameKey": "perk.strong_back_3.name",
+      "descriptionKey": "perk.strong_back_3.desc",
+      "branch": "survival",
+      "tier": 4,
+      "chainId": "strong_back",
+      "rank": 3,
+      "requirements": {
+        "level": 9,
+        "previousPerks": [
+          "strong_back_2"
+        ]
+      },
+      "effects": [
+        {
+          "type": "carry_capacity_mult",
+          "value": 1.3
+        }
+      ]
+    },
+    {
+      "id": "well_fed_1",
+      "nameKey": "perk.well_fed_1.name",
+      "descriptionKey": "perk.well_fed_1.desc",
+      "branch": "survival",
+      "tier": 2,
+      "chainId": "well_fed",
+      "rank": 1,
+      "requirements": {
+        "level": 3,
+        "previousPerks": []
+      },
+      "effects": [
+        {
+          "type": "food_heal_mult",
+          "value": 1.5
+        }
+      ]
+    },
+    {
+      "id": "well_fed_2",
+      "nameKey": "perk.well_fed_2.name",
+      "descriptionKey": "perk.well_fed_2.desc",
+      "branch": "survival",
+      "tier": 3,
+      "chainId": "well_fed",
+      "rank": 2,
+      "requirements": {
+        "level": 5,
+        "previousPerks": [
+          "well_fed_1"
+        ]
+      },
+      "effects": [
+        {
+          "type": "food_heal_mult",
+          "value": 1.75
+        }
+      ]
+    },
+    {
+      "id": "well_fed_3",
+      "nameKey": "perk.well_fed_3.name",
+      "descriptionKey": "perk.well_fed_3.desc",
+      "branch": "survival",
+      "tier": 4,
+      "chainId": "well_fed",
+      "rank": 3,
+      "requirements": {
+        "level": 8,
+        "previousPerks": [
+          "well_fed_2"
+        ]
+      },
+      "effects": [
+        {
+          "type": "food_heal_mult",
+          "value": 2.0
+        }
+      ]
+    },
+    {
+      "id": "mastery_light_1",
+      "nameKey": "perk.mastery_light_1.name",
+      "descriptionKey": "perk.mastery_light_1.desc",
+      "branch": "combat",
+      "tier": 2,
+      "chainId": "mastery_light",
+      "rank": 1,
+      "requirements": {
+        "level": 3,
+        "previousPerks": []
+      },
+      "effects": [
+        {
+          "type": "weapon_ap_discount",
+          "value": 1,
+          "category": "light"
+        }
+      ]
+    },
+    {
+      "id": "mastery_light_2",
+      "nameKey": "perk.mastery_light_2.name",
+      "descriptionKey": "perk.mastery_light_2.desc",
+      "branch": "combat",
+      "tier": 3,
+      "chainId": "mastery_light",
+      "rank": 2,
+      "requirements": {
+        "level": 5,
+        "previousPerks": [
+          "mastery_light_1"
+        ]
+      },
+      "effects": [
+        {
+          "type": "weapon_ap_discount",
+          "value": 1,
+          "category": "light"
+        }
+      ]
+    },
+    {
+      "id": "mastery_medium_1",
+      "nameKey": "perk.mastery_medium_1.name",
+      "descriptionKey": "perk.mastery_medium_1.desc",
+      "branch": "combat",
+      "tier": 2,
+      "chainId": "mastery_medium",
+      "rank": 1,
+      "requirements": {
+        "level": 4,
+        "previousPerks": []
+      },
+      "effects": [
+        {
+          "type": "weapon_ap_discount",
+          "value": 1,
+          "category": "medium"
+        }
+      ]
+    },
+    {
+      "id": "mastery_medium_2",
+      "nameKey": "perk.mastery_medium_2.name",
+      "descriptionKey": "perk.mastery_medium_2.desc",
+      "branch": "combat",
+      "tier": 3,
+      "chainId": "mastery_medium",
+      "rank": 2,
+      "requirements": {
+        "level": 6,
+        "previousPerks": [
+          "mastery_medium_1"
+        ]
+      },
+      "effects": [
+        {
+          "type": "weapon_ap_discount",
+          "value": 1,
+          "category": "medium"
+        }
+      ]
+    },
+    {
+      "id": "mastery_heavy_1",
+      "nameKey": "perk.mastery_heavy_1.name",
+      "descriptionKey": "perk.mastery_heavy_1.desc",
+      "branch": "combat",
+      "tier": 2,
+      "chainId": "mastery_heavy",
+      "rank": 1,
+      "requirements": {
+        "level": 5,
+        "previousPerks": []
+      },
+      "effects": [
+        {
+          "type": "weapon_ap_discount",
+          "value": 1,
+          "category": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "mastery_heavy_2",
+      "nameKey": "perk.mastery_heavy_2.name",
+      "descriptionKey": "perk.mastery_heavy_2.desc",
+      "branch": "combat",
+      "tier": 3,
+      "chainId": "mastery_heavy",
+      "rank": 2,
+      "requirements": {
+        "level": 8,
+        "previousPerks": [
+          "mastery_heavy_1"
+        ]
+      },
+      "effects": [
+        {
+          "type": "weapon_ap_discount",
+          "value": 1,
+          "category": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "mastery_sniper_1",
+      "nameKey": "perk.mastery_sniper_1.name",
+      "descriptionKey": "perk.mastery_sniper_1.desc",
+      "branch": "combat",
+      "tier": 2,
+      "chainId": "mastery_sniper",
+      "rank": 1,
+      "requirements": {
+        "level": 5,
+        "previousPerks": []
+      },
+      "effects": [
+        {
+          "type": "weapon_ap_discount",
+          "value": 1,
+          "category": "sniper"
+        }
+      ]
+    },
+    {
+      "id": "mastery_sniper_2",
+      "nameKey": "perk.mastery_sniper_2.name",
+      "descriptionKey": "perk.mastery_sniper_2.desc",
+      "branch": "combat",
+      "tier": 3,
+      "chainId": "mastery_sniper",
+      "rank": 2,
+      "requirements": {
+        "level": 8,
+        "previousPerks": [
+          "mastery_sniper_1"
+        ]
+      },
+      "effects": [
+        {
+          "type": "weapon_ap_discount",
+          "value": 1,
+          "category": "sniper"
+        }
+      ]
+    },
+    {
+      "id": "mastery_melee_1",
+      "nameKey": "perk.mastery_melee_1.name",
+      "descriptionKey": "perk.mastery_melee_1.desc",
+      "branch": "combat",
+      "tier": 2,
+      "chainId": "mastery_melee",
+      "rank": 1,
+      "requirements": {
+        "level": 3,
+        "previousPerks": []
+      },
+      "effects": [
+        {
+          "type": "weapon_ap_discount",
+          "value": 1,
+          "category": "melee"
+        }
+      ]
+    },
+    {
+      "id": "mastery_melee_2",
+      "nameKey": "perk.mastery_melee_2.name",
+      "descriptionKey": "perk.mastery_melee_2.desc",
+      "branch": "combat",
+      "tier": 3,
+      "chainId": "mastery_melee",
+      "rank": 2,
+      "requirements": {
+        "level": 5,
+        "previousPerks": [
+          "mastery_melee_1"
+        ]
+      },
+      "effects": [
+        {
+          "type": "weapon_ap_discount",
+          "value": 1,
+          "category": "melee"
+        }
+      ]
+    },
+    {
+      "id": "healer_1",
+      "nameKey": "perk.healer_1.name",
+      "descriptionKey": "perk.healer_1.desc",
+      "branch": "survival",
+      "tier": 2,
+      "chainId": "healer",
+      "rank": 1,
+      "requirements": {
+        "level": 4,
+        "previousPerks": []
+      },
+      "effects": [
+        {
+          "type": "medicine_heal_mult",
+          "value": 1.15
+        }
+      ]
+    },
+    {
+      "id": "healer_2",
+      "nameKey": "perk.healer_2.name",
+      "descriptionKey": "perk.healer_2.desc",
+      "branch": "survival",
+      "tier": 3,
+      "chainId": "healer",
+      "rank": 2,
+      "requirements": {
+        "level": 6,
+        "previousPerks": [
+          "healer_1"
+        ]
+      },
+      "effects": [
+        {
+          "type": "medicine_heal_mult",
+          "value": 1.2
+        }
+      ]
+    },
+    {
+      "id": "healer_3",
+      "nameKey": "perk.healer_3.name",
+      "descriptionKey": "perk.healer_3.desc",
+      "branch": "survival",
+      "tier": 4,
+      "chainId": "healer",
+      "rank": 3,
+      "requirements": {
+        "level": 9,
+        "previousPerks": [
+          "healer_2"
+        ]
+      },
+      "effects": [
+        {
+          "type": "medicine_heal_mult",
+          "value": 1.3
         }
       ]
     }

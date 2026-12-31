@@ -1413,7 +1413,12 @@ export function applyAction(params: {
       if (weapon.charges !== undefined && (charges ?? 0) <= 0) {
         return { ok: false, error: 'no_ammo' };
       }
-      const cost = config.apCosts[SHOOT_COST_KEY[weapon.weaponCategory]];
+      // v1.98: weapon mastery perks discount the shoot cost of a category;
+      // keep in sync with the state.apCosts discount in buildBattleState.
+      const shootBase = config.apCosts[SHOOT_COST_KEY[weapon.weaponCategory]];
+      const shootDiscount =
+        params.playerBonuses?.weaponApDiscount?.[weapon.weaponCategory] ?? 0;
+      const cost = Math.max(1, shootBase - shootDiscount);
       if (player.ap < cost) return { ok: false, error: 'not_enough_ap' };
       const perkRange = params.playerBonuses?.weaponRange?.[weapon.weaponCategory] ?? 0;
       const zone = action.zone ?? 'torso';
@@ -2571,7 +2576,11 @@ export function applyAction(params: {
       if (weapon.charges === undefined) return { ok: false, error: 'no_weapon' };
       const current = player.weaponCharges ?? 0;
       const needed = Math.max(0, weapon.charges - current);
-      const cost = config.apCosts[reloadCostKey(weapon.weaponCategory)];
+      // v1.98: mastery discount, same rule as the shoot cost above.
+      const reloadBase = config.apCosts[reloadCostKey(weapon.weaponCategory)];
+      const reloadDiscount =
+        params.playerBonuses?.weaponApDiscount?.[weapon.weaponCategory] ?? 0;
+      const cost = Math.max(1, reloadBase - reloadDiscount);
       if (player.ap < cost) return { ok: false, error: 'not_enough_ap' };
       // Legacy/manual fixtures without an ammo pool keep the old full-mag
       // reload; production battles always carry ammoReserve from start.ts.
@@ -2624,6 +2633,11 @@ export function applyAction(params: {
         const room = Math.max(0, player.hpMax - player.hp);
         // v0.3: the medic's heal_mult scales in-battle item healing as well.
         const professionMult = params.professionBonuses?.healMult ?? 1;
+        // v1.98: perk split — Знахарь scales medicine, Сытый папа scales food.
+        // Food is a consumable with a foodBuff; everything else is medicine.
+        const perkMult = item.effect.foodBuff
+          ? (params.playerBonuses?.foodHealMult ?? 1)
+          : (params.playerBonuses?.medicineHealMult ?? 1);
         // v0.16: Double Action Medkit doubles the next consumable heal.
         const boost = Math.max(1, effectNumber(player.effects, 'healMult'));
         // v1.49: flat medkits fell behind high-level mob damage; scale item
@@ -2631,7 +2645,7 @@ export function applyAction(params: {
         const level = Math.max(1, params.playerLevel ?? 1);
         const levelMult = 1 + 0.06 * (level - 1);
         healed = Math.min(
-          Math.floor(healAmount * levelMult * professionMult * boost),
+          Math.floor(healAmount * levelMult * professionMult * perkMult * boost),
           room,
           next.healLimit.current,
         );

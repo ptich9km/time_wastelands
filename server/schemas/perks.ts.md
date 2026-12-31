@@ -20,3 +20,6 @@ Exports:
   one branch, and the prerequisite graph is acyclic (DFS
   `findCycle`, one report per cycle).
 - Types `Perk`, `PerksFile`, `PerkEffect`, `PerkBranch`.
+
+v1.98: new effect types carry_capacity_mult, medicine_heal_mult,
+food_heal_mult, weapon_ap_discount; death_keep_ratio removed.

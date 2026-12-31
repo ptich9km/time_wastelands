@@ -55,3 +55,7 @@ One-time data migrations gated by `meta` keys:
   guards check `.size > 0` to skip ALTERs on brand-new DBs where schema.sql
   already created the right shape (characters/inventory are exceptions — they
   always exist post-schema, so their guards omit the size check).
+
+v1.98: migration removes the dead death-keep perks (thrifty_person_1/2,
+stay_with_me — their deathKeepRatio was never read) from character_perks and
+refunds one perk point per removed row.

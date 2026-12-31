@@ -354,7 +354,8 @@ function buildState(app: FastifyInstance) {
   const backpack = cells.backpack;
   const maxWeight = carryCapacity(
     statsView.stats.str,
-    professionBonuses.carryCapacityMult,
+    professionBonuses.carryCapacityMult *
+      getCharacterPerkBonuses(app.db, app.gameData.perks.perks).carryCapacityMult,
     backpack?.capacityKg ?? 0,
   );
   // The bar shows the real carried weight; the backpack's reduction applies
@@ -922,21 +923,30 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     const medicineConfig = app.gameData.battleConfig.skills.medicine;
     const medicineBonus = getSkillFlatBonus(app.db, 'medicine', medicineConfig);
     // v0.5-fix: Swift Learner speeds medicine training as well.
-    const skillGrowthMult = getCharacterPerkBonuses(
+    const perkBonuses = getCharacterPerkBonuses(
       app.db,
       app.gameData.perks.perks,
-    ).skillGrowthMult;
+    );
+    const skillGrowthMult = perkBonuses.skillGrowthMult;
     // v0.3: the medic's heal_mult scales the whole heal (item + skill bonus).
     const healMult = getCharacterProfessionBonuses(
       app.db,
       app.gameData.professions?.professions ?? [],
     ).healMult;
+    // v1.98: perk split — Знахарь scales medicine, Сытый папа scales food.
+    // Food is a consumable with a foodBuff; everything else is medicine.
+    const perkHealMult = hasFoodBuff
+      ? perkBonuses.foodHealMult
+      : perkBonuses.medicineHealMult;
     // v1.49: scale flat item healing with character level (same 6%/level curve
     // as battle item use) so late-game medkits are not negligible.
     const levelHealMult = 1 + 0.06 * (Math.max(1, character.level) - 1);
     const heal = healAmount > 0
       ? Math.min(
-          Math.floor((Math.floor(healAmount * levelHealMult) + medicineBonus) * healMult),
+          Math.floor(
+            (Math.floor(healAmount * levelHealMult) + medicineBonus) *
+              healMult * perkHealMult,
+          ),
           hpMax - character.hp_current,
         )
       : 0;

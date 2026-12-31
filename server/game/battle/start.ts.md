@@ -39,3 +39,8 @@ Wall/barricade clusters grow as a straight line along one of 3 hex axes
 the blob growth with index-seeded scale/rotate/flip variation (same map ->
 same silhouette). bush variants are mushroom-only (dense_conifer removed).
 ObstacleSchema gained optional rotate/scale/flip.
+
+v1.98: applyWeaponApDiscount(apCosts, discount) exports the mastery perk
+discount (shoot<Cap>/reload<Cap>, floor 1); buildBattleState takes an
+optional weaponApDiscount record and applies it to the state's apCosts copy
+so client displays match engine charges.

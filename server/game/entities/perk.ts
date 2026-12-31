@@ -71,7 +71,6 @@ export interface PerkBonuses {
   poisonResistMin: number;
   poisonResistMax: number;
   poisonImmune: boolean;
-  deathKeepRatio: number;
   psiHealMult: number;
   psiDamageMult: number;
   firearmDamageMult: number;
@@ -82,6 +81,11 @@ export interface PerkBonuses {
   regenMult: number;
   // v0.11: additive percentage protection from radiation, capped by caller.
   radiationResist: number;
+  // v1.98: build diversification. Weapon AP discount map is keyed by category.
+  carryCapacityMult: number;
+  medicineHealMult: number;
+  foodHealMult: number;
+  weaponApDiscount: Record<string, number>;
 }
 
 const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'] as const;
@@ -232,7 +236,6 @@ export function getPerkBonuses(perkIds: string[], perks: Perk[]): PerkBonuses {
     poisonResistMin: 0,
     poisonResistMax: 0,
     poisonImmune: false,
-    deathKeepRatio: 0,
     psiHealMult: 1,
     psiDamageMult: 1,
     firearmDamageMult: 1,
@@ -241,6 +244,10 @@ export function getPerkBonuses(perkIds: string[], perks: Perk[]): PerkBonuses {
     resourceQtyMult: 1,
     regenMult: 1,
     radiationResist: 0,
+    carryCapacityMult: 1,
+    medicineHealMult: 1,
+    foodHealMult: 1,
+    weaponApDiscount: {},
   };
 
   const byId = new Map(perks.map((perk) => [perk.id, perk]));
@@ -269,6 +276,11 @@ function addWeaponEffect(
 ): void {
   const category = effect.category ?? 'light';
   switch (effect.type) {
+    case 'weapon_ap_discount': {
+      bonuses.weaponApDiscount[category] =
+        (bonuses.weaponApDiscount[category] ?? 0) + effect.value;
+      return;
+    }
     case 'weapon_damage_bonus': {
       const max = effect.valueMax ?? effect.value;
       bonuses.weaponDamageMin[category] = (bonuses.weaponDamageMin[category] ?? 0) + effect.value;
@@ -293,6 +305,7 @@ function addEffect(bonuses: PerkBonuses, effect: PerkEffect): void {
     case 'weapon_damage_bonus':
     case 'weapon_hit_bonus':
     case 'weapon_range_bonus':
+    case 'weapon_ap_discount':
       addWeaponEffect(bonuses, effect);
       return;
     case 'golden_chance_bonus':
@@ -310,9 +323,6 @@ function addEffect(bonuses: PerkBonuses, effect: PerkEffect): void {
       break;
     case 'poison_immune':
       bonuses.poisonImmune = true;
-      break;
-    case 'death_keep_ratio':
-      bonuses.deathKeepRatio = Math.max(bonuses.deathKeepRatio, value);
       break;
     // Ranked percentage effects use the highest rank instead of multiplying:
     // Reborn ranks replace the previous value, they do not stack.
@@ -337,6 +347,15 @@ function addEffect(bonuses: PerkBonuses, effect: PerkEffect): void {
     case 'regen_mult':
       // Rank chains replace the previous value, they do not stack.
       bonuses.regenMult = Math.max(bonuses.regenMult, value);
+      break;
+    case 'carry_capacity_mult':
+      bonuses.carryCapacityMult *= value;
+      break;
+    case 'medicine_heal_mult':
+      bonuses.medicineHealMult *= value;
+      break;
+    case 'food_heal_mult':
+      bonuses.foodHealMult *= value;
       break;
     case 'radiation_resist':
       bonuses.radiationResist += value;

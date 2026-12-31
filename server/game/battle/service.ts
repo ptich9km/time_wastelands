@@ -237,11 +237,12 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     params.mine,
     params.caravan?.id,
     gameData.armorSets,
-    professionBonuses.carryCapacityMult,
+    professionBonuses.carryCapacityMult * perkBonuses.carryCapacityMult,
     undefined,
     params.mapSize ?? FIELD_MAP_SIZE,
     allies.filter((mob): mob is Mob => Boolean(mob)),
     perkBonuses.armorBonusFlat + professionBonuses.armorBonusFlat,
+    perkBonuses.weaponApDiscount,
   );
   if (params.pvp) {
     state.context.mode = 'pvp';
