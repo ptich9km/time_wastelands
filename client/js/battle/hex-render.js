@@ -548,6 +548,26 @@ export function hexRender(container, params) {
   let polyByKey = new Map();
   /** @type {string | null} */
   let hoverKeyInternal = null;
+  // v1.99: HoMM3 reach shading applied per-polygon (no redraw — rebuilding
+  // the SVG mid-walk snaps tokens to their destination hex).
+  /** @type {{ reach: Set<string>, actorKey: string } | null} */
+  let reachShade = null;
+  /** True while the last draw already applied reach classes from highlight. */
+  let reachShadeDrawn = false;
+
+  /** Toggles the dim/reachable classes in place, never rebuilding the SVG. */
+  function applyReachShade() {
+    for (const [key, poly] of polyByKey) {
+      if (!reachShade) {
+        poly.classList.remove('dim', 'reachable');
+        continue;
+      }
+      const lit =
+        reachShade.reach.has(key) || key === reachShade.actorKey;
+      poly.classList.toggle('reachable', reachShade.reach.has(key));
+      poly.classList.toggle('dim', !lit);
+    }
+  }
   /** @type {RenderBounds | null} */
   let bounds = null;
   let currentHexSize = 28;
@@ -1484,6 +1504,17 @@ export function hexRender(container, params) {
     const obstacleByKey = new Map(map.obstacles.map((o) => [hexKey(o.hex), o]));
     const selectedKey = highlight.selected ? hexKey(highlight.selected) : null;
     const hoverKey = highlight.hover ? hexKey(highlight.hover) : null;
+    // v1.99: HoMM3-style reach shading. In move mode every hex the actor
+    // cannot afford with the remaining AP (and the current stance — the
+    // server's battleHighlight already prices movement per stance) is dimmed;
+    // the actor's own hex stays lit alongside the reachable set.
+    const dimByKey = highlight.reachable
+      ? new Set(hexes.map((entry) => entry.key).filter((key) => !highlight.reachable.has(key)))
+      : null;
+    const currentActor = current.currentActorId
+      ? participants.find((p) => p.id === current.currentActorId && p.hp > 0)
+      : null;
+    const currentActorKey = currentActor ? hexKey(currentActor.hex) : null;
 
     // Hex layer.
     // v1.94: the leftmost column carries a soft green glow so the escape exit
@@ -1502,6 +1533,7 @@ export function hexRender(container, params) {
       const obstacle = obstacleByKey.get(key);
       if (obstacle) classes.push(`obstacle-${obstacle.type}`);
       if (highlight.reachable?.has(key)) classes.push('reachable');
+      if (dimByKey?.has(key) && key !== currentActorKey) classes.push('dim');
       if (highlight.los?.has(key)) classes.push('los');
       if (key === selectedKey) classes.push('selected');
       if (key === hoverKey) classes.push('hover');
@@ -1588,6 +1620,11 @@ export function hexRender(container, params) {
 
     // restore the hover outline after a rebuild
     if (hoverKeyInternal) polyByKey.get(hoverKeyInternal)?.classList.add('hover');
+
+    // v1.99: an explicit highlight (move mode) already carries its own reach
+    // classes; otherwise re-apply the persistent reach shading in place.
+    reachShadeDrawn = Boolean(highlight.reachable);
+    if (reachShade && !reachShadeDrawn) applyReachShade();
 
     // The current actor's hex keeps a pulsing outline until the next update.
     if (current.currentActorId) {
@@ -2749,6 +2786,29 @@ export function hexRender(container, params) {
         y: rect.top + (point.y - bounds.top) * scale,
         size: currentHexSize * scale,
       };
+    },
+    /**
+     * v1.99: update the reach shading without a redraw. `reach` is the
+     * server-priced reachable hex set, `actorKey` the actor's own hex (stays
+     * lit). Pass null to clear the shading.
+     * @param {{ reach: Set<string>, actorKey: string } | null} shade
+     */
+    setReach(shade) {
+      const next = shade && shade.reach instanceof Set
+        ? { reach: shade.reach, actorKey: shade.actorKey }
+        : null;
+      const prev = reachShade;
+      if (prev && next &&
+        prev.actorKey === next.actorKey &&
+        prev.reach.size === next.reach.size &&
+        [...next.reach].every((key) => prev.reach.has(key))
+      ) {
+        return;
+      }
+      reachShade = next;
+      // During an explicit move-mode draw the highlight owns these classes;
+      // otherwise (and always when clearing) toggle classes in place.
+      if (!next || !reachShadeDrawn) applyReachShade();
     },
     /**
      * @param {Hex} hex

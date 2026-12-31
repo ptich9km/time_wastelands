@@ -35,3 +35,13 @@ gold hover; `.scene-teleport-pad` centered (left 50%, top 55%).
 
 v1.97: `.battle-quick-slot` metrics shrank to a 49 px cube (13 mm) with a
 24 px icon and 8-9 px caption/key text — shared by the battle dock overlay.
+
+v1.99: map ground is baked — `.map-territory` blur(9px), the relief
+mix-blend-mode and the per-stamp/per-marker drop-shadows are gone; shadows
+live in the PNGs, the wash is a canvas-rasterized image. New badge positions:
+map-marker-siege/boss/caravan.
+
+v1.99 (battle): the base `.hex` stroke is removed (borders gone; selection
+and hover set their own). New `.hex.dim` paints unreachable hexes near-black
+in the player's turn; it also carries a `.battle-map-svg.has-bg .hex.dim`
+variant to beat the backdrop rule's specificity.

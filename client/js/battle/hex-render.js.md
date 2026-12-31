@@ -66,3 +66,10 @@ screen width and 20 rows fit the screen height. --map-height-ratio is now the
 board's real pixel height / viewport height (battle.css: height = 100%*ratio).
 v1.97.4 rotate/scale/flip composition reverted (rotation flattened isometric
 sprites); tree height 4.4 hexes kept.
+
+v1.99: HoMM3 reach shading without redraws. `setReach({ reach, actorKey } | null)`
+toggles `dim`/`reachable` classes on `polyByKey` polygons in place
+(`applyReachShade`); `reachShadeDrawn` tracks whether the last draw applied
+reach classes from an explicit highlight (move mode owns the classes then).
+Never call a full `draw()` for shading: a rebuild mid-walk consumes mob
+moveSeq paths and snaps tokens to their destination hex.

@@ -291,7 +291,7 @@
   },
   "apCosts": {
     "moveStand": 4,
-    "moveCrouch": 4,
+    "moveCrouch": 6,
     "moveRun": 2,
     "setStanceStandCrouch": 3,
     "setStanceCover": 3,

@@ -89,3 +89,18 @@ tests.
 
 v1.98 note: mastery perk AP discounts arrive already baked into
 state.apCosts (buildBattleState), so the client needs no discount logic.
+
+v1.99: HoMM3-style reach shading. `syncReach(state)` runs on every state
+apply: while the battle is active and it is the local player's turn, it keeps
+`ui.reach = { key, set }` loaded via `getBattleHighlight(battleId, 'move')`.
+The cache key is actor id + AP + stance + hex, so any stance change or step
+re-fetches once; stale in-flight answers are dropped. `ui.reach` is separate
+from `ui.reachable` (the explicit move-mode highlight) so clearMode() after a
+move does not blank the shading. Updates go through `mapView.setReach(...)` which toggles classes per hex
+polygon in place — a full redraw here rebuilt the SVG mid-walk and snapped
+walkers (mob move paths are consumed via moveSeq, so a rebuild teleports
+them). The renderer passes `ui.reachable ?? ui.reach`
+as `highlight.reachable`; hex-render dims everything outside the set (see
+`.hex.dim`). The server prices movement for the current stance
+(apCosts.moveStand 4 / moveCrouch 6 / moveRun 2), so the lit zone follows the
+pose.

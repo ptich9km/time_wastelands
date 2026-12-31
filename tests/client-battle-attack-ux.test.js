@@ -173,6 +173,12 @@ describe('battle attack UX', () => {
       status: 200,
       data: { reachable: ['1,0'] },
     });
+    // v1.99: the initial state also syncs the HoMM3 reach shading, so the
+    // click itself needs a second highlight answer.
+    api.getBattleHighlight.mockResolvedValueOnce({
+      status: 200,
+      data: { reachable: ['1,0'] },
+    });
 
     await renderBattleMap(container, 'battle-1');
     await new Promise((resolve) => setTimeout(resolve, 0));

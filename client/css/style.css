@@ -2053,8 +2053,9 @@ body[data-screen='create'] .screen {
 .hex {
   fill: var(--hex-fill, var(--panel));
   fill-opacity: 0.9;
-  stroke: var(--border);
-  stroke-width: 1;
+  /* v1.99: no cell borders — the terrain wave in colorForHex blends adjacent
+     hexes; selection/hover set their own stroke. */
+  stroke: none;
   cursor: pointer;
 }
 
@@ -2079,6 +2080,15 @@ body[data-screen='create'] .screen {
 .hex.obstacle-rock { fill: #57504a; }
 .hex.obstacle-tree { fill: #2c4030; }
 .hex.obstacle-crate { fill: #6b4e35; }
+
+/* v1.99: HoMM3-style reach shading — in move mode the unreachable field
+   goes dark while the reachable set (and the actor's own hex) stays lit.
+   Matches the .has-bg specificity so dimmed cells stay dark over a backdrop. */
+.hex.dim,
+.battle-map-svg.has-bg .hex.dim {
+  fill: #0b0d06;
+  fill-opacity: 0.94;
+}
 .battle-crate { cursor: pointer; }
 .battle-crate-glow {
   pointer-events: none;
@@ -6699,30 +6709,23 @@ img.faction-card-icon {
   opacity: 0.9;
 }
 
-/* v0.93: the 12x12 biome cells are metadata only; visible biomes are the
-   masked blob layers below. */
+/* v0.93: the 12x12 biome cells are metadata only; the visible ground is the
+   baked ground_baked.png texture. */
 .map-cells {
   opacity: 0;
   filter: none;
   pointer-events: none;
 }
 
-.map-biome-field,
-.map-biome-layer {
+/* v1.99: ground and faction wash are baked images (scripts/bake-map-ground.py
+   + an offscreen canvas per refresh); no runtime CSS/SVG filters here. */
+.map-ground,
+.map-territory-image {
   pointer-events: none;
 }
 
-.map-territory {
-  filter: blur(9px);
-}
-
-/* v0.93: terrain stamps and relief overlay. */
-.map-relief-shade {
-  pointer-events: none;
-  mix-blend-mode: soft-light;
-  opacity: 0.9;
-}
-
+/* v0.93: illustrated terrain stamps; v1.99 the drop shadow is baked into the
+   PNGs (sprite_tools bake-shadow) — no per-image CSS filter. */
 .map-terrain {
   pointer-events: none;
 }
@@ -6730,7 +6733,6 @@ img.faction-card-icon {
 .map-terrain-stamp {
   pointer-events: none;
   opacity: 0.97;
-  filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.55));
 }
 
 .map-world-locations {
@@ -6760,7 +6762,8 @@ img.faction-card-icon {
   line-height: 1;
   cursor: pointer;
   overflow: visible;
-  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55));
+  /* v1.99: the resting drop shadow is baked into the marker PNGs; the hover
+     glow stays a live filter — it applies to one element at a time. */
   transition: transform 0.12s ease, filter 0.12s ease;
 }
 
@@ -6860,6 +6863,11 @@ img.faction-card-icon {
 .map-location .map-marker-battle { top: -5px; right: -3px; color: #e09070; }
 .map-location .map-marker-radiation { bottom: -5px; left: -3px; color: #b8d94a; }
 .map-location .map-marker-blockade { bottom: -5px; right: -3px; color: #e0b060; }
+/* v1.99: animated pressure badges. Siege shares the battle corner (a siege is
+   a battle); boss and caravan get the free top/bottom corners. */
+.map-location .map-marker-siege { top: -5px; right: -3px; }
+.map-location .map-marker-boss { top: -5px; left: -3px; }
+.map-location .map-marker-caravan { bottom: -12px; left: -3px; }
 .map-location .map-marker-teleport {
   top: -9px;
   left: 50%;

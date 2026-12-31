@@ -206,6 +206,8 @@ import { statBuffed, statDebuffed } from '../item-stats.js';
  * @property {string} mode
  * @property {BattleHex | null} selected
  * @property {Set<string> | null} reachable
+ * @property {{ key: string, set: Set<string> } | null} reach
+ * @property {string | null} reachPending
  * @property {any} los
  * @property {string | null} pendingTarget
  * @property {'head'|'torso'|'arms'|'legs'} aimZone
@@ -1334,6 +1336,11 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     mode: 'idle', // 'idle' | 'move' | 'shoot'
     selected: null,
     reachable: null,
+    // v1.99: persistent reach shading for the local player's turn
+    // (HoMM3-style dimmed field). Independent of ui.reachable so clearMode()
+    // after a move does not blank the shading until the next sync.
+    reach: null,
+    reachPending: null,
     los: null,
     pendingTarget: null,
     // v0.53: body zone of the next shot, driven by the held aim key.
@@ -1641,6 +1648,73 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     zonesEl.hidden = true;
     itemsEl.hidden = true;
     syncAimCursor();
+  }
+
+  /**
+   * v1.99: HoMM3-style reach shading. While it is the local player's turn the
+   * client keeps the reachable set loaded (the server prices movement for the
+   * remaining AP and the current stance), so the field stays dark outside the
+   * player's reach at all times, not only in an explicit move mode.
+   * @param {BattleStateData} state
+   */
+  async function syncReach(state) {
+    if (!state || state.status !== 'active') {
+      if (ui.reach) ui.mapView?.setReach?.(null);
+      ui.reach = null;
+      return;
+    }
+    const player = playerOf(state);
+    if (!player || state.currentActorId !== player.id) {
+      if (ui.reach) ui.mapView?.setReach?.(null);
+      ui.reach = null;
+      return;
+    }
+    const key = reachKey(player);
+    if (ui.reach?.key === key) return;
+    if (ui.reachPending === key) return;
+    ui.reachPending = key;
+    try {
+      const { status, data } = await getBattleHighlight(battleId, 'move');
+      // The state may have advanced while the request was in flight; a stale
+      // answer is dropped and the next sync retries with the newer key.
+      const current = ui.state;
+      const currentKey =
+        current && current.status === 'active'
+          ? (() => {
+              const p = playerOf(current);
+              return p && current.currentActorId === p.id ? reachKey(p) : null;
+            })()
+          : null;
+      if (currentKey !== key) return;
+      ui.reach =
+        status === 200 && data ? { key, set: new Set(data.reachable ?? []) } : null;
+      // v1.99 fix: update the shading classes in place. A full redraw here
+      // rebuilds the SVG mid-walk: mob move paths are consumed via moveSeq,
+      // so the rebuild teleports walkers to their destination and snaps the
+      // player's step tween. Class toggles never touch the tokens.
+      const reachActor = playerOf(ui.state);
+      ui.mapView?.setReach?.(
+        ui.reach && reachActor
+          ? {
+              reach: ui.reach.set,
+              actorKey: `${reachActor.hex.q},${reachActor.hex.r}`,
+            }
+          : null,
+      );
+    } catch {
+      // No highlight endpoint (tests) — shading just stays off.
+      ui.reach = null;
+    } finally {
+      if (ui.reachPending === key) ui.reachPending = null;
+    }
+  }
+
+  /**
+   * Cache key: actor + AP + stance + hex — any change needs a re-fetch.
+   * @param {BattleParticipant} player
+   */
+  function reachKey(player) {
+    return `${player.id}:${player.ap}:${player.position}:${player.hex.q},${player.hex.r}`;
   }
 
   // v0.53: hold a key to aim at a body zone. The cursor follows the held zone,
@@ -2378,7 +2452,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
 
     const highlight = {
       selected: ui.selected,
-      reachable: ui.reachable ?? undefined,
+      reachable: ui.reachable ?? ui.reach?.set ?? undefined,
       los: ui.los ?? undefined,
     };
     const location = worldLocations.find(
@@ -2610,6 +2684,8 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       }
       redraw();
     }
+    // v1.99: keep the HoMM3 reach shading in sync with AP/stance/hex changes.
+    void syncReach(state);
     if (state.map.width > previousWidth) {
       const waveMob = [...state.participants]
         .reverse()

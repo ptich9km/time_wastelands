@@ -8,3 +8,9 @@ Exports:
 - `makePatternMarks(palette, seed)` — decorative ground marks (cracks, debris) for the renderer.
 
 Consumed by `hex-render.js` when painting hex fills. Determinism matters: never inject `Math.random()` here — tests and screenshots rely on stable boards.
+
+v1.99: `colorForHex` no longer rolls a per-hex random tone — that made every
+cell edge visible as a grid. The color now follows a low-frequency spatial
+wave (two sines with a seed-derived phase), interpolated between the two
+neighbouring palette tones plus a slight slope, so adjacent hexes blend into
+seamless ground. Deterministic per seed, as before.

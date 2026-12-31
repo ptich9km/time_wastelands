@@ -140,20 +140,6 @@ function toHex({ r, g, b }) {
 }
 
 /**
- * @param {string} color
- * @param {number} amount
- * @returns {string}
- */
-function shade(color, amount) {
-  const rgb = hexToRgb(color);
-  return toHex({
-    r: rgb.r + amount,
-    g: rgb.g + amount,
-    b: rgb.b + amount,
-  });
-}
-
-/**
  * @param {{ id?: string, type?: string, art?: { ground?: string, weather?: string } } | null | undefined} location
  * @returns {TerrainPalette}
  */
@@ -182,16 +168,28 @@ export function terrainPalette(location) {
  * @returns {string}
  */
 export function colorForHex(palette, seed, q, r) {
-  const h = hashString(`${seed}:${q}:${r}`);
-  const random = mulberry32(h)();
-  const index = Math.floor(random * palette.variants.length) % palette.variants.length;
-  let color = palette.variants[index];
-  // Scatter a few lighter/darker patches so the field does not read as a
-  // uniform checkerboard.
-  if (random > 0.93) color = palette.accent;
-  else if (random < 0.08) color = palette.dark;
-  else if (random > 0.5) color = shade(color, 3);
-  return color;
+  // v1.99: seamless ground. The color follows a low-frequency spatial wave,
+  // so adjacent hexes get near-identical tones and no hex grid reads through;
+  // the old per-hex random pick made every cell edge visible.
+  const phase = ((hashString(String(seed)) % 997) / 997) * Math.PI * 2;
+  const wave =
+    Math.sin(q * 0.45 + r * 0.8 + phase) +
+    Math.sin(q * 0.21 - r * 0.34 + phase * 1.7);
+  const t = (wave + 2) / 4; // smooth 0..1 over space
+  // Interpolate between the two neighbouring palette tones so even the variant
+  // boundary blends instead of stepping.
+  const pos = t * (palette.variants.length - 1);
+  const i = Math.floor(pos);
+  const frac = pos - i;
+  const a = palette.variants[i];
+  const b = palette.variants[Math.min(i + 1, palette.variants.length - 1)];
+  const ca = hexToRgb(a);
+  const cb = hexToRgb(b);
+  return toHex({
+    r: Math.round(ca.r + (cb.r - ca.r) * frac + (t - 0.5) * 8),
+    g: Math.round(ca.g + (cb.g - ca.g) * frac + (t - 0.5) * 8),
+    b: Math.round(ca.b + (cb.b - ca.b) * frac + (t - 0.5) * 8),
+  });
 }
 
 /** Returns small SVG marks for a 48x48 repeating terrain pattern. */
