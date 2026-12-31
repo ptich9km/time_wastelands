@@ -434,7 +434,15 @@
       ]
     },
     "respawnMinMinutes": 10,
-    "respawnMaxMinutes": 15
+    "respawnMaxMinutes": 15,
+    "eliteZoneDrop": {
+      "itemId": "radium",
+      "weight": 55,
+      "qty": [
+        1,
+        2
+      ]
+    }
   },
   "shotgun": {
     "closeRangeHexes": 2,

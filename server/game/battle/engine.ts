@@ -4178,7 +4178,7 @@ export function battleVictoryXp(params: {
     const variantMult = p.isGolden === true
       ? spawnConfigGolden(params.config.spawn).xpMult
       : p.isElite === true
-        ? (mob?.elite?.xpMult ?? 1)
+        ? (mob?.elite?.xpMult ?? 2)
         : 1;
     xp += Math.round(
       xpForKill({

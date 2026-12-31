@@ -21,3 +21,6 @@ Exports:
 Content-source invariant (enforced in loader.crossValidate):
 gear recipes ship only as one-use scrolls; craft() consumes the
 scroll item.
+
+v1.99.6: recipe inputs limit raised 6 -> 7 (the two tier-8 lab recipes
+carried radium to seven ingredients).

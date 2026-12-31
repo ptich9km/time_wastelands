@@ -58,7 +58,7 @@ function hasEdge(from: string, to: string): boolean {
 
 describe('data/world.json (C3 content)', () => {
   it('содержит 23 локации, включая 11 новых', () => {
-    expect(LOCATIONS).toHaveLength(61);
+    expect(LOCATIONS).toHaveLength(65);
     const ids = LOCATIONS.map((l) => l.id);
     for (const id of NEW_LOCATIONS) expect(ids).toContain(id);
   });
@@ -121,7 +121,7 @@ describe('data/world.json (C3 content)', () => {
         }
       }
     }
-    expect(visited.size).toBe(61);
+    expect(visited.size).toBe(65);
   });
 
   it('все spawnTable.mobId существуют в data/mobs.json', () => {

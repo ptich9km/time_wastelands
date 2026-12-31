@@ -100,6 +100,10 @@
     "toxic_caves_mine": "europe",
     "unknown_mine": "usa",
     "waste_edge": "neutral",
-    "zarya": "central"
+    "zarya": "central",
+    "svarog_depths": "soviet",
+    "contamination_zone": "usa",
+    "spore_nest": "europe",
+    "forbidden_vault": "china"
   }
 }

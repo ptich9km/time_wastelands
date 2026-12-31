@@ -10,3 +10,7 @@ Mob spawn / encounter rolls for world travel (Stage 7).
 
 ## Gotchas
 - Host-TZ-independent time parsing is deliberate; golden spawn config comes from `spawnConfigGolden`.
+
+v1.99.6: `eliteZone` locations force `isElite` for every rolled member and
+disable the golden roll; the engine's elite xpMult fallback is 2, so zone
+elites pay double XP too.

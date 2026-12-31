@@ -349,6 +349,10 @@
         {
           "itemId": "leather_heavy",
           "qty": 3
+        },
+        {
+          "itemId": "radium",
+          "qty": 2
         }
       ],
       "output": {
@@ -5560,6 +5564,10 @@
         {
           "itemId": "leather_heavy",
           "qty": 3
+        },
+        {
+          "itemId": "radium",
+          "qty": 2
         }
       ],
       "output": {
@@ -5596,6 +5604,10 @@
         {
           "itemId": "leather_heavy",
           "qty": 3
+        },
+        {
+          "itemId": "radium",
+          "qty": 2
         }
       ],
       "output": {
@@ -5636,6 +5648,10 @@
         {
           "itemId": "leather_heavy",
           "qty": 3
+        },
+        {
+          "itemId": "radium",
+          "qty": 2
         }
       ],
       "output": {
@@ -10453,6 +10469,10 @@
         {
           "itemId": "leather_heavy",
           "qty": 3
+        },
+        {
+          "itemId": "radium",
+          "qty": 2
         }
       ],
       "output": {
@@ -10853,6 +10873,10 @@
         {
           "itemId": "leather",
           "qty": 2
+        },
+        {
+          "itemId": "radium",
+          "qty": 2
         }
       ],
       "output": {
@@ -10885,6 +10909,10 @@
         {
           "itemId": "leather_medium",
           "qty": 1
+        },
+        {
+          "itemId": "radium",
+          "qty": 2
         }
       ],
       "output": {
@@ -10916,6 +10944,10 @@
         },
         {
           "itemId": "leather_medium",
+          "qty": 2
+        },
+        {
+          "itemId": "radium",
           "qty": 2
         }
       ],
@@ -10949,6 +10981,10 @@
         {
           "itemId": "leather_medium",
           "qty": 2
+        },
+        {
+          "itemId": "radium",
+          "qty": 2
         }
       ],
       "output": {
@@ -10980,6 +11016,10 @@
         },
         {
           "itemId": "leather_medium",
+          "qty": 2
+        },
+        {
+          "itemId": "radium",
           "qty": 2
         }
       ],
@@ -11017,6 +11057,10 @@
         {
           "itemId": "polymer",
           "qty": 2
+        },
+        {
+          "itemId": "radium",
+          "qty": 2
         }
       ],
       "output": {
@@ -11053,6 +11097,10 @@
         {
           "itemId": "polymer",
           "qty": 2
+        },
+        {
+          "itemId": "radium",
+          "qty": 2
         }
       ],
       "output": {
@@ -11085,6 +11133,10 @@
         {
           "itemId": "leather_medium",
           "qty": 3
+        },
+        {
+          "itemId": "radium",
+          "qty": 2
         }
       ],
       "output": {

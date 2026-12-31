@@ -39,3 +39,7 @@ two in sync.
 
 v1.99.4: player and NPC throws use `hasThrowPath` (any-cover arc, camper
 flusher); rockets keep the projectile path check.
+
+v1.99.6: elite kill XP multiplier fallback fixed from 1 to 2 (matching
+EliteConfigSchema defaults and applyElite) — elites previously paid double
+HP but not double XP.

@@ -985,3 +985,20 @@ Runtime: Node 22.x (`.nvmrc` + `engines`). Системный Node 20 не гр�
   rank_private — фолбэк на эффектную иконку (долг).
 - Гейт (31.12 ночь): tsc client ✅, build ✅, validate-data ✅, i18n 8744 ✅,
   vitest 281/2458 ✅.
+
+Обновление 31.12 позднее (v1.99.6, не закоммичено — ждёт проверки игрока):
+
+- **Элитные зоны**: 4 зоны 12–16 «для групп» от верхних шахт фракций
+  (svarog_depths/contamination_zone/spore_nest/forbidden_vault), флаг
+  eliteZone — все спавны элита, голден отключён. Починен баг: элиты давали
+  x2 HP, но не x2 XP (фолбэк xpMult 1→2 в engine).
+- **Радий**: предмет 900₽ epic, дроп только в элитных зонах
+  (spawn.eliteZoneDrop 55% 1–2 шт за элиту), входит во все 13 рецептов
+  энергетики лаборатории (2 шт); лимит inputs рецептов 6→7.
+- **Арт**: 4 фона 2048x816 в location-bg (кроп квадратов из
+  import/elite_bg_*.png), дедицированные в LOCATION_BACKGROUNDS,
+  map-thumbs перегенерированы. Долг: отдельная иконка радия (сейчас
+  копия rare_crystal).
+- Тесты: tests/v100-elite-zones.test.ts (8 пинов); stage-c3 65 локаций,
+  stage-c5 1305 предметов. Гейт: tsc/build/validate-data/i18n 8762 ✅,
+  vitest 282/2466 ✅.

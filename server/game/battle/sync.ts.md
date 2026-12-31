@@ -30,3 +30,8 @@ v1.99.2: defeat respawn location — `deathRespawnLocation()` returns the settle
 home city (`getHomeCityId`, Settle Here) falling back to `world.startLocationId`.
 Regular battles respawn to home/start; a failed mission still prefers its
 enlistment office first. Cities are safe zones, so the respawn point is safe.
+
+v1.99.6: `collectLoot` takes an optional `eliteZoneDrop` entry (from
+`spawn.eliteZoneDrop` in battle.json); it rolls per defeated elite only.
+Callers pass `eliteZoneDropFor(world, battle locationId, config)` — undefined
+outside elite zones, so radium cannot drop anywhere else.

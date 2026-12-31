@@ -279,6 +279,9 @@ export const SpawnConfigSchema = z.object({
   mixedGroupChance: z.number().min(0).max(1).default(0),
   mixedGroupMinLevel: z.number().int().min(1).default(4),
   eliteChance: z.number().min(0).max(1),
+  // v1.99.6: bonus loot rolled per defeated elite in an eliteZone location
+  // (radium). Weight is a percent chance, same convention as golden.bonusLoot.
+  eliteZoneDrop: LootEntrySchema.optional(),
   // Optional so hand-built configs in tests stay valid; spawnConfigGolden()
   // supplies the runtime fallback.
   golden: SpawnGoldenConfigSchema.optional(),

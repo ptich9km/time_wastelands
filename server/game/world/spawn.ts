@@ -198,8 +198,11 @@ export function rollEncounter(params: {
   // v0.4: golden is rolled first and wins over elite, so a mob is never both.
   // That keeps the render chain (_golden → _elite → base) and the loot rules
   // unambiguous.
+  // v1.99.6: elite group zone — every member is elite and golden variants are
+  // disabled (a golden roll would overwrite the elite flag).
+  const eliteZone = location.eliteZone === true;
   const goldenCfg = spawnConfigGolden(config);
-  const goldenChance = Math.min(1, goldenCfg.chance + (params.goldenBonus ?? 0));
+  const goldenChance = eliteZone ? 0 : Math.min(1, goldenCfg.chance + (params.goldenBonus ?? 0));
   const isGolden: boolean[] = [];
   const isElite: boolean[] = [];
   for (let i = 0; i < count; i += 1) {
@@ -210,7 +213,12 @@ export function rollEncounter(params: {
       continue;
     }
     isGolden.push(false);
-    isElite.push(memberMob.elite !== undefined && rng() < config.eliteChance);
+    // v1.99.6: in an elite zone every member is elite; elsewhere the roll
+    // requires the mob to have an elite block (schema default x2/x2/x2).
+    isElite.push(
+      eliteZone ||
+      (memberMob.elite !== undefined && rng() < config.eliteChance),
+    );
   }
   return {
     encounter: true,

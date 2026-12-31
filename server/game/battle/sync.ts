@@ -368,6 +368,17 @@ function saveResourceStreaks(
   }
 }
 
+// v1.99.6: the elite-zone bonus drop entry (radium) from battle.json spawn
+// config, or undefined when the battle location is not an elite zone.
+function eliteZoneDropFor(
+  world: WorldFile,
+  locationId: string,
+  config: BattleConfig,
+): { itemId: string; weight: number; qty?: [number, number] } | undefined {
+  const zone = world.locations.find((l) => l.id === locationId);
+  return zone?.eliteZone ? config.spawn.eliteZoneDrop : undefined;
+}
+
 export function collectLoot(
   state: BattleState,
   mobs: Mob[],
@@ -378,6 +389,9 @@ export function collectLoot(
   resourceDropMult = 1,
   // v0.6: "Give me more" raises the units per resource drop.
   resourceQtyMult = 1,
+  // v1.99.6: bonus drop rolled per defeated elite in an eliteZone location
+  // (radium). Undefined outside elite zones; weight is a percent chance.
+  eliteZoneDrop?: { itemId: string; weight: number; qty?: [number, number] },
 ): LootReward[] {
   const totals = new Map<string, number>();
   for (const participant of state.participants) {
@@ -429,6 +443,13 @@ export function collectLoot(
         if (rng() < Math.min(1, entry.weight / 100)) {
           add(entry.itemId, rollLootQty(entry, rng));
         }
+      }
+    }
+    // v1.99.6: elite-zone currency drop (radium) — every defeated elite rolls
+    // it, so the material only enters the economy through elite zones.
+    if (eliteZoneDrop && participant.isElite === true) {
+      if (rng() < Math.min(1, eliteZoneDrop.weight / 100)) {
+        add(eliteZoneDrop.itemId, rollLootQty(eliteZoneDrop, rng));
       }
     }
     // v0.5: common resources are rolled for every defeated mob independently
@@ -847,6 +868,7 @@ function syncJoinedParticipant(
       spawnConfigGolden(config.spawn),
       resourceDropMultiplier(world, state.context.locationId, perkBonuses),
       perkBonuses.resourceQtyMult,
+      eliteZoneDropFor(world, state.context.locationId, config),
     );
     rewards.loot.push(
       ...rollArmorSetDrops(state, mobs, armorSets, rng, character.profession),
@@ -1243,6 +1265,7 @@ function syncAfterBattleInternal(
         spawnConfigGolden(config.spawn),
         resourceDropMultiplier(world, state.context.locationId, perkBonuses),
         perkBonuses.resourceQtyMult,
+        eliteZoneDropFor(world, state.context.locationId, config),
       );
       rewards.loot.push(
         ...rollArmorSetDrops(state, mobs, params.armorSets ?? [], rng, current.profession),

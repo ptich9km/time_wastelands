@@ -20,3 +20,6 @@ Exports:
   existing connections (roads across the 360x360 map, not grid
   adjacency), startLocationId must exist.
 - Types `Location`, `WorldFile`, `RadiationRange`, etc.
+
+v1.99.6: `LocationSchema.eliteZone` (default false) marks elite group zones:
+all spawns elite, no golden, `spawn.eliteZoneDrop` loot applies.

@@ -101,7 +101,15 @@ export function backdropKey(locationId) {
 
 // v0.5-fix: a few locations have a dedicated interactive view. These files
 // live in client/assets/location-bg and are never used as battle terrain.
-export const LOCATION_BACKGROUNDS = new Set(['zarya', 'ash_road']);
+// v1.99.6: elite group zones get their own painted backdrops.
+export const LOCATION_BACKGROUNDS = new Set([
+  'zarya',
+  'ash_road',
+  'svarog_depths',
+  'contamination_zone',
+  'spore_nest',
+  'forbidden_vault',
+]);
 
 /**
  * @param {string | null | undefined} locationId

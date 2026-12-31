@@ -21,3 +21,6 @@ Exports: all `*ConfigSchema` types plus
 
 Many ranges are pinned by `refine`s (clampMin <= clampMax,
 linearFrom < linearTo, energy forced reload after overheat, etc.).
+
+v1.99.6: `SpawnConfigSchema.eliteZoneDrop` — optional LootEntry rolled per
+defeated elite inside an eliteZone location (radium: weight 55, qty 1-2).

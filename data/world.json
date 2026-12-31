@@ -3347,6 +3347,10 @@
         {
           "to": "obsidian_quarry",
           "type": "road"
+        },
+        {
+          "to": "contamination_zone",
+          "type": "road"
         }
       ],
       "spawnTable": [
@@ -3573,6 +3577,10 @@
         },
         {
           "to": "sunken_city",
+          "type": "road"
+        },
+        {
+          "to": "spore_nest",
           "type": "road"
         }
       ],
@@ -3805,6 +3813,10 @@
         {
           "to": "dead_facility",
           "type": "road"
+        },
+        {
+          "to": "svarog_depths",
+          "type": "road"
         }
       ],
       "spawnTable": [
@@ -4017,6 +4029,10 @@
         },
         {
           "to": "hell_gate",
+          "type": "road"
+        },
+        {
+          "to": "forbidden_vault",
           "type": "road"
         }
       ],
@@ -4757,6 +4773,378 @@
             "y": 0.9,
             "scale": 0.4,
             "color": "#d4c9b8"
+          }
+        ]
+      }
+    },
+    {
+      "id": "svarog_depths",
+      "type": "ruins",
+      "nameKey": "location.svarog_depths.name",
+      "descriptionKey": "location.svarog_depths.desc",
+      "ambientKeys": [
+        "location.svarog_depths.ambient.1",
+        "location.svarog_depths.ambient.2"
+      ],
+      "coords": {
+        "x": -150,
+        "y": -20
+      },
+      "dangerLevel": 85,
+      "levelRange": [
+        12,
+        16
+      ],
+      "connections": [
+        {
+          "to": "svarog_mine",
+          "type": "road"
+        }
+      ],
+      "spawnTable": [
+        {
+          "mobId": "robot_war_machine",
+          "weight": 40,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "steel_ripper",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "bandit_warlord",
+          "weight": 20,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "hive_matriarch",
+          "weight": 10,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_colossus",
+          "weight": 10,
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "cover": true,
+      "eliteZone": true,
+      "radiation": {
+        "min": 3,
+        "max": 7
+      },
+      "art": {
+        "sky": [
+          "#241a10",
+          "#0b0908"
+        ],
+        "ground": "#120e0c",
+        "silhouettes": [
+          {
+            "type": "factory",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.5,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.22,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.78,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "contamination_zone",
+      "type": "ruins",
+      "nameKey": "location.contamination_zone.name",
+      "descriptionKey": "location.contamination_zone.desc",
+      "ambientKeys": [
+        "location.contamination_zone.ambient.1",
+        "location.contamination_zone.ambient.2"
+      ],
+      "coords": {
+        "x": 115,
+        "y": -140
+      },
+      "dangerLevel": 85,
+      "levelRange": [
+        12,
+        16
+      ],
+      "connections": [
+        {
+          "to": "hazardous_mine",
+          "type": "road"
+        }
+      ],
+      "spawnTable": [
+        {
+          "mobId": "mutant_wolf",
+          "weight": 35,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "bear_alpha",
+          "weight": 30,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "hive_matriarch",
+          "weight": 15,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "steel_ripper",
+          "weight": 10,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_colossus",
+          "weight": 10,
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "cover": true,
+      "eliteZone": true,
+      "radiation": {
+        "min": 3,
+        "max": 7
+      },
+      "art": {
+        "sky": [
+          "#1f2410",
+          "#0b0908"
+        ],
+        "ground": "#120e0c",
+        "silhouettes": [
+          {
+            "type": "tower",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.5,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.22,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.78,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spore_nest",
+      "type": "ruins",
+      "nameKey": "location.spore_nest.name",
+      "descriptionKey": "location.spore_nest.desc",
+      "ambientKeys": [
+        "location.spore_nest.ambient.1",
+        "location.spore_nest.ambient.2"
+      ],
+      "coords": {
+        "x": 155,
+        "y": 120
+      },
+      "dangerLevel": 85,
+      "levelRange": [
+        12,
+        16
+      ],
+      "connections": [
+        {
+          "to": "toxic_caves_mine",
+          "type": "road"
+        }
+      ],
+      "spawnTable": [
+        {
+          "mobId": "spore_reaper",
+          "weight": 35,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_colossus",
+          "weight": 30,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "hive_matriarch",
+          "weight": 15,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "mutant_wolf",
+          "weight": 10,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "steel_ripper",
+          "weight": 10,
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "cover": true,
+      "eliteZone": true,
+      "radiation": {
+        "min": 3,
+        "max": 7
+      },
+      "art": {
+        "sky": [
+          "#161a12",
+          "#0b0908"
+        ],
+        "ground": "#120e0c",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.5,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.22,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.78,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "forbidden_vault",
+      "type": "ruins",
+      "nameKey": "location.forbidden_vault.name",
+      "descriptionKey": "location.forbidden_vault.desc",
+      "ambientKeys": [
+        "location.forbidden_vault.ambient.1",
+        "location.forbidden_vault.ambient.2"
+      ],
+      "coords": {
+        "x": -160,
+        "y": 105
+      },
+      "dangerLevel": 85,
+      "levelRange": [
+        12,
+        16
+      ],
+      "connections": [
+        {
+          "to": "castle_mine",
+          "type": "road"
+        }
+      ],
+      "spawnTable": [
+        {
+          "mobId": "bandit_warlord",
+          "weight": 35,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "robot_war_machine",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "bear_alpha",
+          "weight": 20,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "hive_matriarch",
+          "weight": 10,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "steel_ripper",
+          "weight": 10,
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "cover": true,
+      "eliteZone": true,
+      "radiation": {
+        "min": 3,
+        "max": 7
+      },
+      "art": {
+        "sky": [
+          "#1a1420",
+          "#0b0908"
+        ],
+        "ground": "#120e0c",
+        "silhouettes": [
+          {
+            "type": "ruin",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.5,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.22,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.78,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
           }
         ]
       }

@@ -45,6 +45,9 @@ export const LocationSchema = z.object({
     .refine(([a, b]) => b >= a, 'levelRange: [min, max], max >= min'),
   connections: z.array(ConnectionSchema).min(1),
   spawnTable: z.array(SpawnEntrySchema).default([]),
+  // v1.99.6: elite group zone — every spawned mob is elite (x2 HP/damage/XP),
+  // golden variants are disabled, and the spawn.eliteZoneDrop loot rolls.
+  eliteZone: z.boolean().default(false),
   cover: z.boolean().default(false),
   anomaly: AnomalyTypeSchema.optional(),
   art: ArtSchema,

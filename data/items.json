@@ -38035,6 +38035,22 @@
         "one_shot"
       ],
       "iconImage": "/assets/icons/loot/scroll_javelin_inter.png"
+    },
+    {
+      "id": "radium",
+      "type": "misc",
+      "nameKey": "item.radium.name",
+      "descriptionKey": "item.radium.desc",
+      "icon": "☢",
+      "iconImage": "/assets/icons/loot/radium.png",
+      "price": 900,
+      "weight": 0.1,
+      "requirements": {},
+      "rarity": "epic",
+      "durability": 1,
+      "tags": [
+        "treasure"
+      ]
     }
   ]
 }
