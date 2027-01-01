@@ -38051,6 +38051,103 @@
       "tags": [
         "treasure"
       ]
+    },
+    {
+      "id": "rag_bundle",
+      "type": "misc",
+      "nameKey": "item.rag_bundle.name",
+      "descriptionKey": "item.rag_bundle.desc",
+      "icon": "🧺",
+      "iconImage": "/assets/icons/loot/rag_bundle.png",
+      "price": 14,
+      "weight": 0.3,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "junk",
+        "textile"
+      ]
+    },
+    {
+      "id": "bolt_pile",
+      "type": "misc",
+      "nameKey": "item.bolt_pile.name",
+      "descriptionKey": "item.bolt_pile.desc",
+      "icon": "🔩",
+      "iconImage": "/assets/icons/loot/bolt_pile.png",
+      "price": 8,
+      "weight": 0.4,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "junk"
+      ]
+    },
+    {
+      "id": "broken_gear",
+      "type": "misc",
+      "nameKey": "item.broken_gear.name",
+      "descriptionKey": "item.broken_gear.desc",
+      "icon": "⚙️",
+      "iconImage": "/assets/icons/loot/broken_gear.png",
+      "price": 16,
+      "weight": 0.6,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "junk"
+      ]
+    },
+    {
+      "id": "bone_fragment",
+      "type": "misc",
+      "nameKey": "item.bone_fragment.name",
+      "descriptionKey": "item.bone_fragment.desc",
+      "icon": "🦴",
+      "iconImage": "/assets/icons/loot/bone_fragment.png",
+      "price": 12,
+      "weight": 0.3,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "junk"
+      ]
+    },
+    {
+      "id": "rat_skull",
+      "type": "misc",
+      "nameKey": "item.rat_skull.name",
+      "descriptionKey": "item.rat_skull.desc",
+      "icon": "💀",
+      "iconImage": "/assets/icons/loot/rat_skull.png",
+      "price": 12,
+      "weight": 0.2,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "junk"
+      ]
+    },
+    {
+      "id": "filter_cartridge",
+      "type": "misc",
+      "nameKey": "item.filter_cartridge.name",
+      "descriptionKey": "item.filter_cartridge.desc",
+      "icon": "😷",
+      "iconImage": "/assets/icons/loot/filter_cartridge.png",
+      "price": 15,
+      "weight": 0.5,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "junk"
+      ]
     }
   ]
 }

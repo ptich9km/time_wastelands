@@ -8,6 +8,7 @@ Converts an item into a fixed material set worth 50% of its resource value (neve
 - `dismantleYield(item)` — greedy fill of materials up to half the vendor value.
 - `canDismantleItem(row, item, isLastBackpackRow)` — rejects equipped, bound (and `currency`-tagged), last backpack, recipes, resources/salvage materials themselves; partially spent ammo packs are dismantlable like full packs.
 - Explicit misc profiles: `chemicals -> sulfur/polymer`, `old_coin -> scrap_metal`, `rat_pelt -> leather`.
+- v1.99.8 junk loot profiles: `rag_bundle -> thread`, `bolt_pile -> scrap_metal`, `broken_gear -> scrap_metal`, `bone_fragment`/`rat_skull -> resin`, `filter_cartridge -> coal`.
 
 ## Gotchas
 - Dismantle uses vendor value, never shop price — keep it that way or the dismantle-profit loop reopens.

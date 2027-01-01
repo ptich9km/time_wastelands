@@ -8760,5 +8760,17 @@
   "location.forbidden_vault.ambient.1": "The bronze vault doors were torn open from the inside.",
   "location.forbidden_vault.ambient.2": "The treasure is guarded by those who came for it first.",
   "item.radium.name": "Radium",
-  "item.radium.desc": "Rare glowing metal from elite zones. The backbone of energy weapons: plasma, gauss and beam guns of the Integral."
+  "item.radium.desc": "Rare glowing metal from elite zones. The backbone of energy weapons: plasma, gauss and beam guns of the Integral.",
+  "item.rag_bundle.name": "Rag bundle",
+  "item.rag_bundle.desc": "A wad of rags and old clothes. The workshop unravels it into thread and patches.",
+  "item.bolt_pile.name": "Handful of bolts",
+  "item.bolt_pile.desc": "Bolts, nuts and washers gathered in a pile. The workshop takes them as scrap metal.",
+  "item.broken_gear.name": "Broken gearwork",
+  "item.broken_gear.desc": "An oil-stained gearwheel with stripped threads. The metal is still good — strips down into scrap.",
+  "item.bone_fragment.name": "Bone fragment",
+  "item.bone_fragment.desc": "A sturdy old bone. In the right hands it becomes bone meal and glue.",
+  "item.rat_skull.name": "Rat skull",
+  "item.rat_skull.desc": "A small bony skull with yellow incisors. Stalkers buy keepsakes like this.",
+  "item.filter_cartridge.name": "Old filter cartridge",
+  "item.filter_cartridge.desc": "A spent gas-mask filter. The charcoal inside still has some use left."
 }

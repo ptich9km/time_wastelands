@@ -13,6 +13,7 @@ import {
   ACTOR_LEVEL_CAP,
   ACTOR_TICK_MS,
   ACTOR_XP_PER_LEVEL,
+  NPC_WEAPON_DROP_CHANCE,
   actorToMob,
   ensureLocationActors,
   getLocationActors,
@@ -78,10 +79,16 @@ describe('v0.5 location actors', () => {
     const actor = getLocationActors(db, 'zarya')[0];
     expect(actor.equipment.weaponId).toBeTruthy();
     const mob = actorToMob(actor, gameData.items.items);
-    expect(mob.loot.guaranteed.some((entry) => entry.itemId === actor.equipment.weaponId)).toBe(true);
+    // v1.99.8: the carried weapon drops only with NPC_WEAPON_DROP_CHANCE.
+    const weaponEntry = mob.loot.guaranteed.find(
+      (entry) => entry.itemId === actor.equipment.weaponId,
+    );
+    expect(weaponEntry).toBeTruthy();
+    expect(weaponEntry?.chance).toBe(NPC_WEAPON_DROP_CHANCE);
+    // Armor never drops from a dead actor (mirrors the player death rule).
     for (const armorId of Object.values(actor.equipment.armor)) {
       if (armorId) {
-        expect(mob.loot.guaranteed.some((entry) => entry.itemId === armorId)).toBe(true);
+        expect(mob.loot.guaranteed.some((entry) => entry.itemId === armorId)).toBe(false);
       }
     }
   });

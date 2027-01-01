@@ -47,4 +47,8 @@ export const LootEntrySchema = z.object({
   itemId: IdSchema,
   weight: z.number().positive(),
   qty: z.tuple([z.number().int().min(1), z.number().int().min(1)]).optional(),
+  // v1.99.8: optional percent-of-1 roll for "guaranteed" entries. Undefined
+  // means always granted; set for NPC weapon drops (0.1, mirroring the player
+  // death rule where the equipped weapon is lost with a 10% chance).
+  chance: z.number().min(0).max(1).optional(),
 });

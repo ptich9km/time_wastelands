@@ -406,6 +406,9 @@ export function collectLoot(
       totals.set(itemId, (totals.get(itemId) ?? 0) + qty);
     };
     for (const entry of mob.loot.guaranteed) {
+      // v1.99.8: entries may carry a percent-of-1 chance (NPC weapon drops).
+      // Undefined still means always granted.
+      if (entry.chance !== undefined && rng() >= entry.chance) continue;
       add(entry.itemId, rollLootQty(entry, rng));
     }
     const isGolden = participant.isGolden === true;

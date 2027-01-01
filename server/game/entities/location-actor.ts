@@ -28,6 +28,11 @@ export const ACTOR_NAME_KEYS = Array.from(
 export const ACTOR_COUNT_MIN = 1;
 export const ACTOR_COUNT_MAX = 10;
 
+// v1.99.8: chance that a dead humanoid NPC drops the weapon it carried. This
+// mirrors the player death rule (armor never drops, weapon 10%), applied to
+// both actor stubs (actorToMob) and world agents (agents.ts agentToMob).
+export const NPC_WEAPON_DROP_CHANCE = 0.1;
+
 export interface ActorCountConfig {
   /** 0 = use countMin/countMax per location; > 0 = total across locations. */
   total: number;
@@ -792,15 +797,23 @@ export function actorToMob(actor: LocationActor, items: Item[] = []): Mob {
   });
   const lootEntries = [
     { itemId: 'army_tag', weight: 1, qty: [1, 2] as [number, number] },
-    ...(weapon ? [{ itemId: weapon.id, weight: 1, qty: [1, 1] as [number, number] }] : []),
-    ...(['head', 'torso', 'arms', 'legs'] as const)
-      .map((slot) => actor.equipment.armor[slot])
-      .filter((id): id is string => Boolean(id))
-      .map((itemId) => ({ itemId, weight: 1, qty: [1, 1] as [number, number] })),
+    // v1.99.8: NPC death drops mirror the player death rule — armor never
+    // drops, the carried weapon drops with NPC_WEAPON_DROP_CHANCE, and the
+    // "backpack" (ammo, medkits, tags) always drops in full.
+    ...(weapon
+      ? [{
+          itemId: weapon.id,
+          weight: 1,
+          qty: [1, 1] as [number, number],
+          chance: NPC_WEAPON_DROP_CHANCE,
+        }]
+      : []),
     ...(launcher
       ? []
       : [{ itemId: ammoId, weight: 1, qty: [ammoQty, ammoQty] as [number, number] }]),
     { itemId: 'medkit', weight: 1, qty: [medkitQty, medkitQty] as [number, number] },
+    // v1.99.8: a human bag carries some junk alongside the supplies.
+    { itemId: 'rag_bundle', weight: 1, qty: [1, 2] as [number, number], chance: 0.35 },
   ];
   const role = actor.archetype === 'corsair' ? 'fragile' : 'normal';
   const end = npcEndForLevel(level, role);

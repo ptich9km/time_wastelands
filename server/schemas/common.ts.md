@@ -15,7 +15,7 @@ Exports:
   against data/professions.json, `canEquip` enforces it at runtime).
   Defaults to `{}`.
 - `ZoneArmorSchema`, `RangeSchema` (with `max >= min` refine),
-- `LootEntrySchema` — weighted drop entry with optional qty tuple.
+- `LootEntrySchema` — weighted drop entry with optional qty tuple and optional `chance` (0-1 roll; undefined = always granted; used for NPC weapon drops at 0.1).
 
 Gotcha: `RequirementsSchema.level` is the character gate (1-22);
 item `level` is the equipment tier (1-8) — different fields, often confused.

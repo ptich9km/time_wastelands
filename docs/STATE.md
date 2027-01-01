@@ -1015,3 +1015,24 @@ Runtime: Node 22.x (`.nvmrc` + `engines`). Системный Node 20 не гр�
 - Тесты: tests/v1997-move-batch.test.ts (6 пинов) + client-attack-ux/
   client-player-sprites. Гейт: tsc/build/validate-data/i18n ✅,
   vitest 283/2474 ✅.
+
+Текущее состояние от 2027-01-02 (v1.99.8, не закоммичено - ждёт ручной проверки):
+
+- **Дроп с НПЦ по правилам смерти игрока**: броня НПЦ не выпадает, оружие -
+  10% (NPC_WEAPON_DROP_CHANCE, зеркалит PLAYER_WEAPON_LOSS_CHANCE), мешок
+  (жетоны/патроны/аптечки) - полностью. Механика: LootEntrySchema.chance
+  (0-1, optional) + прокат в collectLoot для guaranteed-записей. Затронуты
+  actorToMob (location actors) и agentToMob (agents.ts).
+- **Мусорный лут**: 6 новых misc-предметов (rag_bundle, bolt_pile,
+  broken_gear, bone_fragment, rat_skull, filter_cartridge) на готовых
+  нарезанных иконках; профили разбора в dismantle.ts (нитки/металлолом/
+  смола/уголь); размещены в лут-таблицах животных и бандитов + в мешках
+  актёров/агентов с chance. i18n 8774/8774.
+- **Откат семейных персонажей в game.db** (вне git): Лёша 10->8, Маша 8->6,
+  xp->0, статы/перки/hp/ap пересчитаны; бэкап backups/game.db.pre-rollback-
+  20270102 (gitignored).
+- Открытый долг: ~10k необъяснённого XP на персонажа (источник не найден,
+  нужен аудит-журнал начислений); флак tests/client-map.test.js (viewport
+  re-render, воспроизводится на чистом дереве).
+- Проверки: build/validate-data/validate-i18n ?, vitest 2474/2475 (флак
+  client-map), lint - 5 старых предупреждений.

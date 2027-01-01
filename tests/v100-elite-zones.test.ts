@@ -130,6 +130,24 @@ describe('radium', () => {
     expect(noZone.some((l) => l.itemId === 'radium')).toBe(false);
   });
 
+  it('collectLoot honors the chance field on guaranteed entries (v1.99.8)', () => {
+    const mob = gameData.mobs.mobs.find((m) => m.id === 'spore_reaper')!;
+    const withChance: Mob = {
+      ...mob,
+      loot: {
+        guaranteed: [
+          // rng() = 0.5: 0.5 >= 0.1 drops nothing, 0.5 < 1 always grants.
+          { itemId: 'scrap_metal', weight: 1, qty: [1, 1], chance: 0.1 },
+          { itemId: 'medkit', weight: 1, qty: [1, 1], chance: 1 },
+        ],
+        rare: [],
+      },
+    };
+    const loot = collectLoot(stateWithDeadMob(withChance, false), [withChance], () => 0.5);
+    expect(loot.some((l) => l.itemId === 'scrap_metal')).toBe(false);
+    expect(loot.some((l) => l.itemId === 'medkit')).toBe(true);
+  });
+
   it('every Integral lab energy weapon recipe consumes radium', () => {
     const lab = JSON.parse(
       fs.readFileSync(path.join(ROOT, 'data/lab-blueprints.json'), 'utf8'),

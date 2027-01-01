@@ -12,7 +12,9 @@ stores a sync timestamp and its rewards so a repeated call cannot award twice.
   (`{ hostCharacterId, byCharacterId }`).
 - `collectLoot(...)` — loot rolls for a victory: resources (`resources.ts`),
   food (`food-loot.ts`), recipes (`rollRecipeDrops`); capacity checks
-  (`canFitEntries`) before adding.
+  (`canFitEntries`) before adding. Guaranteed entries with a `chance` field
+  (0-1) roll against `rng()`; undefined still means always granted
+  (v1.99.8, NPC weapon drops).
 - `rollRecipeDrops(...)` — one-use recipe scroll drops by source; faction/lab/
   office blueprints stay out of this pool.
 - `participantActed(state, id)` — did the participant do anything this battle.

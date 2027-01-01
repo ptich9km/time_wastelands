@@ -89,6 +89,12 @@ function profileFor(item: Item): Weights {
   if (item.id === 'chemicals') return { sulfur: 2, polymer: 1 };
   if (item.id === 'old_coin') return { scrap_metal: 1 };
   if (item.id === 'wood') return { resin: 1, coal: 1 };
+  // v1.99.8: junk loot content — each piece salvages into its own material.
+  if (item.id === 'rag_bundle') return { thread: 2 };
+  if (item.id === 'bolt_pile') return { scrap_metal: 1 };
+  if (item.id === 'broken_gear') return { scrap_metal: 2 };
+  if (item.id === 'bone_fragment' || item.id === 'rat_skull') return { resin: 1 };
+  if (item.id === 'filter_cartridge') return { coal: 1 };
   if (item.id === 'scrap_metal') return { scrap_metal: 1 };
   if (item.id === 'polymer') return { polymer: 1 };
   if (item.id === 'sulfur') return { sulfur: 1 };

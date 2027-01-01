@@ -23,6 +23,7 @@ import {
   type WorldAgent,
 } from '../../db/agent-repo';
 import { npcEndForLevel, npcHpBonus } from '../entities/npc-stats';
+import { NPC_WEAPON_DROP_CHANCE } from '../entities/location-actor';
 import {
   emitAmbientBotChatter,
   emitBotTransitChat,
@@ -1635,9 +1636,8 @@ export function agentToMob(agent: WorldAgent, items: Item[] = []): Mob {
     tags: ['human', 'agent', `archetype:${agent.archetype}`, tag],
     weapon,
   });
-  const armorLoot = [...new Set([armor.head, armor.torso, armor.arms, armor.legs])]
-    .filter((id): id is string => Boolean(id))
-    .map((itemId) => ({ itemId, weight: 1, qty: [1, 1] as [number, number] }));
+  // v1.99.8: armor never drops from a dead NPC; the weapon drops with
+  // NPC_WEAPON_DROP_CHANCE (mirrors the player death loss rule).
   const role =
     agent.archetype === 'killer'
       ? 'brute'
@@ -1689,11 +1689,17 @@ export function agentToMob(agent: WorldAgent, items: Item[] = []): Mob {
           ] as [number, number],
         },
         ...(weapon
-          ? [{ itemId: weapon.id, weight: 1, qty: [1, 1] as [number, number] }]
+          ? [{
+              itemId: weapon.id,
+              weight: 1,
+              qty: [1, 1] as [number, number],
+              chance: NPC_WEAPON_DROP_CHANCE,
+            }]
           : []),
         { itemId: ammoId, weight: 1, qty: [ammoQty, ammoQty + 1] as [number, number] },
-        ...armorLoot,
         { itemId: 'medkit', weight: 1, qty: [medkitQty, medkitQty] as [number, number] },
+        // v1.99.8: a human bag carries some junk alongside the supplies.
+        { itemId: 'bolt_pile', weight: 1, qty: [1, 3] as [number, number], chance: 0.35 },
       ],
       rare: [],
     },
